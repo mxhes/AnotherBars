@@ -38,8 +38,10 @@ function Core.init()
   SlashCmdList.ANOTHERBARS = Core.slash
   ns.EditMode.System.attachAll()
   if ns.UI and ns.UI.Settings then ns.UI.Settings.register() end
+  -- Own frames (defaultPosition) are created by EditMode/Glue.
+  if ns.EditMode.Glue then ns.EditMode.Glue.registerAll() end
   for _, spec in ipairs(ns.Modules.list()) do
-    if spec.create and ns.Modules.isEnabled(spec.id) then
+    if spec.create and not spec.defaultPosition and ns.Modules.isEnabled(spec.id) then
       ns.Combat.after("create:" .. spec.id, function() spec.create(spec) end)
     end
   end
