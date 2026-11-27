@@ -10,7 +10,7 @@ local SkinFade = {}
 local POLL = 0.1 -- seconds between mouse checks
 
 local shared = { combat = false, editMode = false }
-local drivers = {} -- [barId] = { frame, bar, opts, mouse, wait, alpha (ours), touched }
+local drivers = {} -- [id] = { frame, bar, buttons, opts, mouse, wait, alpha (ours), touched }
 local events
 
 function SkinFade.state(barId)
@@ -34,15 +34,24 @@ local function ensureEvents()
   SkinFade.setCombat(InCombatLockdown and InCombatLockdown())
 end
 
+-- The bar's buttons (ns.Bars) that exist now.
+local function barButtons(barId)
+  local bar = ns.Bars.get(barId)
+  local out = {}
+  for i = 1, bar.count do
+    local b = rawget(_G, bar.button .. i)
+    if b then out[#out + 1] = b end
+  end
+  return out
+end
+
 -- The mouse over the bar frame (gaps included) or one of its shown buttons.
 -- UNVERIFIED (check in client): IsMouseOver on the bar frame covers the
 -- area between its buttons.
-local function mouseOver(barId, frame)
+local function mouseOver(frame, buttons)
   if frame.IsMouseOver and frame:IsMouseOver() then return true end
-  local bar = ns.Bars.get(barId)
-  for i = 1, bar.count do
-    local b = rawget(_G, bar.button .. i)
-    if b and b:IsShown() and b.IsMouseOver and b:IsMouseOver() then return true end
+  for _, b in ipairs(buttons) do
+    if b:IsShown() and b.IsMouseOver and b:IsMouseOver() then return true end
   end
   return false
 end
@@ -51,7 +60,7 @@ local function onUpdate(d, elapsed)
   d.wait = d.wait - elapsed
   if d.wait <= 0 then
     d.wait = POLL
-    d.mouse = mouseOver(d.id, d.bar)
+    d.mouse = mouseOver(d.bar, d.buttons)
   end
   local target = ns.Fade.target(d.opts, { combat = shared.combat, editMode = shared.editMode, mouse = d.mouse })
   -- Our own value, never GetAlpha: the client keeps alpha as a 32-bit
@@ -66,9 +75,16 @@ local function onUpdate(d, elapsed)
 end
 
 -- opts = { fadeAlpha, fadeMouseover }. Starts or stops the bar's driver.
-function SkinFade.apply(barId, opts)
-  local bar = ns.Bars.get(barId)
-  local frame = bar and ns.Bars.frame(barId)
+-- own = { frame, buttons } (optional): our own frame (the totem bar) in
+-- place of the ns.Bars lookup.
+function SkinFade.apply(barId, opts, own)
+  local frame, buttons
+  if own then
+    frame, buttons = own.frame, own.buttons or {}
+  elseif ns.Bars.get(barId) then
+    frame = ns.Bars.frame(barId)
+    buttons = frame and barButtons(barId)
+  end
   if type(frame) ~= "table" then return end
   ensureEvents()
   local d = drivers[barId]
@@ -78,7 +94,7 @@ function SkinFade.apply(barId, opts)
     d.frame:SetScript("OnUpdate", function(_, elapsed) onUpdate(d, elapsed) end)
     drivers[barId] = d
   end
-  d.bar, d.opts = frame, opts
+  d.bar, d.buttons, d.opts = frame, buttons, opts
   if ns.Fade.active(opts.fadeAlpha) then
     d.wait = 0
     if d.alpha == nil then d.alpha = frame:GetAlpha() end

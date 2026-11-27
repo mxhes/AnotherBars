@@ -191,3 +191,29 @@ h.test("report without drivers says so", function()
   h.eq(lines[2], "no bar fades")
   cleanup()
 end)
+
+h.test("an own frame fades and its buttons count for mouse-over", function()
+  local _, F, _, _, _, _, cleanup = setup()
+  local f = fakes.frame("AnotherBarsTotemBar")
+  local b1, b2 = fakes.frame(), fakes.frame()
+  b1._shown, b2._shown = true, true
+  local over = false
+  b1.IsMouseOver = function() return false end
+  b2.IsMouseOver = function() return over end
+  f.IsMouseOver = function() return false end
+  F.apply("totem", { fadeAlpha = 40, fadeMouseover = true }, { frame = f, buttons = { b1, b2 } })
+  local d = F.state("totem")
+  local function tick(seconds)
+    local t = 0
+    while t < seconds - 1e-9 do d.frame._scripts.OnUpdate(d.frame, 0.05); t = t + 0.05 end
+  end
+  tick(1)
+  h.eq(near(f._alpha, 0.4), true)
+  over = true
+  tick(1)
+  h.eq(f._alpha, 1)
+  local found = false
+  for _, line in ipairs(F.report()) do if line:match("^totem:") then found = true end end
+  h.eq(found, true)
+  cleanup()
+end)
