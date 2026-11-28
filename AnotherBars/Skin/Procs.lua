@@ -91,22 +91,26 @@ local function buildNames()
   end
 end
 
--- Re-reads each proc buff of the player; a secret result keeps the last state.
+-- Re-reads each proc buff of the player; a secret result keeps the last
+-- state. Returns true when a buff's state changed.
 -- UNVERIFIED (check in client): C_UnitAuras.GetPlayerAuraBySpellID(id)
 -- returns the aura table while the buff is up, nil otherwise.
 local function readBuffs()
   local api = rawget(_G, "C_UnitAuras")
   local get = type(api) == "table" and api.GetPlayerAuraBySpellID
+  local changed = false
   for _, id in ipairs(buffIds) do
-    if type(get) ~= "function" then
-      buffActive[id] = false
-    else
+    local up = false
+    if type(get) == "function" then
       local ok, aura = pcall(get, id)
-      local up = false
       if ok then up = ns.Reactive.buffUp(aura, ns.Util.isSecret(aura)) end
-      if up ~= nil then buffActive[id] = up end
+    end
+    if up ~= nil and buffActive[id] ~= up then
+      buffActive[id] = up
+      changed = true
     end
   end
+  return changed
 end
 
 -- Whether a buff of the button's spell is up and the spell is not plainly
@@ -181,7 +185,8 @@ local function onEvent(_, event, spellID)
     seed()
     readBuffs()
   elseif event == "UNIT_AURA" then
-    readBuffs()
+    -- Fires often: the buttons are re-checked only when a proc buff changed.
+    if not readBuffs() then return end
   end
   Procs.updateAll()
 end

@@ -121,7 +121,9 @@ each buff with `C_UnitAuras.GetPlayerAuraBySpellID` (only "is there an
 aura", no aura fields; a secret result keeps the last state, no
 `C_UnitAuras` counts as down). A listed spell (by name, also in a macro)
 glows while one of its buffs is up and `IsUsableAction` is not plainly
-false. A button glows when any of the three sources says so.
+false. `UNIT_AURA` fires often, so it re-checks the buttons only when a
+proc buff changed state (never for a class without proc buffs). A button
+glows when any of the three sources says so.
 
 **Adding a reactive spell:** one line `{ id = <spell id>, name = "<name>" }`
 under the class token in `Reactive.SPELLS` (`Core/Reactive.lua`); a new

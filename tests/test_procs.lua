@@ -276,3 +276,33 @@ h.test("no C_UnitAuras: buffs count as down, no error", function()
   h.eq(glowing(ns, b), false)
   cleanup()
 end)
+
+h.test("an aura change that isn't a proc buff re-checks no button", function()
+  local ns, client, button, cleanup, _, auras = setup({ [1] = { "spell", 686 } },
+    nil, { class = "WARLOCK", usable = { [1] = true } })
+  button("ActionButton1", 1)
+  ns.Skin.Procs.start()
+  local plain = _G.GetActionInfo
+  local n = 0
+  _G.GetActionInfo = function(...) n = n + 1; return plain(...) end
+  client.fire("UNIT_AURA", "player") -- some other buff: Shadow Trance still down
+  h.eq(n, 0)
+  auras[17941] = {}
+  client.fire("UNIT_AURA", "player")
+  h.eq(n > 0, true)
+  _G.GetActionInfo = plain
+  cleanup()
+end)
+
+h.test("a class without proc buffs ignores UNIT_AURA", function()
+  local ns, client, button, cleanup = setup({ [1] = { "spell", 7384 } }, nil, { usable = { [1] = true } })
+  button("ActionButton1", 1)
+  ns.Skin.Procs.start()
+  local plain = _G.GetActionInfo
+  local n = 0
+  _G.GetActionInfo = function(...) n = n + 1; return plain(...) end
+  client.fire("UNIT_AURA", "player")
+  h.eq(n, 0)
+  _G.GetActionInfo = plain
+  cleanup()
+end)
