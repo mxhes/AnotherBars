@@ -13,7 +13,9 @@ In development. What works so far:
   looks. Out of range, out of mana and unusable spells are tinted, the
   cooldown time shows in gold. Reactive spells (such as Overpower,
   Revenge, Execute, Riposte or Hammer of Wrath) pulse in gold while you can
-  use them. Pet abilities that can cast on their own show a small round
+  use them. While Clearcasting (Druid, Mage, Shaman) or Shadow Trance
+  (Warlock) is up, the spells worth spending it on pulse too, for example
+  Regrowth, Arcane Missiles, Lightning Bolt or Shadow Bolt. Pet abilities that can cast on their own show a small round
   badge: a gold dot while autocast is on, empty while it is off.
 - **Edit Mode.** Open Edit Mode and click a bar. Below Blizzard's own
   settings you find:

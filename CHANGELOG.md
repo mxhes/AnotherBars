@@ -4,6 +4,7 @@
 
 - Action Bars 1-8, the Stance bar and the Pet bar wear the suite's button look.
 - Reactive spells (Overpower, Revenge, Execute, Riposte, Counterattack, Mongoose Bite, Hammer of Wrath) pulse in gold while usable.
+- Clearcasting and Shadow Trance make the spells worth spending them on pulse in gold.
 - Pet abilities show an autocast badge.
 - New Look and Text settings on each bar's Edit Mode panel: button shading, hotkey, macro name, count, font size.
 - Own padding per bar (0-10); at 0 the bar becomes one frame with thin dividers.

@@ -114,7 +114,16 @@ means only the global cooldown, which does not hide the glow). It re-checks on
 usable, cooldown, slot, page, bonus bar, target, target health and stance
 events. The game's proc events (`SPELL_ACTIVATION_OVERLAY_GLOW_SHOW` /
 `_HIDE`, `IsSpellOverlayed` at login) and the alert hooks stay as a second
-source: a button glows when either says so.
+source. Buff procs (Plan 7) are the third: `Reactive.BUFFS` lists per class a
+proc buff (the aura on the player) and the spells worth spending it on; on
+`UNIT_AURA` for the player, `PLAYER_ENTERING_WORLD` and start, Procs reads
+each buff with `C_UnitAuras.GetPlayerAuraBySpellID` (only "is there an
+aura", no aura fields; a secret result keeps the last state, no
+`C_UnitAuras` counts as down). A listed spell (by name, also in a macro)
+glows while one of its buffs is up and `IsUsableAction` is not plainly
+false. `UNIT_AURA` fires often, so it re-checks the buttons only when a
+proc buff changed state (never for a class without proc buffs). A button
+glows when any of the three sources says so.
 
 **Adding a reactive spell:** one line `{ id = <spell id>, name = "<name>" }`
 under the class token in `Reactive.SPELLS` (`Core/Reactive.lua`); a new
@@ -122,6 +131,11 @@ class is a new key. Any rank's id works, since buttons match by name. The
 tests never name the shipped list, so no test changes; a test checks every
 entry is valid (`tests/test_reactive.lua`). Add a CHECKLIST line for the
 client check.
+
+**Adding a buff proc:** one entry `{ buff = <aura id>, name = "<buff>",
+spells = { { id, name }, ... } }` under the class token in `Reactive.BUFFS`.
+The buff id is the aura on the player, not the talent. A test checks every
+entry's shape; add a CHECKLIST line for the client check.
 
 **Padding and art (Plan 4).** `Common.layout(id)` runs per bar on create,
 on a setting change, after Blizzard's `UpdateGridLayout`, when a button is

@@ -4,18 +4,23 @@ local ADDON, ns = ...
 -- signals a proc (docs/CHECKLIST.md, Plan 3 results), so the main source is
 -- our list of reactive spells (Core/Reactive.lua): a button whose spell (or
 -- macro spell) has a listed spell's name glows while usable and off
--- cooldown. The game's proc events (SPELL_ACTIVATION_OVERLAY_GLOW_SHOW /
--- _HIDE) and Blizzard's alert hooks (Skin/Button.lua) stay as a second
--- source: a button glows when either says so. Client values pass
--- Util.plain first (a secret changes nothing).
+-- cooldown. Buff procs (Reactive.BUFFS, Plan 7) are the second: a button
+-- whose spell a proc buff lists glows while that buff is up on the player.
+-- The game's proc events (SPELL_ACTIVATION_OVERLAY_GLOW_SHOW / _HIDE) and
+-- Blizzard's alert hooks (Skin/Button.lua) stay as a third: a button glows
+-- when any of them says so. Client values pass Util.plain first (a secret
+-- changes nothing).
 ns.Skin = ns.Skin or {}
 local Procs = {}
 
 local active = {} -- [spellID] = true while the game's proc event says so
 local reactiveUp = setmetatable({}, { __mode = "k" }) -- [button] = last known state
+local buffActive = {} -- [buff id] = last known state (Reactive.buffUp)
+local buffIds = {} -- the player's proc buff ids
 local frame
 
 Procs.names = {} -- [spell name] = true: the player's reactive spells
+Procs.buffNames = {} -- [spell name] = { buff id, ... }: spells a proc buff lists
 
 -- UNVERIFIED (check in client): GetActionInfo returns "macro", spellID,
 -- "spell" for a macro that shows a spell; GetMacroSpell for older macros.
@@ -63,9 +68,10 @@ local function onCooldown(id)
   return nil
 end
 
--- The player's reactive spell names (Core/Reactive.lua by class).
+-- The player's reactive spell names and buff proc spells (Core/Reactive.lua
+-- by class).
 local function buildNames()
-  Procs.names = {}
+  Procs.names, Procs.buffNames, buffIds = {}, {}, {}
   local unitClass = rawget(_G, "UnitClass")
   local token = nil
   if type(unitClass) == "function" then token = ns.Util.plainString(select(2, unitClass("player"))) end
@@ -73,6 +79,53 @@ local function buildNames()
     local name = nameOf(id)
     if name then Procs.names[name] = true end
   end
+  for _, entry in ipairs(ns.Reactive.buffsFor(token)) do
+    buffIds[#buffIds + 1] = entry.buff
+    for _, id in ipairs(entry.spells) do
+      local name = nameOf(id)
+      if name then
+        Procs.buffNames[name] = Procs.buffNames[name] or {}
+        table.insert(Procs.buffNames[name], entry.buff)
+      end
+    end
+  end
+end
+
+-- Re-reads each proc buff of the player; a secret result keeps the last
+-- state. Returns true when a buff's state changed.
+-- UNVERIFIED (check in client): C_UnitAuras.GetPlayerAuraBySpellID(id)
+-- returns the aura table while the buff is up, nil otherwise.
+local function readBuffs()
+  local api = rawget(_G, "C_UnitAuras")
+  local get = type(api) == "table" and api.GetPlayerAuraBySpellID
+  local changed = false
+  for _, id in ipairs(buffIds) do
+    local up = false
+    if type(get) == "function" then
+      local ok, aura = pcall(get, id)
+      if ok then up = ns.Reactive.buffUp(aura, ns.Util.isSecret(aura)) end
+    end
+    if up ~= nil and buffActive[id] ~= up then
+      buffActive[id] = up
+      changed = true
+    end
+  end
+  return changed
+end
+
+-- Whether a buff of the button's spell is up and the spell is not plainly
+-- unusable (an unknown usable value still glows).
+local function byBuff(b)
+  local buffs = Procs.buffNames[nameOf(Procs.spellOf(b)) or ""]
+  if not buffs then return false end
+  local up = false
+  for _, id in ipairs(buffs) do
+    if buffActive[id] == true then up = true end
+  end
+  if not up then return false end
+  local isUsable = rawget(_G, "IsUsableAction")
+  if type(isUsable) ~= "function" then return true end
+  return ns.Util.plain((isUsable(b.action))) ~= false
 end
 
 function Procs.isReactive(b)
@@ -97,7 +150,7 @@ local function update(b)
   local id = Procs.spellOf(b)
   local byEvent = id ~= nil and active[id] == true
   local byUse = reactive(b, id)
-  ns.Skin.Button.setProc(b, byEvent or byUse)
+  ns.Skin.Button.setProc(b, byEvent or byUse or byBuff(b))
 end
 
 function Procs.updateAll()
@@ -130,6 +183,10 @@ local function onEvent(_, event, spellID)
   elseif event == "PLAYER_ENTERING_WORLD" then
     buildNames()
     seed()
+    readBuffs()
+  elseif event == "UNIT_AURA" then
+    -- Fires often: the buttons are re-checked only when a proc buff changed.
+    if not readBuffs() then return end
   end
   Procs.updateAll()
 end
@@ -140,10 +197,13 @@ function Procs.start()
     for _, ev in ipairs(EVENTS) do pcall(frame.RegisterEvent, frame, ev) end
     -- Execute / Hammer of Wrath turn usable on the target's health.
     pcall(frame.RegisterUnitEvent, frame, "UNIT_HEALTH", "target")
+    -- Proc buffs come and go on the player's auras.
+    pcall(frame.RegisterUnitEvent, frame, "UNIT_AURA", "player")
     frame:SetScript("OnEvent", onEvent)
   end
   buildNames()
   seed()
+  readBuffs()
   Procs.updateAll()
 end
 

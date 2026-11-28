@@ -4,6 +4,28 @@ What still has to be confirmed in the client, and the release steps.
 
 ## Open checks
 
+### Plan 7 buff procs
+
+Needs a Druid, Mage, Shaman or Warlock with the talent.
+
+- [ ] With the buff up, the class's listed spells pulse and the others
+  don't: Druid Clearcasting (Healing Touch, Regrowth, Starfire, Shred), Mage
+  Clearcasting (Arcane Missiles, Fireball, Frostbolt, Pyroblast), Shaman
+  Clearcasting (Lightning Bolt, Chain Lightning), Warlock Shadow Trance
+  (Shadow Bolt). Also in a macro.
+- [ ] The pulse goes when the buff is used up or ends.
+- [ ] The same in combat (`UNIT_AURA` for the player).
+- [ ] `/dump C_UnitAuras.GetPlayerAuraBySpellID(<buff id>)` prints a table
+  while the buff is up (16870 Druid, 12536 Mage, 16246 Shaman, 17941
+  Warlock), also in combat; note if it prints a secret.
+- [ ] A spell the game marks unusable (Starfire in Cat Form) does not pulse.
+- [ ] No Lua errors.
+
+Results:
+
+- (not run yet)
+
+
 ### Plan 6 totem bar
 
 Totems need a Shaman (Forever has them).
