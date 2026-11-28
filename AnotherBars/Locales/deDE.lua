@@ -52,4 +52,10 @@ ns.Locale.register("deDE", {
   ["Settings"] = "Einstellungen",
   ["Border and decoration style of all bars"] = "Rahmen und Verzierung aller Leisten",
   ["Turns this bar's look on or off"] = "Schaltet das Aussehen dieser Leiste ein oder aus",
+
+  -- Totem bar (Bars/Totem.lua)
+  ["Totem bar"] = "Totemleiste",
+  ["Show time left"] = "Restzeit zeigen",
+  ["The time left on each totem"] = "Die Restzeit auf jedem Totem",
+  ["Size of the time left"] = "Größe der Restzeit",
 })

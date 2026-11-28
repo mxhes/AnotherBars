@@ -26,6 +26,7 @@ function Settings.setSkin(id)
   ns.Combat.after("relayout", function()
     ns.Skin.Button.relayoutAll()
     ns.Skin.Autocast.relayoutAll()
+    if ns.Skin.TotemSlot then ns.Skin.TotemSlot.relayoutAll() end
   end)
   -- the edge width sets the padding-0 step
   if ns.BarModules and ns.BarModules.Common then ns.BarModules.Common.layoutAll() end
