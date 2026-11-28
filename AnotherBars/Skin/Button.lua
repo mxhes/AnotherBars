@@ -43,15 +43,7 @@ end
 
 -- State flags -> our overlays.
 local function paintEdges(st)
-  local border = st.border
-  if st.framed then return end -- padding 0: the bar frame draws the border
-  local edges = ns.Look.edges(border, st.hover)
-  if border == "round" then
-    local c = st.hover and T().colors.goldLine or T().colors.panelBorder
-    st.back:SetBackdropBorderColor(c[1], c[2], c[3], 1)
-    return
-  end
-  for i, e in ipairs(edges) do D().tintAll(st.rects[i], e.color) end
+  ns.Skin.Base.paintEdges(st)
 end
 
 local function showState(st)
@@ -174,11 +166,9 @@ local function build(b)
   front:SetAllPoints(b)
   local text = CreateFrame("Frame", nil, b)
   text:SetAllPoints(b)
-  local st = { regions = regions, back = back, front = front, text = text, rects = {},
+  local st = { regions = regions, text = text,
     inRange = true, checked = false, hover = false, pressed = false, isEmpty = false }
-  st.fill = D().tile(back, "BACKGROUND")
-  st.shade = D().rect(front, "ARTWORK")
-  st.topLight = D().tile(front, "ARTWORK", 1)
+  ns.Skin.Base.build(st, back, front)
   st.empty = D().tile(front, "BACKGROUND")
   st.emptyShadow = D().strips(front, "BACKGROUND", 1)
   st.active = D().rect(front, "OVERLAY")
@@ -223,12 +213,7 @@ end
 local function layout(b, st, opts)
   local Th, Dr = T(), D()
   local B = Th.button
-  local skin = ns.Look.skin()
-  local border = skin.border
-  local e = ns.Look.edgeWidth(border)
-  st.border = border
   local framed = opts.framed == true
-  st.framed = framed
   local level = (b.GetFrameLevel and b:GetFrameLevel()) or 1
   st.back:SetFrameLevel(math.max(0, level - 1))
   st.front:SetFrameLevel(level + 2)
@@ -238,34 +223,9 @@ local function layout(b, st, opts)
   for _, t in ipairs(st.regions.hide) do t:SetAlpha(0) end
   for _, t in ipairs(st.regions.autocast) do t:SetAlpha(0) end
 
-  -- back: the fill, and for Classic the round tooltip edge
+  -- fill, edge lines and shading (Skin/Base.lua)
+  local e = ns.Skin.Base.layout(st, opts)
   local panel = Th.colors.panelTint
-  if framed then
-    st.back:SetBackdrop(nil)
-    st.fill:Hide()
-  elseif border == "round" then
-    local inset = 2
-    st.back:SetBackdrop({ bgFile = Th.textures.parchment, edgeFile = Th.textures.frameBorder, tile = true,
-      tileSize = Th.sizes.backdropTile, edgeSize = B.roundEdgeSize,
-      insets = { left = inset, right = inset, top = inset, bottom = inset } })
-    st.back:SetBackdropColor(panel[1], panel[2], panel[3], 1)
-    st.fill:Hide()
-  else
-    st.back:SetBackdrop(nil)
-    Dr.inset(st.fill, st.back, 0)
-    Dr.tint(st.fill, panel)
-    st.fill:Show()
-  end
-
-  -- edge lines (not for round)
-  local rects = (border == "round" or framed) and {} or Th.edgeRects(border)
-  for i, r in ipairs(rects) do
-    if not st.rects[i] then st.rects[i] = Dr.rect(st.front, "BORDER") end
-    Dr.placeRect(st.rects[i], st.front, r.inset, 1)
-    Dr.showAll(st.rects[i], true)
-  end
-  for i = #rects + 1, #st.rects do Dr.showAll(st.rects[i], false) end
-  paintEdges(st)
 
   -- icon and cooldown inside the edge
   local icon = st.regions.icon
@@ -285,29 +245,6 @@ local function layout(b, st, opts)
     if cd.SetSwipeColor then cd:SetSwipeColor(0, 0, 0, B.swipeAlpha) end
     if cd.SetDrawEdge then cd:SetDrawEdge(false) end
     if cd.SetCountdownFont then cd:SetCountdownFont(cooldownFont(sizes.cooldown)) end
-  end
-
-  -- shading inside the edge (Buttons pick)
-  local shading = ns.Look.shading(opts.shading, skin)
-  local pb = Th.colors.panelBorder
-  Dr.placeRect(st.shade, st.front, e, 1)
-  st.topLight:Hide()
-  if shading == "bronze" then
-    Dr.tintAll(st.shade, Th.scaleColor(pb, 0.3), 0.85)
-    Dr.showAll(st.shade, true)
-    st.topLight:ClearAllPoints()
-    st.topLight:SetPoint("TOPLEFT", st.front, "TOPLEFT", e + 1, -(e + 1))
-    st.topLight:SetPoint("TOPRIGHT", st.front, "TOPRIGHT", -(e + 1), -(e + 1))
-    st.topLight:SetHeight(8)
-    Dr.tint(st.topLight, { 1, 0.86, 0.63 }, 0.18)
-    st.topLight:Show()
-  elseif shading == "raised" then
-    local light, dark = Th.scaleColor(pb, 1.9), Th.scaleColor(pb, 0.25)
-    Dr.tint(st.shade[1], light, 0.8); Dr.tint(st.shade[3], light, 0.8)
-    Dr.tint(st.shade[2], dark, 0.9); Dr.tint(st.shade[4], dark, 0.9)
-    Dr.showAll(st.shade, true)
-  else
-    Dr.showAll(st.shade, false)
   end
 
   -- state overlays inside the edge

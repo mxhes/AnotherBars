@@ -2,7 +2,7 @@ local h = ...
 local fakes = dofile("tests/fakes.lua")
 
 local FILES = { "Core/Util.lua", "Core/Theme.lua", "Core/DB.lua", "Core/Combat.lua", "Core/Look.lua",
-  "Core/Reactive.lua", "Skin/Blizzard.lua", "Skin/Draw.lua", "Skin/Glow.lua", "Skin/Button.lua", "Skin/Procs.lua" }
+  "Core/Reactive.lua", "Skin/Blizzard.lua", "Skin/Draw.lua", "Skin/Glow.lua", "Skin/Base.lua", "Skin/Button.lua", "Skin/Procs.lua" }
 
 -- actions[slot] = { type, id, subType }
 -- opts: class (UnitClass token, default WARRIOR), usable[slot], cooldown[id]
