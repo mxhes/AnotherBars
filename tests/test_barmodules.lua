@@ -4,7 +4,7 @@ local fakes = dofile("tests/fakes.lua")
 local FILES = { "Core/Util.lua", "Core/Theme.lua", "Core/DB.lua", "Core/Modules.lua", "Core/Combat.lua",
   "Core/Options.lua", "Core/Bars.lua", "Core/Grid.lua", "Core/Layout.lua", "Core/Look.lua",
   "Skin/Blizzard.lua", "Skin/Draw.lua",
-  "Skin/Glow.lua", "Skin/Button.lua", "Skin/Autocast.lua", "Core/Art.lua", "Skin/Art.lua", "Skin/BarFrame.lua", "Core/Fade.lua", "Skin/Fade.lua",
+  "Skin/Glow.lua", "Skin/Base.lua", "Skin/Button.lua", "Skin/Autocast.lua", "Core/Art.lua", "Skin/Art.lua", "Skin/BarFrame.lua", "Core/Fade.lua", "Skin/Fade.lua",
   "Bars/Common.lua", "Bars/ActionBar.lua", "Bars/Stance.lua", "Bars/Pet.lua" }
 
 -- Loads the bar modules with Button.skin / Autocast faked; returns ns and

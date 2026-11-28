@@ -8,5 +8,6 @@
 - New Look and Text settings on each bar's Edit Mode panel: button shading, hotkey, macro name, count, font size.
 - Own padding per bar (0-10); at 0 the bar becomes one frame with thin dividers.
 - Fading per bar: opacity out of combat, full on mouse-over, in combat and in Edit Mode.
+- Totem bar: icon, time left and a drain bar per totem; right-click destroys it; invisible without totems; Edit Mode frame with its own settings.
 - Hide Blizzard art per bar: end caps, background and dividers.
 - New Settings window (`/abars`): skin for all bars and which bars wear the look.

@@ -3,7 +3,7 @@
 Blizzard's action bars in the look of the "Another" UI suite (AnotherLedger,
 AnotherHUD) for WoW Forever: Action Bars 1-8, the Stance bar and the Pet bar,
 with tighter spacing, Blizzard's bar artwork hidden and settings in
-Blizzard's Edit Mode. A totem bar follows later.
+Blizzard's Edit Mode, plus a totem bar of its own.
 
 In development. What works so far:
 
@@ -31,6 +31,14 @@ In development. What works so far:
     mouse-over. A bar always shows fully in combat and while Edit Mode is
     open, and fades back smoothly afterwards.
   - **Settings**: opens the AnotherBars settings.
+- **Totem bar.** Four slots in the same look, one per totem: the totem's
+  icon, the time left in gold and a thin bar under it that drains. Right-click
+  a slot to destroy that totem, also in combat. Without a totem the bar is
+  invisible (it still sits in its place), so a totem shows the moment you
+  drop it. Blizzard's own totem frame is hidden. In Edit Mode the bar shows
+  sample totems: drag it where you want it (its place is kept per Edit Mode
+  layout) and click it for its settings: Button shading; Show time left and
+  Font size; Opacity out of combat and Full on mouse-over.
 - **Settings** (`/abars`, or the Settings button in Edit Mode): the skin
   for all bars (Classic, Forge, Slate) and which bars wear the
   look. Turning a bar off brings Blizzard's look back after a `/reload`.

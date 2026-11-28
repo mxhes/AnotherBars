@@ -4,6 +4,37 @@ What still has to be confirmed in the client, and the release steps.
 
 ## Open checks
 
+### Plan 6 totem bar
+
+Totems need a Shaman (Forever has them).
+
+- [x] Edit Mode: the totem bar shows with three sample totems and one empty
+  slot; it moves, snaps and keeps its place per Edit Mode layout; clicking
+  it opens its settings (Look, Text, Fading).
+- [x] Button shading, Show time left, Font size, Opacity out of combat and
+  Full on mouse-over change it; a skin change in the Settings window too.
+- [ ] A totem shows its icon, the time counting down in gold
+  (`C_DurationUtil` binding, `C_StringUtil.CreateSecondsFormatter` output
+  such as "1:42") and the drain bar running down (`GetTotemDuration` gives
+  a duration object for `SetTimerDuration`); it clears when the totem ends.
+- [ ] A totem dropped in combat shows at once (`PLAYER_TOTEM_UPDATE`).
+- [ ] Right-click destroys the totem, also in combat
+  (`SecureActionButtonTemplate`, `type2 = "destroytotem"`, `totem-slot`).
+- [ ] Without totems the bar is invisible. Known trade-off (the player's
+  choice): its four small squares still catch mouse clicks while invisible;
+  note whether that gets in the way where the bar sits.
+- [ ] Blizzard's totem frame is gone (`TotemFrame` reparented).
+- [x] Turning the Totem bar off in the Settings window asks for `/reload`.
+- [ ] No Lua errors; no `AnotherBars` lines in the taint log after a fight
+  with totems.
+
+Results:
+
+- 2026-11-28, without a Shaman: Edit Mode (samples, moving, snapping, place
+  kept after `/reload`), the settings and a skin change, and turning the bar
+  off all work; no Lua errors. The items with real totems wait for a Shaman.
+
+
 ### Plan 5 fading
 
 - [x] Opacity out of combat 40% on a bar: it fades out of combat and is full
