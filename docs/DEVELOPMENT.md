@@ -55,21 +55,26 @@ is done by the build.
 | `Core/Layout.lua` | client glue: hook after Blizzard lays out a bar, move its buttons to our padding by changing only the offset on Blizzard's own anchor (main bar: each button's container), out of combat |
 | `EditMode/Panel.lua` | pure: a module's `settings` -> LibEditMode setting rows (from AnotherHUD) |
 | `EditMode/System.lua` | adds each bar module's settings to Blizzard's own bar panel (`AddSystemSettings`) |
+| `EditMode/Snap.lua`, `EditMode/Glue.lua` | our own Edit Mode frames (from AnotherHUD): `AddFrame`, positions per Edit Mode layout, snapping; only modules with a `defaultPosition` and no `system` |
 | `Core/Reactive.lua` | the reactive spell list per class and the glow rule (usable and not on cooldown) |
 | `Core/Art.lua` | pure: Blizzard's bar art per bar (dot paths and pools) that Hide Blizzard art hides |
+| `Core/Totems.lua` | pure totem bar rules: slot size and offsets, whether a slot is up (a secret flag counts as up), whether the bar shows, Edit Mode samples |
 | `Core/Fade.lua` | pure fading rule: the alpha a bar wants (combat, Edit Mode, mouse-over, opacity) and the step toward it |
 | `Core/Look.lua` | pure look rules: skin of the profile, edge lines, shading, icon tints, text sizes |
 | `Skin/Blizzard.lua` | every Blizzard button region and hook name, in one place (missing names do nothing) |
 | `Skin/Draw.lua` | drawing helpers for our own frames: tinted tiles, line rects, gradient strips |
+| `Skin/Base.lua` | the base of the button look, shared by action buttons and totem slots: panel fill (Classic round edge), skin edge lines, shading |
 | `Skin/Button.lua` | the approved button look on a Blizzard button (our back / front / text frames, states from hooks) |
 | `Skin/Glow.lua` | the gold pulse proc glow |
 | `Skin/Procs.lua` | which buttons glow: the client's proc events matched to each button's spell (or macro spell) |
 | `Skin/Art.lua` | hides / shows the listed art by alpha 0, keeping each region's own alpha in our table |
 | `Skin/BarFrame.lua` | padding 0: one skin panel of ours around the bar and 1 px dividers between the icons |
 | `Skin/Fade.lua` | one driver frame of ours per fading bar: polls the mouse, animates the bar frame's alpha |
+| `Skin/TotemSlot.lua` | one totem slot: a secure right-click `destroytotem` button of ours in the button look, time text binding, drain bar, empty look, samples |
 | `Skin/Autocast.lua`, `Media/Shapes/Disc.tga` | the pet autocast badge (disc stack as AnotherHUD's ring) |
 | `Bars/Common.lua` | one module per bar: Look / Text settings, create skins its buttons; `Common.layout` runs art, padding and bar frame |
 | `Bars/ActionBar.lua`, `Bars/Stance.lua`, `Bars/Pet.lua` | the ten bar modules (Pet adds the autocast badge) |
+| `Bars/Totem.lua` | the totem bar module: holder, inner frame, four slots, `PLAYER_TOTEM_UPDATE`, Edit Mode samples, Blizzard's `TotemFrame` hidden |
 | `UI/Settings.lua` | the Settings window: Blizzard's Settings panel, skin and bars on / off |
 | `Core/Core.lua` | start-up and the `/abars` slash command |
 | `Boot.lua` | starts the addon on `ADDON_LOADED` |
@@ -155,6 +160,24 @@ frame's alpha) for client checks. Never `UIFrameFadeIn` / `UIFrameFadeOut`: they
 `fadeInfo` onto the frame (taint). Our overlays, glow and bar frame are
 children of the bar or its buttons and fade with it.
 
+**Totem bar (Plan 6).** `EditMode/Glue.lua` creates the module out of
+combat and registers its holder (`AnotherBarsTotemBar`) with `AddFrame`;
+Blizzard's bars stay on `EditMode/System.lua` (`AddSystemSettings`), and
+`Core.init` leaves the create of a module with a `defaultPosition` to Glue.
+The holder carries an inner frame and four secure slot buttons
+(`SecureActionButtonTemplate`, `type2 = "destroytotem"`, `totem-slot`),
+created once and never shown, hidden or moved again in combat. Each
+`PLAYER_TOTEM_UPDATE` reads `GetTotemInfo` per slot; `haveTotem` goes
+through `Totems.isUp` (a secret counts as up), the icon to `SetTexture`, and
+`GetTotemDuration(slot)` untouched to the drain bar's `SetTimerDuration`
+(remaining time) and the duration text binding (as AnotherHUD's cast bar).
+The bar shows by the inner frame's alpha (0 without totems), so a totem
+dropped in combat shows at once; fading runs on the holder
+(`Skin.Fade.apply("totem", opts, { frame, buttons })`). Edit Mode
+(`onEditMode` from Glue) shows `Totems.SAMPLES` at full alpha. `TotemFrame`
+is reparented to a hidden frame of ours, out of combat; turning the module
+off needs a `/reload`.
+
 **Adding an art region:** one dot path under the bar's id in
 `Art.REGIONS` (`Core/Art.lua`), or a pool key in `Art.POOLS`. Names the
 client doesn't have are skipped; add a CHECKLIST line for the client check.
@@ -163,6 +186,6 @@ client doesn't have are skipped; add a CHECKLIST line for the client check.
 the client goes through `Util.plain(v)` (nil for a secret) before a branch;
 on nil the hook changes nothing, so Blizzard's own tint stays.
 
-**Relayout.** A skin change (Settings window) calls `Button.relayoutAll` and
-`Autocast.relayoutAll` out of combat; a bar setting re-skins that bar's
+**Relayout.** A skin change (Settings window) calls `Button.relayoutAll`,
+`Autocast.relayoutAll` and `TotemSlot.relayoutAll` out of combat; a bar setting re-skins that bar's
 buttons (`Button.skin` again only relayouts).
