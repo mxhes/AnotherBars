@@ -19,9 +19,6 @@ Theme.textures = {
   buttonHighlight = "Interface\\Buttons\\ButtonHilight-Square",
   -- A plain white triangle pointing right (turned by the widgets, tinted).
   arrow = "Interface\\ChatFrame\\ChatFrameExpandArrow",
-  -- Skins (Theme.skins): the addon's own textures; grey-scale, tinted with
-  -- the theme colors.
-  skinDotted = "Interface\\AddOns\\AnotherBars\\Media\\Skins\\Dotted",
   -- A plain white tile for 1 px lines (edges and dividers).
   line = "Interface\\Buttons\\WHITE8X8",
   -- A white disc (the pet autocast badge's ring lines and fill).
@@ -163,7 +160,7 @@ end
 Theme.skinParts = {
   border = { "round", "bevel", "thin" },
   buttons = { "bronze", "raised", "flat" },
-  lines = { "gold", "groove", "plain", "dotted" },
+  lines = { "gold", "groove", "plain" },
 }
 
 -- Skins by id; Theme.skinOrder is the order of the choice list. Classic is

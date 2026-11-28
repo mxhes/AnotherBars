@@ -12,9 +12,10 @@ from AnotherLedger's `Theme.lua` (`Theme.colors`, `Theme.edgeRects`,
 `Theme.skinScales`); every part is drawn in all four skins (Classic, Forge,
 Slate, Gilded) and tinted with the theme colors.
 
-**Gilded is withdrawn** (2026-11-26): the player wants it refined first. The
-Gilded parts below are no longer approved; a new Gilded design needs a new
-mockup (BACKLOG).
+**Gilded is withdrawn** (2026-11-26) and **removed** (2026-11-28): the
+player dropped the skin from every Another addon. `kit.js` no longer offers
+it in the skin picker; the Gilded parts below (studs, 6 px border, dotted
+lines) are history, not approved art.
 
 Shared rules (all mockups):
 
