@@ -160,8 +160,9 @@ pages in `docs/mockups/` (served from that folder). Results under
   `/dump ActionButton_UpdateRangeIndicator ~= nil`,
   `/dump PetActionButton1.AutoCastOverlay ~= nil` (or `AutoCastable`),
   `/dump issecretvalue ~= nil`, `/dump Settings.RegisterProxySetting ~= nil`.
-- [x] All four skins (Settings window) on Action Bar 1 look like `4-buttons.html`:
-  edge, shading, icon crop; Classic's round edge at button size; Gilded studs.
+- [x] All skins (Settings window) on Action Bar 1 look like `4-buttons.html`:
+  edge, shading, icon crop; Classic's round edge at button size. (Checked
+  with Gilded, which is removed since.)
 - [x] The back fill draws under the icon (our frame one level below the button),
   and Blizzard's slot art (`SlotBackground`, `SlotArt`) is gone.
 - [x] Summoning a pet and changing stance update the pet / stance buttons

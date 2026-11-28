@@ -76,8 +76,7 @@ local function paintLines(st, skin, cells, buttons, e)
       t = st.frame:CreateTexture(nil, "ARTWORK")
       st.lines[n] = t
     end
-    -- UNVERIFIED (check in client): the dotted texture at 1 px.
-    t:SetTexture(skin.lines == "dotted" and Th.textures.skinDotted or Th.textures.line)
+    t:SetTexture(Th.textures.line)
     placeLine(t, buttons[p[1]], p[3], e)
     Dr.tint(t, color)
     t:Show()

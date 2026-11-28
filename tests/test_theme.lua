@@ -25,10 +25,11 @@ h.test("every skin picks valid parts", function()
   end
 end)
 
-h.test("textures point into the AnotherBars folder", function()
+h.test("no Gilded textures or dotted lines", function()
   local Theme = load().Theme
   h.eq(Theme.textures.skinStud, nil)
-  h.eq(Theme.textures.skinDotted, "Interface\\AddOns\\AnotherBars\\Media\\Skins\\Dotted")
+  h.eq(Theme.textures.skinDotted, nil)
+  h.eq(Theme.skinParts.lines, { "gold", "groove", "plain" })
 end)
 
 h.test("setStyle accepts known values only", function()
