@@ -39,7 +39,10 @@ function Settings.toggle(id, on)
   if on then
     ns.Modules.setEnabled(id, true)
     local spec = ns.Modules.get(id)
-    if spec and spec.create then
+    if spec and spec.defaultPosition and ns.EditMode and ns.EditMode.Glue then
+      -- our own frame: Glue creates, places and registers it (once)
+      ns.EditMode.Glue.registerAll()
+    elseif spec and spec.create then
       ns.Combat.after("create:" .. id, function() spec.create(spec) end)
     end
     return false

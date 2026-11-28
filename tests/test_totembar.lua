@@ -1,5 +1,6 @@
 local h = ...
 local fakes = dofile("tests/fakes.lua")
+local unpack = unpack or table.unpack
 
 local FILES = { "Core/Util.lua", "Core/Locale.lua", "Core/Theme.lua", "Core/DB.lua", "Core/Modules.lua",
   "Core/Combat.lua", "Core/Options.lua", "Core/Bars.lua", "Core/Look.lua", "Core/Fade.lua", "Core/Totems.lua",
@@ -141,5 +142,53 @@ h.test("a setting change re-lays out the slots and the fade", function()
   h.eq(st.slots[1].time._font[2], 14)
   ns.Options.set("totem", "fadeAlpha", 40)
   h.eq(ns.Skin.Fade.state("totem").frame._shown, true)
+  cleanup()
+end)
+
+-- With the Edit Mode glue and the Settings window loaded (no LibEditMode).
+local function setupGlue()
+  local saved = FILES
+  FILES = {}
+  for _, f in ipairs(saved) do FILES[#FILES + 1] = f end
+  for _, f in ipairs({ "EditMode/Panel.lua", "EditMode/Snap.lua", "EditMode/Glue.lua", "UI/Settings.lua" }) do
+    FILES[#FILES + 1] = f
+  end
+  local results = { setup() }
+  FILES = saved
+  return unpack(results)
+end
+
+h.test("off then on in the Settings window keeps the one placed bar", function()
+  local ns, _, _, _, cleanup = setupGlue()
+  ns.EditMode.Glue.registerAll()
+  local first = ns.BarModules.Totem.state().holder
+  h.eq(first ~= nil, true)
+  h.eq(ns.UI.Settings.toggle("totem", false), true)
+  ns.UI.Settings.toggle("totem", true)
+  h.eq(ns.BarModules.Totem.state().holder == first, true)
+  cleanup()
+end)
+
+h.test("off at load, on in the Settings window: the bar is created and placed", function()
+  local ns, _, _, _, cleanup = setupGlue()
+  ns.Modules.setEnabled("totem", false)
+  ns.EditMode.Glue.registerAll()
+  h.eq(ns.BarModules.Totem.state().holder, nil)
+  ns.UI.Settings.toggle("totem", true)
+  local holder = ns.BarModules.Totem.state().holder
+  h.eq(holder ~= nil, true)
+  local placed = false
+  for _, c in ipairs(holder.calls) do if c[1] == "SetPoint" then placed = true end end
+  h.eq(placed, true)
+  cleanup()
+end)
+
+h.test("create twice keeps one bar", function()
+  local ns, spec, _, _, cleanup = setup()
+  spec.create(spec)
+  local first = ns.BarModules.Totem.state().holder
+  spec.create(spec)
+  h.eq(ns.BarModules.Totem.state().holder == first, true)
+  h.eq(#ns.BarModules.Totem.state().slots, 4)
   cleanup()
 end)

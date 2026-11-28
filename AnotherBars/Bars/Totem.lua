@@ -82,7 +82,12 @@ local function relayout()
   end)
 end
 
+-- Once per session: a second call (the bar turned back on) keeps the bar.
 local function create(spec)
+  if holder then
+    spec.frame = holder
+    return
+  end
   local Tot = ns.Totems
   holder = CreateFrame("Frame", "AnotherBarsTotemBar", UIParent)
   holder:SetSize(Tot.holderSize())

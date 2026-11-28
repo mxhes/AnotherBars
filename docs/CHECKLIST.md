@@ -20,8 +20,9 @@ Totems need a Shaman (Forever has them).
 - [ ] A totem dropped in combat shows at once (`PLAYER_TOTEM_UPDATE`).
 - [ ] Right-click destroys the totem, also in combat
   (`SecureActionButtonTemplate`, `type2 = "destroytotem"`, `totem-slot`).
-- [ ] Without totems the bar is invisible; out of combat nothing there
-  should block a click you mean for the world (it is 4 small squares).
+- [ ] Without totems the bar is invisible. Known trade-off (the player's
+  choice): its four small squares still catch mouse clicks while invisible;
+  note whether that gets in the way where the bar sits.
 - [ ] Blizzard's totem frame is gone (`TotemFrame` reparented).
 - [ ] Turning the Totem bar off in the Settings window asks for `/reload`.
 - [ ] No Lua errors; no `AnotherBars` lines in the taint log after a fight
