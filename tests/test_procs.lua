@@ -6,9 +6,11 @@ local FILES = { "Core/Util.lua", "Core/Theme.lua", "Core/DB.lua", "Core/Combat.l
 
 -- actions[slot] = { type, id, subType }
 -- opts: class (UnitClass token, default WARRIOR), usable[slot], cooldown[id]
--- (an info table for C_Spell.GetSpellCooldown).
+-- (an info table for C_Spell.GetSpellCooldown), auras[buffId] (what
+-- C_UnitAuras.GetPlayerAuraBySpellID answers), noAuras (no C_UnitAuras).
 local NAMES = { [7384] = "Overpower", [7887] = "Overpower", [133] = "Fireball", [100] = "Strike",
-  [200] = "Smite", [300] = "Heal", [400] = "Shout", [500] = "Hamstring" }
+  [200] = "Smite", [300] = "Heal", [400] = "Shout", [500] = "Hamstring", [686] = "Shadow Bolt",
+  [172] = "Corruption" }
 local function setup(actions, overlayed, opts)
   opts = opts or {}
   local client = fakes.client()
@@ -24,6 +26,17 @@ local function setup(actions, overlayed, opts)
     GetMacroSpell = function(i) if i == 7 then return 300 end end,
     CreateFont = function(name) return fakes.frame(name) end,
   }
+  local auras = opts.auras or {}
+  local auraCalls = { n = 0 }
+  if not opts.noAuras then
+    globals.C_UnitAuras = { GetPlayerAuraBySpellID = function(id)
+      auraCalls.n = auraCalls.n + 1
+      return auras[id]
+    end }
+  elseif rawget(_G, "C_UnitAuras") ~= nil then
+    saved.C_UnitAuras = rawget(_G, "C_UnitAuras")
+    _G.C_UnitAuras = nil
+  end
   for k, v in pairs(globals) do saved[k] = rawget(_G, k); _G[k] = v end
   local ns = h.load(FILES)
   ns.db, ns.chardb = ns.DB.init(nil, nil)
@@ -38,7 +51,7 @@ local function setup(actions, overlayed, opts)
     for k, v in pairs(saved) do _G[k] = v end
     client.restore()
   end
-  return ns, client, button, cleanup, usable
+  return ns, client, button, cleanup, usable, auras, auraCalls
 end
 
 local function glowing(ns, b) return ns.Skin.Button.state(b).glow.frame._shown end
@@ -183,5 +196,83 @@ h.test("the global cooldown alone does not hide the glow", function()
   ns.Skin.Procs.start()
   client.fire("SPELL_UPDATE_COOLDOWN")
   h.eq(glowing(ns, b), true)
+  cleanup()
+end)
+
+h.test("a Warlock's Shadow Bolt glows while Shadow Trance is up", function()
+  local ns, client, button, cleanup, _, auras = setup({ [1] = { "spell", 686 } },
+    nil, { class = "WARLOCK", usable = { [1] = true } })
+  local b = button("ActionButton1", 1)
+  ns.Skin.Procs.start()
+  h.eq(glowing(ns, b), false)
+  auras[17941] = {}
+  client.fire("UNIT_AURA", "player")
+  h.eq(glowing(ns, b), true)
+  auras[17941] = nil
+  client.fire("UNIT_AURA", "player")
+  h.eq(glowing(ns, b), false)
+  cleanup()
+end)
+
+h.test("a buff spell in a macro glows too", function()
+  local ns, _, button, cleanup = setup({ [2] = { "macro", 686, "spell" } },
+    nil, { class = "WARLOCK", usable = { [2] = true }, auras = { [17941] = {} } })
+  local m = button("ActionButton2", 2)
+  ns.Skin.Procs.start()
+  h.eq(glowing(ns, m), true)
+  cleanup()
+end)
+
+h.test("a spell the buff doesn't list stays dark", function()
+  local ns, _, button, cleanup = setup({ [1] = { "spell", 172 } },
+    nil, { class = "WARLOCK", usable = { [1] = true }, auras = { [17941] = {} } })
+  local b = button("ActionButton1", 1)
+  ns.Skin.Procs.start()
+  h.eq(glowing(ns, b), false)
+  cleanup()
+end)
+
+h.test("unusable hides the buff glow; an unknown usable keeps it", function()
+  local ns, client, button, cleanup, usable = setup({ [1] = { "spell", 686 } },
+    nil, { class = "WARLOCK", usable = { [1] = false }, auras = { [17941] = {} } })
+  local b = button("ActionButton1", 1)
+  ns.Skin.Procs.start()
+  h.eq(glowing(ns, b), false)
+  usable[1] = fakes.secret()
+  client.fire("ACTIONBAR_UPDATE_USABLE")
+  h.eq(glowing(ns, b), true)
+  cleanup()
+end)
+
+h.test("a secret aura result keeps the last state", function()
+  local ns, client, button, cleanup, _, auras = setup({ [1] = { "spell", 686 } },
+    nil, { class = "WARLOCK", usable = { [1] = true }, auras = { [17941] = {} } })
+  local b = button("ActionButton1", 1)
+  ns.Skin.Procs.start()
+  h.eq(glowing(ns, b), true)
+  auras[17941] = fakes.secret()
+  client.fire("UNIT_AURA", "player")
+  h.eq(glowing(ns, b), true)
+  cleanup()
+end)
+
+h.test("a Warrior has no buff lookups; Overpower still glows when usable", function()
+  local ns, client, button, cleanup, _, _, calls = setup({ [1] = { "spell", 7384 } },
+    nil, { usable = { [1] = true } })
+  local b = button("ActionButton1", 1)
+  ns.Skin.Procs.start()
+  client.fire("UNIT_AURA", "player")
+  h.eq(glowing(ns, b), true)
+  h.eq(calls.n, 0)
+  cleanup()
+end)
+
+h.test("no C_UnitAuras: buffs count as down, no error", function()
+  local ns, client, button, cleanup = setup({ [1] = { "spell", 686 } },
+    nil, { class = "WARLOCK", usable = { [1] = true }, noAuras = true })
+  local b = button("ActionButton1", 1)
+  ns.Skin.Procs.start()
+  client.fire("UNIT_AURA", "player")
+  h.eq(glowing(ns, b), false)
   cleanup()
 end)
