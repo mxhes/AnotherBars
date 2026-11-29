@@ -90,6 +90,27 @@ h.test("an unusable slot is greyed and a gone slot loses its attributes", functi
   cleanup()
 end)
 
+h.test("slots use the shared gold cooldown font", function()
+  local ns, _, cleanup = setup()
+  local made = {}
+  local size = ns.Look.fontSizes(8).cooldown
+  local before = rawget(_G, "AnotherBarsCooldown" .. size) -- another test file may have made it
+  _G["AnotherBarsCooldown" .. size] = nil
+  local saved = rawget(_G, "CreateFont")
+  _G.CreateFont = function(name) made[#made + 1] = name; local f = fakes.frame(name); _G[name] = f; return f end
+  local V = ns.Skin.RingView
+  local view = V.create(UIParent)
+  local cd = view.slots[1].cooldown
+  cd.SetCountdownFont = function(self, font) self._countdownFont = font end
+  V.layout(view, ringOf(1), {})
+  local name = ns.Skin.Draw.cooldownFont(size) -- already made: no second object
+  h.eq(cd._countdownFont, name)
+  h.eq(made, { name }) -- one font object, made by the shared helper
+  _G[name] = before
+  _G.CreateFont = saved
+  cleanup()
+end)
+
 h.test("setAim shows the name and the wedge only when aimed", function()
   local ns, _, cleanup = setup()
   local V = ns.Skin.RingView

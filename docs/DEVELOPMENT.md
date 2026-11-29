@@ -65,7 +65,7 @@ is done by the build.
 | `Core/Fade.lua` | pure fading rule: the alpha a bar wants (combat, Edit Mode, mouse-over, opacity) and the step toward it |
 | `Core/Look.lua` | pure look rules: skin of the profile, edge lines, shading, icon tints, text sizes |
 | `Skin/Blizzard.lua` | every Blizzard button region and hook name, in one place (missing names do nothing) |
-| `Skin/Draw.lua` | drawing helpers for our own frames: tinted tiles, line rects, gradient strips |
+| `Skin/Draw.lua` | drawing helpers for our own frames: tinted tiles, line rects, gradient strips, the gold cooldown font shared by action buttons and ring slots |
 | `Skin/Base.lua` | the base of the button look, shared by action buttons and totem slots: panel fill (Classic round edge), skin edge lines, shading |
 | `Skin/Button.lua` | the approved button look on a Blizzard button (our back / front / text frames, states from hooks) |
 | `Skin/Glow.lua` | the gold pulse proc glow |

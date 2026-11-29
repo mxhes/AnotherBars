@@ -43,19 +43,6 @@ local function centred(region, rel, x, y, w, h)
   region:SetSize(w, h or w)
 end
 
--- The gold cooldown font object of a size (the name Skin/Button.lua uses,
--- so both share one).
--- UNVERIFIED (check in client): CreateFont and Cooldown:SetCountdownFont.
-local function cooldownFont(size)
-  local name = "AnotherBarsCooldown" .. size
-  if not rawget(_G, name) and type(rawget(_G, "CreateFont")) == "function" then
-    local f = CreateFont(name)
-    f:SetFont(T().fonts.file, size, "OUTLINE")
-    local g = T().colors.gold
-    f:SetTextColor(g[1], g[2], g[3], 1)
-  end
-  return name
-end
 
 -- ---------------------------------------------------------------------------
 -- Slot buttons
@@ -112,7 +99,7 @@ local function layoutSlot(st, opts)
   cd:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -e, e)
   if cd.SetSwipeColor then cd:SetSwipeColor(0, 0, 0, B.swipeAlpha) end
   if cd.SetDrawEdge then cd:SetDrawEdge(false) end
-  if cd.SetCountdownFont then cd:SetCountdownFont(cooldownFont(sizes.cooldown)) end
+  if cd.SetCountdownFont then cd:SetCountdownFont(Dr.cooldownFont(sizes.cooldown)) end
 
   Dr.inset(st.hoverFill, st.front, e)
   Dr.tint(st.hoverFill, B.hover)

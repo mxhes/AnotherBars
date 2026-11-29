@@ -28,18 +28,6 @@ function Button.state(b)
   return state[b]
 end
 
--- The gold cooldown font object of a size (created once).
--- UNVERIFIED (check in client): CreateFont and Cooldown:SetCountdownFont.
-local function cooldownFont(size)
-  local name = "AnotherBarsCooldown" .. size
-  if not rawget(_G, name) and type(rawget(_G, "CreateFont")) == "function" then
-    local f = CreateFont(name)
-    f:SetFont(T().fonts.file, size, "OUTLINE")
-    local g = T().colors.gold
-    f:SetTextColor(g[1], g[2], g[3], 1)
-  end
-  return name
-end
 
 -- State flags -> our overlays.
 local function paintEdges(st)
@@ -244,7 +232,7 @@ local function layout(b, st, opts)
     cd:SetFrameLevel(level + 1)
     if cd.SetSwipeColor then cd:SetSwipeColor(0, 0, 0, B.swipeAlpha) end
     if cd.SetDrawEdge then cd:SetDrawEdge(false) end
-    if cd.SetCountdownFont then cd:SetCountdownFont(cooldownFont(sizes.cooldown)) end
+    if cd.SetCountdownFont then cd:SetCountdownFont(Dr.cooldownFont(sizes.cooldown)) end
   end
 
   -- state overlays inside the edge

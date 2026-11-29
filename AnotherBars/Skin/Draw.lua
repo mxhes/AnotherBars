@@ -11,6 +11,21 @@ function Draw.tint(tex, c, alpha)
   tex:SetVertexColor(c[1], c[2], c[3], alpha or c[4] or 1)
 end
 
+-- The name of the gold cooldown countdown font object of a size, created
+-- once (action buttons and radial menu slots share it).
+-- UNVERIFIED (check in client): CreateFont and Cooldown:SetCountdownFont.
+function Draw.cooldownFont(size)
+  local name = "AnotherBarsCooldown" .. size
+  if not rawget(_G, name) and type(rawget(_G, "CreateFont")) == "function" then
+    local T = ns.Theme
+    local f = CreateFont(name)
+    f:SetFont(T.fonts.file, size, "OUTLINE")
+    local g = T.colors.gold
+    f:SetTextColor(g[1], g[2], g[3], 1)
+  end
+  return name
+end
+
 -- A plain white tile texture on `frame` (tinted by the caller).
 function Draw.tile(frame, layer, sub)
   local t = frame:CreateTexture(nil, layer or "ARTWORK", nil, sub)
