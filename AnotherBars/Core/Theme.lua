@@ -283,4 +283,10 @@ function Theme.readableOn(color, fill, dim)
   return dark and DARK or LIGHT
 end
 
+-- The radial menu (docs/mockups/APPROVED.md §8). Sizes in px, tapTime in s.
+Theme.rings = {
+  slot = 32, gap = 20, minRadius = 66, hub = 34, deadZone = 20, tapTime = 0.25,
+  maxSlots = 12, buttonSize = 36, hubFont = 8, nameFont = 10, buttonFont = 9,
+}
+
 ns.Theme = Theme

@@ -16,6 +16,7 @@ Core/Theme.lua
 Core/Look.lua
 Core/Fade.lua
 Core/Totems.lua
+Core/Rings.lua
 Core/Reactive.lua
 Core/DB.lua
 Core/Modules.lua
