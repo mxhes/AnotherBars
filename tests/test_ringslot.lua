@@ -34,11 +34,13 @@ h.test("each kind maps to its secure attributes", function()
   h.eq(R.attributes({ kind = "spell", id = 5 }), { type = "spell", spell = 5 })
   h.eq(R.attributes({ kind = "item", id = 6 }), { type = "item", item = "item:6" })
   h.eq(R.attributes({ kind = "toy", id = 7 }), { type = "toy", toy = 7 })
+  -- casting the mount's spell did nothing in the client (2026-11-29): the
+  -- journal summons it, without needing the journal's data first
+  local summon = { type = "macro", macrotext = "/run C_MountJournal.SummonByID(7)" }
   with({ C_MountJournal = mounts() }, function()
-    h.eq(R.attributes({ kind = "mount", id = 7 }), { type = "spell", spell = 900 })
-    h.eq(R.attributes({ kind = "mount", id = 99 }), {})
+    h.eq(R.attributes({ kind = "mount", id = 7 }), summon)
   end)
-  h.eq(R.attributes({ kind = "mount", id = 7 }), {})
+  h.eq(R.attributes({ kind = "mount", id = 7 }), summon)
   h.eq(R.attributes({ kind = "bogus", id = 1 }), {})
   h.eq(R.attributes(nil), {})
 end)

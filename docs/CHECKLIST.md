@@ -8,7 +8,7 @@ What still has to be confirmed in the client, and the release steps.
 
 Slot actions (`Core/RingSlot.lua`); every API below is UNVERIFIED on Forever:
 
-- [ ] `C_MountJournal.GetMountInfoByID(id)` returns name, spellID, icon, isActive, isUsable, ..., isCollected (the 11th value); a mount slot casts its spell.
+- [ ] `C_MountJournal.GetMountInfoByID(id)` returns name, spellID, icon, isActive, isUsable, ..., isCollected (the 11th value). A mount slot first cast the mount's spell, which did nothing in the client (2026-11-29); it now uses a macro line `/run C_MountJournal.SummonByID(id)`: check that it mounts (and, if mounted, what a second use does).
 - [ ] `C_MountJournal.Pickup(x)` takes the mount ID (it may want the journal index instead).
 - [ ] `GetCursorInfo()` gives ("item", itemID), ("spell", _, _, spellID) and ("mount", mountID).
 - [ ] `PlayerHasToy(id)`, `C_ToyBox.IsToyUsable(id)`, `C_ToyBox.GetToyInfo(id)` (itemID, name, icon) and `C_ToyBox.PickupToyBoxItem(id)` exist; a secure button with `type = "toy"`, `toy = id` uses the toy.
@@ -71,7 +71,7 @@ Whole feature:
 
 Results:
 
-- 2026-11-29 (run by the player), in progress: the game loaded an old copy of AnotherBars (fixed: the AddOns folder now links to the repo). "+ New ring" did nothing: `GetRealmName()` gave no realm (fixed: other realm calls, else the name alone). Releasing the key and clicking a slot used nothing with "cast on key down" on (fixed: `useOnKeyDown = false`); both **work** now. Tap / drag, looks, combat, on-screen button, copy and the taint log not run yet.
+- 2026-11-29 (run by the player), in progress: the game loaded an old copy of AnotherBars (fixed: the AddOns folder now links to the repo). "+ New ring" did nothing: `GetRealmName()` gave no realm (fixed: other realm calls, else the name alone). Releasing the key and clicking a slot used nothing with "cast on key down" on (fixed: `useOnKeyDown = false`); both **work** now. Items, spells and toys work from a ring; mounts did not (fixed: summoned through the mount journal, not yet rechecked). Tap / drag, looks, combat, on-screen button, copy and the taint log not run yet.
 
 ### Plan 7 buff procs
 

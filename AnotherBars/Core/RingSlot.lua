@@ -43,16 +43,18 @@ local function spellKnown(id)
 end
 
 -- The secure button attributes that use the slot ({} = does nothing).
--- UNVERIFIED (check in client): type "toy" with attribute `toy`; mounts are
--- cast as their spell.
+-- Spells, items and toys worked in the client (2026-11-29). Casting a
+-- mount's spell did nothing there, so a mount is summoned through the mount
+-- journal by a macro line.
+-- UNVERIFIED (check in client): the macrotext "/run
+-- C_MountJournal.SummonByID(id)" summons the mount on Forever.
 function RingSlot.attributes(slot)
   if type(slot) ~= "table" or type(slot.id) ~= "number" then return {} end
   if slot.kind == "spell" then return { type = "spell", spell = slot.id } end
   if slot.kind == "item" then return { type = "item", item = "item:" .. slot.id } end
   if slot.kind == "toy" then return { type = "toy", toy = slot.id } end
   if slot.kind == "mount" then
-    local m = mountInfo(slot.id)
-    if m and type(m.spellID) == "number" then return { type = "spell", spell = m.spellID } end
+    return { type = "macro", macrotext = ("/run C_MountJournal.SummonByID(%d)"):format(slot.id) }
   end
   return {}
 end
