@@ -2,7 +2,8 @@ local ADDON, ns = ...
 
 -- The base of the approved button look (docs/mockups/APPROVED.md §4), shared
 -- by the action buttons (Skin/Button.lua) and the totem slots
--- (Skin/TotemSlot.lua): the panel fill (Classic: the round tooltip edge),
+-- (Skin/TotemSlot.lua): the panel fill (Classic: the round tooltip edge,
+-- Modern: the Rounded strip),
 -- the skin's edge lines and the shading pick. Only ever called on frames we
 -- created.
 ns.Skin = ns.Skin or {}
@@ -26,8 +27,9 @@ function Base.paintEdges(st)
   local border = st.border
   if st.framed then return end
   local edges = ns.Look.edges(border, st.hover)
-  if border == "round" then
-    local c = st.hover and T().colors.goldLine or T().colors.panelBorder
+  if border == "round" or border == "rounded" then
+    local C = ns.Look.colors()
+    local c = st.hover and C.buttonEdgeHover or C.panelBorder
     st.back:SetBackdropBorderColor(c[1], c[2], c[3], 1)
     return
   end
@@ -46,7 +48,7 @@ function Base.layout(st, opts)
   st.border, st.framed = border, framed
 
   -- back: the fill, and for Classic the round tooltip edge
-  local panel = Th.colors.panelTint
+  local panel = ns.Look.colors().panelTint
   if framed then
     st.back:SetBackdrop(nil)
     st.fill:Hide()
@@ -57,6 +59,11 @@ function Base.layout(st, opts)
       insets = { left = inset, right = inset, top = inset, bottom = inset } })
     st.back:SetBackdropColor(panel[1], panel[2], panel[3], 1)
     st.fill:Hide()
+  elseif border == "rounded" then
+    -- Modern: the Rounded strip (1 px line, 4 px round corners)
+    st.back:SetBackdrop(Th.backdropSpec("rounded"))
+    st.back:SetBackdropColor(panel[1], panel[2], panel[3], 1)
+    st.fill:Hide()
   else
     st.back:SetBackdrop(nil)
     Dr.inset(st.fill, st.back, 0)
@@ -65,7 +72,7 @@ function Base.layout(st, opts)
   end
 
   -- edge lines (not for round)
-  local rects = (border == "round" or framed) and {} or Th.edgeRects(border)
+  local rects = (border == "round" or border == "rounded" or framed) and {} or Th.edgeRects(border)
   for i, r in ipairs(rects) do
     if not st.rects[i] then st.rects[i] = Dr.rect(st.front, "BORDER") end
     Dr.placeRect(st.rects[i], st.front, r.inset, 1)
@@ -76,7 +83,7 @@ function Base.layout(st, opts)
 
   -- shading inside the edge (Buttons pick)
   local shading = ns.Look.shading(opts.shading, skin)
-  local pb = Th.colors.panelBorder
+  local pb = ns.Look.colors().panelBorder
   Dr.placeRect(st.shade, st.front, e, 1)
   st.topLight:Hide()
   if shading == "bronze" then

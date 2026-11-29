@@ -6,7 +6,7 @@ local ADDON, ns = ...
 -- one circle, drawn in the skin's ring lines (a stack of thin circle
 -- outlines, one per shade, as the disc stack of Skin/Autocast.lua) over a
 -- soft panelTint band. The centre badge (a 34 px disc stack) names the ring;
--- the aimed slot's name sits under it, a goldLine wedge points at it and the
+-- the aimed slot's name sits under it, a wedge in the glow color points at it and the
 -- slot shows the hover look and the gold pulse (Skin/Glow.lua). An empty ring
 -- shows the badge and a hint panel with an "Open setup" button; while
 -- something is dragged, a "+" slot takes the next place.
@@ -27,15 +27,6 @@ local views = 0
 local function T() return ns.Theme end
 local function D() return ns.Skin.Draw end
 local function R() return ns.Theme.rings end
-
--- The ring line shades (outside in) of a border (as Skin/Autocast.lua).
-local function shades(border)
-  local Th = T()
-  if border == "round" then return Th.ringRoundShades end
-  local list = {}
-  for i, r in ipairs(Th.edgeRects(border)) do list[i] = r.shade end
-  return list
-end
 
 local function centred(region, rel, x, y, w, h)
   region:ClearAllPoints()
@@ -71,7 +62,7 @@ local function buildSlot(holder, i)
   st.cooldown = CreateFrame("Cooldown", nil, b, "CooldownFrameTemplate")
   st.hoverFill = D().tile(st.front, "ARTWORK", 4)
   st.count = st.text:CreateFontString(nil, "OVERLAY")
-  st.count:SetFont(T().fonts.file, 10, "OUTLINE")
+  st.count:SetFont(ns.Look.font(), 10, "OUTLINE")
   st.count:SetText("")
   st.glow = ns.Skin.Glow.attach(b)
   b:Hide()
@@ -107,15 +98,16 @@ local function layoutSlot(st, opts)
   if cd.SetCountdownFont then cd:SetCountdownFont(Dr.cooldownFont(sizes.cooldown)) end
 
   Dr.inset(st.hoverFill, st.front, e)
-  Dr.tint(st.hoverFill, B.hover)
+  Dr.tint(st.hoverFill, ns.Look.colors().hoverFill)
+  ns.Skin.Glow.paint(st.glow)
   ns.Skin.Glow.place(st.glow, 0)
 
-  st.count:SetFont(Th.fonts.file, sizes.count, "OUTLINE")
+  st.count:SetFont(ns.Look.font(), sizes.count, "OUTLINE")
   st.count:ClearAllPoints()
   st.count:SetPoint("BOTTOMRIGHT", st.text, "BOTTOMRIGHT", -(e + 1), e - 1)
 end
 
--- Hover look (goldLine edges and the warm overlay) and the gold pulse.
+-- Hover look (buttonEdgeHover edges and the hoverFill overlay) and the gold pulse.
 local function setHover(st, on)
   st.hover = on and true or false
   if st.border then ns.Skin.Base.paintEdges(st) end
@@ -170,7 +162,7 @@ local function buildHub(holder)
   local hub = { frame = frame, lines = {} }
   hub.fill = disc(frame, "ARTWORK", 0)
   hub.label = frame:CreateFontString(nil, "OVERLAY")
-  hub.label:SetFont(T().fonts.file, R().hubFont, "OUTLINE")
+  hub.label:SetFont(ns.Look.font(), R().hubFont, "OUTLINE")
   hub.label:SetText("")
   return hub
 end
@@ -179,18 +171,19 @@ end
 -- a 1 px line) around a panelTint disc.
 local function layoutHub(hub, list)
   local Th, Dr = T(), D()
+  hub.label:SetFont(ns.Look.font(), R().hubFont, "OUTLINE")
   local size = R().hub
   for i, k in ipairs(list) do
     local t = hub.lines[i]
     if not t then t = disc(hub.frame, "BORDER", math.min(i - 1, 7)); hub.lines[i] = t end
     centred(t, hub.frame, 0, 0, size - 2 * (i - 1))
-    Dr.tint(t, Th.scaleColor(Th.colors.panelBorder, k))
+    Dr.tint(t, Th.scaleColor(ns.Look.colors().panelBorder, k))
     t:Show()
   end
   for i = #list + 1, #hub.lines do hub.lines[i]:Hide() end
   centred(hub.fill, hub.frame, 0, 0, size - 2 * #list)
-  Dr.tint(hub.fill, Th.colors.panelTint, 0.95)
-  local g = Th.colors.gold
+  Dr.tint(hub.fill, ns.Look.colors().panelTint, 0.95)
+  local g = ns.Look.colors().gold
   hub.label:SetTextColor(g[1], g[2], g[3], 1)
   hub.label:ClearAllPoints()
   hub.label:SetPoint("CENTER", hub.frame, "CENTER", 0, 2)
@@ -212,7 +205,7 @@ local function buildPlus(holder)
   plus.emptyShadow = D().strips(plus.front, "BACKGROUND", 1)
   plus.text = child()
   plus.mark = plus.text:CreateFontString(nil, "OVERLAY")
-  plus.mark:SetFont(T().fonts.file, 16, "OUTLINE")
+  plus.mark:SetFont(ns.Look.font(), 16, "OUTLINE")
   plus.mark:SetText("+")
   b:Hide()
   return plus
@@ -220,6 +213,7 @@ end
 
 local function layoutPlus(plus, opts)
   local Th, Dr = T(), D()
+  plus.mark:SetFont(ns.Look.font(), 16, "OUTLINE")
   local B = Th.button
   local b = plus.button
   local level = (b.GetFrameLevel and b:GetFrameLevel()) or 1
@@ -228,9 +222,9 @@ local function layoutPlus(plus, opts)
   plus.text:SetFrameLevel(level + 2)
   local e = ns.Skin.Base.layout(plus, { shading = opts.shading })
   Dr.inset(plus.empty, plus.front, e)
-  Dr.tint(plus.empty, Th.colors.panelTint, B.emptyAlpha)
+  Dr.tint(plus.empty, ns.Look.colors().panelTint, B.emptyAlpha)
   Dr.placeStrips(plus.emptyShadow, plus.front, e, B.emptyShadowSize, B.emptyShadow, B.emptyShadow[4], true)
-  local g = Th.colors.gold
+  local g = ns.Look.colors().gold
   plus.mark:SetTextColor(g[1], g[2], g[3], 1)
   plus.mark:ClearAllPoints()
   plus.mark:SetPoint("CENTER", plus.text, "CENTER", 0, 1)
@@ -238,7 +232,7 @@ end
 
 -- The empty ring's hint: a small skin panel with a line of text and an
 -- "Open setup" button (the mockup's small window button: buttonFill, a 1 px
--- buttonEdge line, goldLine on hover).
+-- buttonEdge line, buttonEdgeHover on hover).
 local function buildHint(holder, view)
   local frame = CreateFrame("Frame", nil, holder)
   frame:SetSize(184, 46)
@@ -247,7 +241,7 @@ local function buildHint(holder, view)
   hint.back:SetAllPoints(frame)
   hint.front:SetAllPoints(frame)
   hint.text = hint.front:CreateFontString(nil, "OVERLAY")
-  hint.text:SetFont(T().fonts.file, 9, "OUTLINE")
+  hint.text:SetFont(ns.Look.font(), 9, "OUTLINE")
   hint.text:SetText(L["Drag something here or"])
 
   local b = CreateFrame("Button", nil, frame)
@@ -256,10 +250,10 @@ local function buildHint(holder, view)
   hint.buttonFill = D().tile(b, "BACKGROUND")
   hint.buttonEdge = D().rect(b, "BORDER")
   hint.label = b:CreateFontString(nil, "OVERLAY")
-  hint.label:SetFont(T().fonts.file, 9, "")
+  hint.label:SetFont(ns.Look.font(), 9, "")
   hint.label:SetText(L["Open setup"])
   local function edge(over)
-    local c = over and T().colors.buttonEdgeHover or T().colors.buttonEdge
+    local c = over and ns.Look.colors().buttonEdgeHover or ns.Look.colors().buttonEdge
     D().tintAll(hint.buttonEdge, c)
   end
   b:SetScript("OnEnter", function() edge(true) end)
@@ -276,7 +270,9 @@ local function buildHint(holder, view)
 end
 
 local function layoutHint(hint, holder)
-  local Th, Dr = T(), D()
+  local Dr = D()
+  hint.text:SetFont(ns.Look.font(), 9, "OUTLINE")
+  hint.label:SetFont(ns.Look.font(), 9, "")
   local frame = hint.frame
   frame:ClearAllPoints()
   frame:SetPoint("TOP", holder, "CENTER", 0, -26)
@@ -292,9 +288,9 @@ local function layoutHint(hint, holder)
   b:ClearAllPoints()
   b:SetPoint("TOP", frame, "TOP", 0, -22)
   Dr.inset(hint.buttonFill, b, 0)
-  Dr.tint(hint.buttonFill, Th.colors.buttonFill)
+  Dr.tint(hint.buttonFill, ns.Look.colors().buttonFill)
   Dr.placeRect(hint.buttonEdge, b, 0, 1)
-  Dr.tintAll(hint.buttonEdge, Th.colors.buttonEdge)
+  Dr.tintAll(hint.buttonEdge, ns.Look.colors().buttonEdge)
   hint.label:SetTextColor(1, 1, 1, 1)
   hint.label:ClearAllPoints()
   hint.label:SetPoint("CENTER", b, "CENTER", 0, 0)
@@ -335,7 +331,7 @@ function RingView.create(parent)
   view.hub = buildHub(holder)
   view.hub.frame:SetFrameLevel(level + 10)
   view.name = view.hub.frame:CreateFontString(nil, "OVERLAY")
-  view.name:SetFont(T().fonts.file, R().nameFont, "OUTLINE")
+  view.name:SetFont(ns.Look.font(), R().nameFont, "OUTLINE")
   view.name:SetText("")
   view.hint = buildHint(holder, view)
   view.hint.frame:SetFrameLevel(level + 10)
@@ -354,7 +350,7 @@ local function layoutLines(view, list, dia, shown)
       view.lines[i] = t
     end
     centred(t, view.holder, 0, 0, dia - 2 * (i - 1))
-    Dr.tint(t, Th.scaleColor(Th.colors.panelBorder, k))
+    Dr.tint(t, Th.scaleColor(ns.Look.colors().panelBorder, k))
     if shown then t:Show() else t:Hide() end
   end
   for i = #list + 1, #view.lines do view.lines[i]:Hide() end
@@ -371,18 +367,18 @@ local function doLayout(view, ring, opts)
   view.aim = nil
 
   local skin = ns.Look.skin()
-  local list = shades(skin.border)
+  local list = Th.ringShades(skin)
   local band = math.floor(2 * r / R().bandLine + 0.5)
   view.holder:SetSize(band, band)
 
   -- band, ring lines, wedge
   local hasSlots = total > 0
   centred(view.band, view.holder, 0, 0, band)
-  Dr.tint(view.band, Th.colors.panelTint)
+  Dr.tint(view.band, ns.Look.colors().panelTint)
   if hasSlots then view.band:Show() else view.band:Hide() end
   layoutLines(view, list, 2 * r + 2, hasSlots)
   centred(view.wedge, view.holder, 0, 0, 2 * r)
-  Dr.tint(view.wedge, Th.colors.goldLine)
+  Dr.tint(view.wedge, ns.Look.colors().glow)
   view.wedge:Hide()
 
   -- slots
@@ -423,6 +419,7 @@ local function doLayout(view, ring, opts)
   layoutHub(view.hub, list)
   view.hub.label:SetText((ring and ring.name) or "")
   view.hub.frame:Show()
+  view.name:SetFont(ns.Look.font(), R().nameFont, "OUTLINE")
   view.name:SetTextColor(1, 1, 1, 1)
   view.name:ClearAllPoints()
   view.name:SetPoint("TOP", view.holder, "CENTER", 0, -22)

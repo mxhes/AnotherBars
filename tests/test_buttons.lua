@@ -387,3 +387,52 @@ h.test("back to padding 2 restores the per-button look", function()
   h.eq(shownCount(st.hoverEdge), 0)
   cleanup()
 end)
+
+local function hexOf(ns, c) return ns.Theme.colorToHex(c) end
+
+h.test("Modern: rounded backdrop, Inter, sky blue hover, amber active and glow", function()
+  local ns, _, cleanup = setup()
+  ns.DB.profile().skin = "modern"
+  local b = button("ActionButton1")
+  ns.Skin.Button.skin(b, OPTS)
+  local st = ns.Skin.Button.state(b)
+  h.eq(st.back._backdrop.edgeFile, ns.Theme.textures.skinRounded)
+  h.eq(hexOf(ns, st.back._backdropColor), "1c2234")
+  h.eq(hexOf(ns, st.back._backdropBorder), "3a4566")
+  h.eq(b.HotKey._font[1], ns.Theme.fontFiles.inter)
+  h.eq(hexOf(ns, st.active[1]._color), "e6ba66")
+  h.eq(hexOf(ns, st.hoverFill._color), "80d1ff")
+  for _, t in ipairs(st.glow.parts) do h.eq(hexOf(ns, t._color), "e6ba66") end
+  st.hover = true
+  ns.Skin.Base.paintEdges(st)
+  h.eq(hexOf(ns, st.back._backdropBorder), "80d1ff")
+  cleanup()
+end)
+
+h.test("a skin switch repaints the glow and the texts", function()
+  local ns, _, cleanup = setup()
+  local b = button("ActionButton1")
+  ns.Skin.Button.skin(b, OPTS)
+  local st = ns.Skin.Button.state(b)
+  h.eq(hexOf(ns, st.glow.parts[1]._color), "ffd133")
+  h.eq(b.HotKey._font[1], ns.Theme.fontFiles.game)
+  ns.DB.profile().skin = "modern"
+  ns.Skin.Button.relayoutAll()
+  h.eq(hexOf(ns, st.glow.parts[1]._color), "e6ba66")
+  h.eq(b.HotKey._font[1], ns.Theme.fontFiles.inter)
+  cleanup()
+end)
+
+h.test("the cooldown font follows the skin's font and amber", function()
+  local ns, _, cleanup = setup()
+  local D = ns.Skin.Draw
+  local classic = D.cooldownFont(15)
+  ns.DB.profile().skin = "modern"
+  local modern = D.cooldownFont(15)
+  h.eq(classic ~= modern, true)
+  h.eq(_G[modern]._font[1], ns.Theme.fontFiles.inter)
+  h.eq(hexOf(ns, _G[modern]._textColor), "e6ba66")
+  h.eq(_G[classic]._font[1], ns.Theme.fontFiles.game)
+  _G[modern] = nil
+  cleanup()
+end)

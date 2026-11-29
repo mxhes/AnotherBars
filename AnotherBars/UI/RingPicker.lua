@@ -127,7 +127,7 @@ local function build()
     p.tabs[tab.id] = wd
   end
 
-  local label = Wd.text(c, 9, T().colors.hint)
+  local label = Wd.text(c, 9, ns.Look.colors().hint)
   Wd.place(label, c, 12, 59)
   label:SetText(L["Search"])
   p.search = Wd.field(c, 190, 40)
@@ -156,11 +156,11 @@ local function build()
     Wd.onClick(rw.add, function() add(rw.row) end)
     p.rowWidgets[k] = rw
   end
-  p.empty = Wd.text(c, 9, T().colors.hint)
+  p.empty = Wd.text(c, 9, ns.Look.colors().hint)
   Wd.place(p.empty, c, 12, 84)
   p.empty:SetText(L["Nothing found."])
 
-  local note = Wd.text(c, 8, T().colors.hint)
+  local note = Wd.text(c, 8, ns.Look.colors().hint)
   Wd.place(note, c, 12, HEIGHT - 24)
   note:SetText(L["Only what this character can use. Dragging works too."])
 

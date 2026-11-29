@@ -93,6 +93,8 @@ function methods.GetAlpha(self) return self._alpha or 1 end
 function methods.SetFrameLevel(self, l) self._level = l end
 function methods.GetFrameLevel(self) return self._level end
 function methods.SetBackdrop(self, b) self._backdrop = b end
+function methods.SetBackdropColor(self, r, g, b, a) self._backdropColor = { r, g, b, a } end
+function methods.SetBackdropBorderColor(self, r, g, b, a) self._backdropBorder = { r, g, b, a } end
 function methods.SetAlphaFromBoolean(self, b, yes, no) self._alphaFrom = { b, yes, no } end
 function methods.SetTimerDuration(self, d, interp, dir) self._timer = { d, interp, dir } end
 function methods.SetTexture(self, file) self._texture = file end

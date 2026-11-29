@@ -37,7 +37,7 @@ local function centre(b)
   return { x * s / ps, y * s / ps }
 end
 
--- Hover: goldLine edges and the warm overlay.
+-- Hover: buttonEdgeHover edges and the hoverFill overlay.
 local function setHover(st, on)
   st.hover = on and true or false
   if st.border then ns.Skin.Base.paintEdges(st) end
@@ -64,10 +64,10 @@ local function build(uid)
   st.empty = D().tile(st.front, "BACKGROUND")
   st.emptyShadow = D().strips(st.front, "BACKGROUND", 1)
   st.hotkey = st.text:CreateFontString(nil, "OVERLAY")
-  st.hotkey:SetFont(T().fonts.file, 10, "OUTLINE")
+  st.hotkey:SetFont(ns.Look.font(), 10, "OUTLINE")
   st.hotkey:SetText("")
   st.name = st.text:CreateFontString(nil, "OVERLAY")
-  st.name:SetFont(T().fonts.file, R().buttonFont, "OUTLINE")
+  st.name:SetFont(ns.Look.font(), R().buttonFont, "OUTLINE")
   st.name:SetText("")
   st.hoverFill:Hide()
   st.pressedFill:Hide()
@@ -97,20 +97,20 @@ local function layout(st)
   local e = ns.Skin.Base.layout(st, {})
   Dr.inset(st.icon, b, e)
   Dr.inset(st.hoverFill, st.front, e)
-  Dr.tint(st.hoverFill, B.hover)
+  Dr.tint(st.hoverFill, ns.Look.colors().hoverFill)
   Dr.inset(st.pressedFill, st.front, e)
   Dr.tint(st.pressedFill, B.pressed)
   Dr.inset(st.empty, st.front, e)
-  Dr.tint(st.empty, Th.colors.panelTint, B.emptyAlpha)
+  Dr.tint(st.empty, ns.Look.colors().panelTint, B.emptyAlpha)
   Dr.placeStrips(st.emptyShadow, st.front, e, B.emptyShadowSize, B.emptyShadow, B.emptyShadow[4], true)
 
   local sizes = ns.Look.fontSizes(10)
-  st.hotkey:SetFont(Th.fonts.file, sizes.hotkey, "OUTLINE")
+  st.hotkey:SetFont(ns.Look.font(), sizes.hotkey, "OUTLINE")
   st.hotkey:SetTextColor(1, 1, 1, 1)
   st.hotkey:ClearAllPoints()
   st.hotkey:SetPoint("TOPRIGHT", st.text, "TOPRIGHT", -(e + 1), -e)
 
-  st.name:SetFont(Th.fonts.file, R().buttonFont, "OUTLINE")
+  st.name:SetFont(ns.Look.font(), R().buttonFont, "OUTLINE")
   st.name:SetTextColor(1, 1, 1, 1)
   st.name:ClearAllPoints()
   st.name:SetPoint("TOP", b, "BOTTOM", 0, -4)

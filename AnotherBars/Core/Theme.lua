@@ -31,7 +31,7 @@ Theme.textures = {
   -- (tinted panelTint) and a thin white circle outline (the ring lines).
   ringBand = "Interface\\AddOns\\AnotherBars\\Media\\Rings\\Band",
   ringLine = "Interface\\AddOns\\AnotherBars\\Media\\Rings\\Line",
-  -- The proc glow (tools/render_glow.py), tinted goldLine, in nine parts.
+  -- The proc glow (tools/render_glow.py), tinted colors.glow, in nine parts.
   glow = "Interface\\AddOns\\AnotherBars\\Media\\Glow\\Halo",
   -- Backdrop edge strip of the Rounded border (Modern, copied from
   -- AnotherLedger / AnotherHUD): one 1 unit line with 4 unit round corners.
@@ -39,7 +39,7 @@ Theme.textures = {
 }
 
 -- The radial menu's aim wedge for n slots (360/n degrees pointing up,
--- tools/render_rings.py), tinted goldLine and turned with SetRotation.
+-- tools/render_rings.py), tinted colors.glow and turned with SetRotation.
 function Theme.ringWedge(n)
   n = math.floor(tonumber(n) or 1)
   if n < 1 then n = 1 end
@@ -135,7 +135,6 @@ Theme.sizes = {
 Theme.button = {
   swipeAlpha = 0.72,
   pressed = { 0, 0, 0, 0.3 },
-  hover = { 1, 0.9, 0.59, 0.16 },
   emptyAlpha = 0.75,
   emptyShadow = { 0, 0, 0, 0.8 },
   emptyShadowSize = 6,

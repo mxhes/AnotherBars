@@ -80,7 +80,7 @@ function TotemSlot.create(holder, inner, slot)
   st.emptyFill = D().tile(st.emptyFrame, "BACKGROUND")
   st.emptyEdge = D().rect(st.emptyFrame, "BORDER")
   st.time = st.text:CreateFontString(nil, "OVERLAY")
-  st.time:SetFont(T().fonts.file, 11, "OUTLINE")
+  st.time:SetFont(ns.Look.font(), 11, "OUTLINE")
   st.time:SetText("")
   st.drain = CreateFrame("StatusBar", nil, b)
   st.drain:SetMinMaxValues(0, 1)
@@ -113,14 +113,14 @@ function TotemSlot.layout(st, opts)
 
   -- empty: panel at 50%, 1 px edge in the dimmed border at 60%
   Dr.inset(st.emptyFill, st.emptyFrame, 0)
-  Dr.tint(st.emptyFill, Th.colors.panelTint, 0.5)
+  Dr.tint(st.emptyFill, ns.Look.colors().panelTint, 0.5)
   Dr.placeRect(st.emptyEdge, st.emptyFrame, 0, 1)
-  Dr.tintAll(st.emptyEdge, Th.scaleColor(Th.colors.panelBorder, 0.5), 0.6)
+  Dr.tintAll(st.emptyEdge, Th.scaleColor(ns.Look.colors().panelBorder, 0.5), 0.6)
 
   -- time: gold, centered, bottom at the edge width - 1
   local size = ns.Util.isNumber(opts.fontSize) and opts.fontSize or 11
-  st.time:SetFont(Th.fonts.file, size, "OUTLINE")
-  local g = Th.colors.gold
+  st.time:SetFont(ns.Look.font(), size, "OUTLINE")
+  local g = ns.Look.colors().gold
   st.time:SetTextColor(g[1], g[2], g[3], 1)
   st.time:ClearAllPoints()
   st.time:SetPoint("BOTTOM", st.text, "BOTTOM", 0, e - 1)
@@ -133,7 +133,7 @@ function TotemSlot.layout(st, opts)
   d:SetPoint("TOPRIGHT", b, "BOTTOMRIGHT", 0, -Tot.DRAIN_GAP)
   d:SetHeight(Tot.DRAIN)
   d:SetStatusBarTexture(Th.textures.line)
-  local gl = Th.colors.goldLine
+  local gl = ns.Look.colors().goldLine
   d:SetStatusBarColor(gl[1], gl[2], gl[3], 1)
   st.track:SetTexture(Th.textures.line)
   Dr.tint(st.track, Th.scaleColor(gl, 0.18), 0.9)

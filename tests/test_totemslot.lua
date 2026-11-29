@@ -137,3 +137,14 @@ h.test("a sample shows its static text and fill", function()
   h.eq(st.icon._shown, false)
   cleanup()
 end)
+
+h.test("Modern: the time text in Inter and amber", function()
+  local ns, holder, inner, _, cleanup = setup()
+  ns.DB.profile().skin = "modern"
+  local S = ns.Skin.TotemSlot
+  local st = S.create(holder, inner, 1)
+  S.layout(st, {})
+  h.eq(st.time._font[1], ns.Theme.fontFiles.inter)
+  h.eq(ns.Theme.colorToHex(st.time._textColor), "e6ba66")
+  cleanup()
+end)

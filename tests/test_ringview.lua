@@ -210,3 +210,17 @@ h.test("layout in combat is queued", function()
   h.eq(V.slotAt(view, 1):IsShown(), true)
   cleanup()
 end)
+
+h.test("a skin switch repaints the wedge, slot glow and texts", function()
+  local ns, _, cleanup = setup()
+  local V = ns.Skin.RingView
+  local view = V.create(UIParent)
+  V.layout(view, ringOf(5), {})
+  ns.DB.profile().skin = "modern"
+  V.layout(view, ringOf(5), {})
+  local hex = ns.Theme.colorToHex
+  h.eq(hex(view.wedge._color), "e6ba66")
+  h.eq(hex(view.slots[1].glow.parts[1]._color), "e6ba66")
+  h.eq(view.name._font[1], ns.Theme.fontFiles.inter)
+  cleanup()
+end)
