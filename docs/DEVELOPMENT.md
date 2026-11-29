@@ -46,7 +46,7 @@ is done by the build.
 | `AnotherBars.toc` | load order |
 | `embeds.xml` | LibStub, CallbackHandler, LibEditMode |
 | `Core/Util.lua`, `Core/Locale.lua`, `Locales/deDE.lua` | helpers, texts (from AnotherHUD) |
-| `Core/Theme.lua` | colors, fonts, sizes, skins (from AnotherHUD, unit frame parts left out) |
+| `Core/Theme.lua`, `Media/Skins/Rounded.tga`, `Media/Fonts/Inter-*.ttf` | colors, palettes, fonts, sizes, skins (from AnotherHUD, unit frame parts left out); the Rounded edge strip and Inter (with its license) for Modern |
 | `Core/DB.lua` | saved state: profiles, totem bar positions per Edit Mode layout |
 | `Core/Modules.lua`, `Core/Options.lua` | module registry (kinds `bar` / `misc`, optional `system`), settings |
 | `Core/Combat.lua` | `Combat.after(key, fn)`: queues work until combat ends |
@@ -64,12 +64,12 @@ is done by the build.
 | `Core/RingSlot.lua` | radial menu slot actions: secure button attributes per kind (mount / toy / item / spell), slot from the cursor, pickup, info (icon, name, usable, count, cooldown); a missing API gives an unusable slot with the question mark icon |
 | `Core/RingCatalog.lua` | radial menu picker lists: `list(tab)` for mounts / toys / items (bag items with a use) / spells (known, not passive) as rows { slot, name, icon, usable } sorted by name (name, icon, usable from `RingSlot.info`), `filter(list, text)` case-insensitive substring; a missing API gives an empty list |
 | `Core/Fade.lua` | pure fading rule: the alpha a bar wants (combat, Edit Mode, mouse-over, opacity) and the step toward it |
-| `Core/Look.lua` | pure look rules: skin of the profile, edge lines, shading, icon tints, text sizes |
+| `Core/Look.lua` | pure look rules: skin of the profile and its palette / font (`Look.colors()`, `Look.font()`), edge lines, shading, icon tints, text sizes |
 | `Skin/Blizzard.lua` | every Blizzard button region and hook name, in one place (missing names do nothing) |
 | `Skin/Draw.lua` | drawing helpers for our own frames: tinted tiles, line rects, gradient strips, the gold cooldown font shared by action buttons and ring slots |
 | `Skin/Base.lua` | the base of the button look, shared by action buttons and totem slots: panel fill (Classic round edge), skin edge lines, shading |
 | `Skin/Button.lua` | the approved button look on a Blizzard button (our back / front / text frames, states from hooks) |
-| `Skin/Glow.lua`, `Media/Glow/Halo.tga` | the gold pulse proc glow (also the aimed ring slot): one rounded picture in nine parts (four corners `slice` px, four stretched edges, no middle) tinted `goldLine`, an Alpha animation only (no size change). Texture drawn by `tools/render_glow.py` (`python tools/render_glow.py`) |
+| `Skin/Glow.lua`, `Media/Glow/Halo.tga` | the gold pulse proc glow (also the aimed ring slot): one rounded picture in nine parts (four corners `slice` px, four stretched edges, no middle) tinted `glow` of the active palette (`Glow.paint` on every layout), an Alpha animation only (no size change). Texture drawn by `tools/render_glow.py` (`python tools/render_glow.py`) |
 | `Skin/Procs.lua` | which buttons glow: the client's proc events matched to each button's spell (or macro spell) |
 | `Skin/Art.lua` | hides / shows the listed art by alpha 0, keeping each region's own alpha in our table |
 | `Skin/BarFrame.lua` | padding 0: one skin panel of ours around the bar and 1 px dividers between the icons |
@@ -239,6 +239,21 @@ binding (`GetBindingAction`) asks first. Slots are `{ kind, id }`
 (`Core/RingSlot.lua` turns them into secure attributes); the picker's lists
 come from `Core/RingCatalog.lua`. `/abars rings` and the Settings button
 open the setup.
+
+**Skins and palettes.** A skin (`Theme.skins`) names its border, ring
+shades, buttons and lines picks, a palette and a font. Classic, Forge and
+Slate use the leather palette (`Theme.colors`) and the game font; Modern
+(AnotherHUD's approved mockup 8) uses Polaris (AnotherLedger's preset, its
+own table in `Theme.palettes`), Inter, the Rounded edge (a backdrop strip,
+edge width 1) and a 2 px ring (`Theme.ringShades`). The skin is one per
+profile, so every part paints from `Look.colors()` / `Look.font()`, never
+from `Theme.colors` or `Theme.fonts.file` directly. Palette keys beyond
+AnotherHUD's: `glow` (proc glow, autocast halo, radial aim wedge) and
+`hoverFill`; hover edges use `buttonEdgeHover`. The cooldown font object is
+made per skin look (`AnotherBarsCooldown<size>` for leather in the game
+font, `AnotherBarsCooldown<size><skin id>` otherwise). New profiles start
+Modern (`DB.lua`); a saved profile without a skin is from before Modern and
+gets Classic.
 
 **Relayout.** A skin change (Settings window) calls `Button.relayoutAll`,
 `Autocast.relayoutAll` and `TotemSlot.relayoutAll` out of combat; a bar setting re-skins that bar's

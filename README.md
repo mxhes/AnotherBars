@@ -80,7 +80,9 @@ In development. What works so far:
   - **Combat:** rings don't open in combat (a short message says so), an
     open ring closes when combat starts, and so do the setup windows.
 - **Settings** (`/abars`, or the Settings button in Edit Mode): the skin
-  for all bars (Classic, Forge, Slate), which bars wear the look and the
+  for all bars (Modern, Classic, Forge, Slate; new setups start with
+  Modern, the flat navy look with amber accents and a modern font, as in
+  AnotherLedger and AnotherHUD), which bars wear the look and the
   "Rings..." button. Turning a bar off brings Blizzard's look back after a
   `/reload`.
 - `/abars version` prints the version.

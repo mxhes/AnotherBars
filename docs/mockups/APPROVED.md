@@ -17,6 +17,15 @@ player dropped the skin from every Another addon. `kit.js` no longer offers
 it in the skin picker; the Gilded parts below (studs, 6 px border, dotted
 lines) are history, not approved art.
 
+**Modern** (approved 2026-11-29 in AnotherHUD's `docs/mockups/8-modern.html`,
+its APPROVED.md §8, "for AnotherHUD and AnotherBars"): AnotherLedger's
+Polaris colors and Inter, the Rounded 1 px edge with 4 px corners, 2 px
+rings, Flat buttons, Plain lines; hover lights the edge sky blue (`80d1ff`)
+with a faint sky blue fill; the active edge, cooldown time and the proc
+glow (and the radial aim wedge) in amber (`e6ba66`). `kit.js` / `kit.css`
+are AnotherHUD's (with the Modern palette and Inter), so every page can show
+it in the skin picker.
+
 Shared rules (all mockups):
 
 - **Panel**: `panelTint` (0.15, 0.10, 0.06) fill; border = the skin's
