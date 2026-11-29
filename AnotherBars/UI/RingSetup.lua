@@ -53,13 +53,45 @@ local function color(fs, c)
   fs:SetTextColor(c[1], c[2], c[3], c[4] or 1)
 end
 
+-- What W.restyle repaints after a skin switch: texts with their size and
+-- palette color key (nil: the owner colors it), tinted textures with their
+-- key, and the widgets W.paint draws. Weak, so dropped widgets go.
+local texts = setmetatable({}, { __mode = "k" })   -- [fontString] = { size, key }
+local tints = setmetatable({}, { __mode = "k" })   -- [texture] = { key, alpha }
+local widgets = setmetatable({}, { __mode = "k" }) -- [wd] = true
+
+-- The palette key of color table `c` in the active palette (nil if none).
+local function keyOf(c)
+  for k, v in pairs(ns.Look.colors()) do if v == c then return k end end
+  return nil
+end
+
+local function setFont(fs, size, key)
+  fs:SetFont(ns.Look.font(), size, "")
+  texts[fs] = { size = size, key = key }
+  if key then color(fs, ns.Look.colors()[key]) end
+end
+
+local function tintKey(tex, key, alpha)
+  D().tint(tex, ns.Look.colors()[key], alpha)
+  tints[tex] = { key = key, alpha = alpha }
+end
+
 function W.text(parent, size, c)
   local fs = parent:CreateFontString(nil, "OVERLAY")
-  fs:SetFont(T().fonts.file, size, "")
+  setFont(fs, size, c and keyOf(c) or "ink")
   fs:SetJustifyH("LEFT")
-  color(fs, c or T().colors.ink)
+  if c and not keyOf(c) then color(fs, c) end
   fs:SetText("")
   return fs
+end
+
+-- Repaints every text, tint and widget in the active skin's font and
+-- palette (Settings.setSkin and every window open).
+function W.restyle()
+  for fs, t in pairs(texts) do setFont(fs, t.size, t.key) end
+  for tex, t in pairs(tints) do tintKey(tex, t.key, t.alpha) end
+  for wd in pairs(widgets) do W.paint(wd) end
 end
 
 -- Places a region at the mockup's offsets (x right, y down from the top left).
@@ -73,7 +105,8 @@ end
 -- edge, gold label; disabled: the disabled text color. An input-style widget
 -- (wd.input) has inputFill and a dimmer edge.
 function W.paint(wd)
-  local C, Th = T().colors, T()
+  widgets[wd] = true
+  local C, Th = ns.Look.colors(), T()
   local fill, edge
   if wd.input then
     fill = C.inputFill
@@ -107,7 +140,7 @@ function W.button(parent, w, h, label)
   local wd = { frame = b, enabled = true, selected = false, over = false }
   boxArt(wd, b)
   wd.label = b:CreateFontString(nil, "OVERLAY")
-  wd.label:SetFont(T().fonts.file, 9, "")
+  setFont(wd.label, 9, nil)
   wd.label:SetPoint("CENTER", b, "CENTER", 0, 0)
   wd.label:SetText(label or "")
   b:SetScript("OnEnter", function() wd.over = true; W.paint(wd) end)
@@ -152,7 +185,7 @@ function W.field(parent, w, letters)
   e:SetSize(w, 16)
   e:SetAutoFocus(false)
   e:SetMaxLetters(letters or 32)
-  e:SetFont(T().fonts.file, 9, "")
+  setFont(e, 9, nil)
   e:SetTextInsets(4, 4, 0, 0)
   e:SetTextColor(1, 1, 1, 1)
   local wd = { frame = e, input = true, enabled = true }
@@ -177,7 +210,7 @@ function W.check(parent, label)
   boxArt(wd, box)
   wd.mark = D().tile(box, "ARTWORK")
   D().inset(wd.mark, box, 2)
-  D().tint(wd.mark, T().colors.gold)
+  tintKey(wd.mark, "gold")
   wd.text = W.text(b, 9)
   wd.text:SetPoint("TOPLEFT", b, "TOPLEFT", 16, -3)
   wd.text:SetText(label)
@@ -201,7 +234,7 @@ end
 
 function W.placeRule(r, x, y, len, vertical)
   local Th = T()
-  local C = Th.colors
+  local C = ns.Look.colors()
   local lines = ns.Look.skin().lines
   local main, light = Th.lineColors(lines, lines == "gold" and C.divider or C.goldLine, C.panelTint)
   local function put(t, dx, dy)
@@ -262,10 +295,11 @@ function W.row(parent, w)
   local row = { frame = f }
   row.fill = D().tile(f, "BACKGROUND")
   D().inset(row.fill, f, 0)
-  D().tint(row.fill, T().colors.panelTint, 0.6)
+  tintKey(row.fill, "panelTint", 0.6)
   row.icon = W.icon(f, 18)
   W.place(row.icon.frame, f, 2, 2)
   row.name = W.text(f, 9)
+  texts[row.name].key = nil -- W.paintRow colors it (usable or not)
   W.place(row.name, f, 26, 6)
   return row
 end
@@ -273,7 +307,7 @@ end
 function W.paintRow(row, info)
   W.paintIcon(row.icon, info)
   row.name:SetText(info.name or "")
-  color(row.name, info.usable and T().colors.ink or T().colors.hint)
+  color(row.name, info.usable and ns.Look.colors().ink or ns.Look.colors().hint)
 end
 
 -- A window in the skin's panel: DIALOG strata, movable, closed by Escape,
@@ -298,7 +332,7 @@ function W.window(name, w, h)
   win.front:SetAllPoints(f)
   win.content = CreateFrame("Frame", nil, f)
   win.content:SetAllPoints(f)
-  win.title = W.text(win.content, 12, T().colors.gold)
+  win.title = W.text(win.content, 12, ns.Look.colors().gold)
   W.place(win.title, win.content, 12, 10)
   win.close = W.button(win.content, 16, 16, "×")
   W.place(win.close.frame, win.content, w - 24, 8)
@@ -318,6 +352,7 @@ function W.layoutWindow(win)
   win.content:SetFrameLevel(level + 2)
   ns.Skin.Base.layout(win, { shading = "Flat" })
   W.placeRule(win.rule, 10, 30, win.w - 20)
+  W.restyle()
 end
 
 -- ---------------------------------------------------------------------------
@@ -663,10 +698,10 @@ local function buildCopyList(win)
   ns.Skin.Base.build(cl, CreateFrame("Frame", nil, f, "BackdropTemplate"), CreateFrame("Frame", nil, f))
   cl.back:SetAllPoints(f)
   cl.front:SetAllPoints(f)
-  cl.title = W.text(f, 9, T().colors.hint)
+  cl.title = W.text(f, 9, ns.Look.colors().hint)
   W.place(cl.title, f, 8, 10)
   cl.title:SetText(L["Copy from character..."])
-  cl.empty = W.text(f, 9, T().colors.hint)
+  cl.empty = W.text(f, 9, ns.Look.colors().hint)
   W.place(cl.empty, f, 8, 30)
   cl.empty:SetText(L["No other character has rings yet."])
   f:Hide()
@@ -695,7 +730,7 @@ local function build()
   ui.split = W.rule(c)
 
   -- left: the ring list
-  local label = W.text(c, 9, T().colors.hint)
+  local label = W.text(c, 9, ns.Look.colors().hint)
   W.place(label, c, 12, 38)
   label:SetText(L["Rings"])
   local listArea = CreateFrame("Frame", nil, c)
@@ -713,7 +748,7 @@ local function build()
   ui.copy = W.button(c, 110, 16, L["Copy from character..."])
   W.place(ui.copy.frame, c, 12, HEIGHT - 46)
   W.onClick(ui.copy, showCopy)
-  local note = W.text(c, 8, T().colors.hint)
+  local note = W.text(c, 8, ns.Look.colors().hint)
   W.place(note, c, 12, HEIGHT - 24)
   note:SetText(L["Rings are this character's."])
   ui.copyList = buildCopyList(win)
@@ -721,7 +756,7 @@ local function build()
   -- right: the chosen ring
   local right = ui.right
   local function add(region) right[#right + 1] = region; return region end
-  local nameLabel = add(W.text(c, 9, T().colors.hint))
+  local nameLabel = add(W.text(c, 9, ns.Look.colors().hint))
   W.place(nameLabel, c, RIGHT, 43)
   nameLabel:SetText(L["Name"])
   ui.name = add((W.field(c, 140)))
@@ -734,7 +769,7 @@ local function build()
     self:ClearFocus()
   end)
 
-  local keyLabel = add(W.text(c, 9, T().colors.hint))
+  local keyLabel = add(W.text(c, 9, ns.Look.colors().hint))
   W.place(keyLabel, c, RIGHT, 65)
   keyLabel:SetText(L["Key"])
   ui.key = W.button(c, 84, 16, "")
@@ -762,9 +797,9 @@ local function build()
     editRing(function(r) r.button = not r.button end)
   end)
 
-  ui.slotsLabel = add(W.text(c, 9, T().colors.hint))
+  ui.slotsLabel = add(W.text(c, 9, ns.Look.colors().hint))
   W.place(ui.slotsLabel, c, RIGHT, 106)
-  ui.message = add(W.text(c, 9, T().colors.tipWarn))
+  ui.message = add(W.text(c, 9, ns.Look.colors().tipWarn))
   ui.message:SetJustifyH("RIGHT")
   ui.message:SetPoint("TOPRIGHT", c, "TOPRIGHT", -14, -106)
   local slotArea = add(CreateFrame("Frame", nil, c))
@@ -772,7 +807,7 @@ local function build()
   W.place(slotArea, c, RIGHT, 120)
   wheel(slotArea, "slotScroll")
   for k = 1, VISIBLE_SLOTS do ui.slotRows[k] = buildSlotRow(slotArea, k) end
-  ui.more = W.text(c, 8, T().colors.hint)
+  ui.more = W.text(c, 8, ns.Look.colors().hint)
   W.place(ui.more, c, RIGHT, 266)
   ui.addSlot = W.button(c, 90, 16, L["+ Add slot"])
   add(ui.addSlot.frame)

@@ -190,7 +190,7 @@ end
 local function placeText(fs, parent, point, x, y, size, color, shown)
   if not fs then return end
   fs:SetParent(parent)
-  fs:SetFont(T().fonts.file, size, "OUTLINE")
+  fs:SetFont(ns.Look.font(), size, "OUTLINE")
   if color then fs:SetTextColor(color[1], color[2], color[3], color[4] or 1) end
   fs:ClearAllPoints()
   fs:SetPoint(point, parent, point, x, y)
@@ -213,7 +213,7 @@ local function layout(b, st, opts)
 
   -- fill, edge lines and shading (Skin/Base.lua)
   local e = ns.Skin.Base.layout(st, opts)
-  local panel = Th.colors.panelTint
+  local panel = ns.Look.colors().panelTint
 
   -- icon and cooldown inside the edge
   local icon = st.regions.icon
@@ -237,13 +237,14 @@ local function layout(b, st, opts)
 
   -- state overlays inside the edge
   Dr.placeRect(st.active, st.front, e, B.activeEdge)
-  Dr.tintAll(st.active, Th.colors.gold)
-  Dr.placeStrips(st.activeGlow, st.front, e + B.activeEdge, B.activeGlow, Th.colors.gold, B.activeGlowAlpha, true)
+  Dr.tintAll(st.active, ns.Look.colors().gold)
+  Dr.placeStrips(st.activeGlow, st.front, e + B.activeEdge, B.activeGlow, ns.Look.colors().gold, B.activeGlowAlpha, true)
   Dr.placeRect(st.hoverEdge, st.front, e, 1)
-  Dr.tintAll(st.hoverEdge, Th.colors.goldLine)
+  Dr.tintAll(st.hoverEdge, ns.Look.colors().buttonEdgeHover)
+  ns.Skin.Glow.paint(st.glow)
   ns.Skin.Glow.place(st.glow, framed and e or 0)
   Dr.inset(st.hoverFill, st.front, e)
-  Dr.tint(st.hoverFill, B.hover)
+  Dr.tint(st.hoverFill, ns.Look.colors().hoverFill)
   Dr.inset(st.pressedFill, st.front, e)
   Dr.tint(st.pressedFill, B.pressed)
   Dr.inset(st.empty, st.front, e)

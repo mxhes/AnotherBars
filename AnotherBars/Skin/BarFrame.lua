@@ -21,11 +21,11 @@ local function create(parent)
   return st
 end
 
--- Panel fill and the skin's border: Classic the round tooltip edge, the
--- other skins their edge lines in panelBorder shades.
+-- Panel fill and the skin's border: Classic the round tooltip edge, Modern
+-- the Rounded strip, the other skins their edge lines in panelBorder shades.
 local function paintPanel(st, border)
   local Th, Dr = ns.Theme, ns.Skin.Draw
-  local panel = Th.colors.panelTint
+  local panel = ns.Look.colors().panelTint
   local frame = st.frame
   local rects = {}
   if border == "round" then
@@ -34,7 +34,13 @@ local function paintPanel(st, border)
       tileSize = Th.sizes.backdropTile, edgeSize = Th.button.barRoundEdgeSize,
       insets = { left = inset, right = inset, top = inset, bottom = inset } })
     if frame.SetBackdropColor then frame:SetBackdropColor(panel[1], panel[2], panel[3], 1) end
-    local pb = Th.colors.panelBorder
+    local pb = ns.Look.colors().panelBorder
+    if frame.SetBackdropBorderColor then frame:SetBackdropBorderColor(pb[1], pb[2], pb[3], 1) end
+    st.fill:Hide()
+  elseif border == "rounded" then
+    frame:SetBackdrop(Th.backdropSpec("rounded"))
+    if frame.SetBackdropColor then frame:SetBackdropColor(panel[1], panel[2], panel[3], 1) end
+    local pb = ns.Look.colors().panelBorder
     if frame.SetBackdropBorderColor then frame:SetBackdropBorderColor(pb[1], pb[2], pb[3], 1) end
     st.fill:Hide()
   else
@@ -68,7 +74,7 @@ end
 
 local function paintLines(st, skin, cells, buttons, e)
   local Th, Dr = ns.Theme, ns.Skin.Draw
-  local color = Th.lineColors(skin.lines, Th.colors.goldLine, Th.colors.panelTint)
+  local color = Th.lineColors(skin.lines, ns.Look.colors().goldLine, ns.Look.colors().panelTint)
   local pairsList = ns.Grid.dividers(cells)
   for n, p in ipairs(pairsList) do
     local t = st.lines[n]

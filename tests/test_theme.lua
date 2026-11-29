@@ -4,11 +4,11 @@ local function load()
   return h.load({ "Core/Util.lua", "Core/Theme.lua" })
 end
 
-h.test("theme has the three skins, no Gilded", function()
+h.test("theme has the four skins, Modern first, no Gilded", function()
   local Theme = load().Theme
   h.eq(Theme.skins.gilded, nil)
-  h.eq(Theme.skinOrder, { "classic", "forge", "slate" })
-  for _, id in ipairs({ "classic", "forge", "slate" }) do
+  h.eq(Theme.skinOrder, { "modern", "classic", "forge", "slate" })
+  for _, id in ipairs(Theme.skinOrder) do
     h.eq(type(Theme.skins[id]), "table", id)
     h.eq(Theme.skins[id].id, id)
   end
@@ -77,7 +77,9 @@ h.test("every Theme texture file exists", function()
   for _, path in ipairs(paths) do
     local rel = path:match("^Interface\\AddOns\\AnotherBars\\(.+)$")
     h.eq(rel ~= nil, true, path .. " is under AnotherBars")
-    local f = rel and io.open("AnotherBars/" .. rel:gsub("\\", "/") .. ".tga", "rb")
+    local file = rel and rel:gsub("\\", "/")
+    if file and not file:find("%.%w+$") then file = file .. ".tga" end
+    local f = file and io.open("AnotherBars/" .. file, "rb")
     h.eq(f ~= nil, true, path .. " exists")
     if f then f:close() end
   end
@@ -87,4 +89,69 @@ h.test("no unit frame parts left in Theme", function()
   local Theme = load().Theme
   h.eq(Theme.unitColors, nil)
   h.eq(Theme.sizes.unit, nil)
+end)
+
+local function hex(T, c) return T.colorToHex(c) end
+
+h.test("Modern: rounded edge, 2 px ring, flat, plain, Polaris, Inter", function()
+  local T = load().Theme
+  local m = T.skins.modern
+  h.eq(m.label, "Modern")
+  h.eq(m.border, "rounded")
+  h.eq(m.buttons, "flat")
+  h.eq(m.lines, "plain")
+  h.eq(T.ringShades(m), { 1, 1 })
+  h.eq(T.colorsOf(m), T.palettes.polaris)
+  h.eq(T.fontOf(m), T.fontFiles.inter)
+  h.eq(T.fontOf(m):find("Inter%-Regular%.ttf$") ~= nil, true)
+  local spec = T.backdropSpec("rounded")
+  h.eq(spec.edgeFile, T.textures.skinRounded)
+  h.eq(spec.edgeSize, 8)
+  h.eq(spec.insets.left, 1)
+end)
+
+h.test("Polaris values", function()
+  local T = load().Theme
+  local P = T.palettes.polaris
+  local want = { panelTint = "1c2234", panelBorder = "3a4566", gold = "e6ba66", goldLine = "5f6f99",
+    divider = "2e3650", hint = "9aa8bd", buttonFill = "232a40", buttonEdge = "2e3650",
+    buttonEdgeHover = "80d1ff", inputFill = "161b2a", tipTitle = "e6ba66", tipLabel = "ccbd9e",
+    glow = "e6ba66", hoverFill = "80d1ff" }
+  for k, v in pairs(want) do h.eq(hex(T, P[k]), v, k) end
+  h.eq(P.hoverFill[4], 0.16)
+  for k in pairs(T.colors) do h.eq(type(P[k]), "table", k) end
+end)
+
+h.test("leather keeps the old look; the other skins are leather and the game font", function()
+  local T = load().Theme
+  local C = T.colors
+  h.eq(C.glow, { 1.00, 0.82, 0.20, 1 })
+  h.eq(C.hoverFill, { 1, 0.9, 0.59, 0.16 })
+  h.eq(C.buttonEdgeHover, C.goldLine)
+  for _, id in ipairs({ "classic", "forge", "slate" }) do
+    h.eq(T.colorsOf(T.skins[id]), C, id)
+    h.eq(T.fontOf(T.skins[id]), T.fontFiles.game, id)
+  end
+  h.eq(T.colorsOf(nil), C)
+  h.eq(T.colorsOf({ palette = "nope" }), C)
+  h.eq(T.fontOf(nil), T.fontFiles.game)
+  h.eq(T.fonts.file, T.fontFiles.game)
+  h.eq(T.ringShades(T.skins.classic), T.ringRoundShades)
+  h.eq(T.ringShades(T.skins.slate), { T.skinScales.edgeDark, 1 })
+  h.eq(T.ringShades(nil), T.ringRoundShades)
+end)
+
+h.test("Polaris is its own table", function()
+  local T = load().Theme
+  T.setColor("panelTint", "ff0000")
+  h.eq(hex(T, T.palettes.polaris.panelTint), "1c2234")
+end)
+
+h.test("Polaris texts are readable on its panel", function()
+  local T = load().Theme
+  local P = T.palettes.polaris
+  for _, k in ipairs({ "ink", "gold", "hint", "tipLabel" }) do
+    local c = P[k]
+    h.eq(T.contrast(c[1], c[2], c[3], P.panelTint[1], P.panelTint[2], P.panelTint[3]) >= T.MIN_TEXT_CONTRAST, true, k)
+  end
 end)

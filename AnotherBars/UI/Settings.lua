@@ -28,6 +28,7 @@ function Settings.setSkin(id)
     ns.Skin.Autocast.relayoutAll()
     if ns.Skin.TotemSlot then ns.Skin.TotemSlot.relayoutAll() end
     if ns.UI.RingButtons then ns.UI.RingButtons.relayoutAll() end
+    if ns.UI.RingSetup and ns.UI.RingSetup.widgets then ns.UI.RingSetup.widgets.restyle() end
   end)
   -- the edge width sets the padding-0 step
   if ns.BarModules and ns.BarModules.Common then ns.BarModules.Common.layoutAll() end
@@ -64,7 +65,7 @@ function Settings.register()
   local types = api.VarType or {}
 
   local skin = api.RegisterProxySetting(category, "ANOTHERBARS_SKIN", types.String or "string", L["Skin"],
-    "classic", function() return ns.Look.skin().id end, function(v) Settings.setSkin(v) end)
+    "modern", function() return ns.Look.skin().id end, function(v) Settings.setSkin(v) end)
   api.CreateDropdown(category, skin, function()
     local c = api.CreateControlTextContainer()
     for _, choice in ipairs(Settings.skinChoices()) do c:Add(choice.value, L[choice.label]) end

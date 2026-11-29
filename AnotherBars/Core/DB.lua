@@ -1,7 +1,9 @@
 local ADDON, ns = ...
 
 -- Saved state. Account (AnotherBarsDB):
---   profiles[name] = { skin = "classic", modules = { [moduleId] = { ...settings } } }
+--   profiles[name] = { skin = "modern", modules = { [moduleId] = { ...settings } } }
+--     (new profiles start Modern; a saved profile without a skin is from
+--     before Modern and keeps the old default, Classic)
 --   positions[layoutName][moduleId] = { point, x, y }   (Edit Mode layouts)
 --   rings["Wren Bashford"] = { list = { ring, ... } }   (radial menu, RingStore)
 --   lastLayout = layoutName   (last Edit Mode layout seen; positions are
@@ -26,7 +28,7 @@ DB.charDefaults = {
 }
 
 local function newProfile()
-  return { modules = {}, skin = "classic" }
+  return { modules = {}, skin = "modern" }
 end
 
 -- Fills the saved tables with defaults (keeping what is there) and makes sure

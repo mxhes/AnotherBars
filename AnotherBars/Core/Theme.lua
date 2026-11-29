@@ -31,18 +31,31 @@ Theme.textures = {
   -- (tinted panelTint) and a thin white circle outline (the ring lines).
   ringBand = "Interface\\AddOns\\AnotherBars\\Media\\Rings\\Band",
   ringLine = "Interface\\AddOns\\AnotherBars\\Media\\Rings\\Line",
-  -- The proc glow (tools/render_glow.py), tinted goldLine, in nine parts.
+  -- The proc glow (tools/render_glow.py), tinted colors.glow, in nine parts.
   glow = "Interface\\AddOns\\AnotherBars\\Media\\Glow\\Halo",
+  -- Backdrop edge strip of the Rounded border (Modern, copied from
+  -- AnotherLedger / AnotherHUD): one 1 unit line with 4 unit round corners.
+  skinRounded = "Interface\\AddOns\\AnotherBars\\Media\\Skins\\Rounded",
 }
 
 -- The radial menu's aim wedge for n slots (360/n degrees pointing up,
--- tools/render_rings.py), tinted goldLine and turned with SetRotation.
+-- tools/render_rings.py), tinted colors.glow and turned with SetRotation.
 function Theme.ringWedge(n)
   n = math.floor(tonumber(n) or 1)
   if n < 1 then n = 1 end
   if n > 12 then n = 12 end
   return "Interface\\AddOns\\AnotherBars\\Media\\Rings\\Wedge" .. n
 end
+
+-- Font files: the game font (Classic, Forge, Slate) and Inter (Modern,
+-- copied from AnotherLedger with its license). Read a skin's with Theme.fontOf.
+-- UNVERIFIED (check in client): FontString:SetFont and Font:SetFont with the
+-- addon's Inter .ttf draw (works in AnotherLedger and AnotherHUD).
+Theme.fontFiles = {
+  game = "Fonts\\FRIZQT__.TTF",
+  inter = "Interface\\AddOns\\AnotherBars\\Media\\Fonts\\Inter-Regular.ttf",
+  interSemiBold = "Interface\\AddOns\\AnotherBars\\Media\\Fonts\\Inter-SemiBold.ttf",
+}
 
 Theme.fonts = {
   title = "GameFontNormal",
@@ -52,7 +65,7 @@ Theme.fonts = {
   button = "GameFontHighlightSmall", -- white; the disabled state stays gray
   buttonHighlight = "GameFontHighlightSmall",
   buttonDisabled = "GameFontDisableSmall",
-  file = "Fonts\\FRIZQT__.TTF",
+  file = Theme.fontFiles.game,
 }
 
 -- Dark leather look: a dark warm brown panel with light text and bronze
@@ -86,6 +99,9 @@ Theme.colors = {
   tipNote = { 0.68, 0.63, 0.55, 1 },
   tipWarn = { 0.95, 0.38, 0.32, 1 },
   tipHint = { 0.25, 0.90, 0.25, 1 },
+  -- Buttons: the proc glow and radial aim wedge, and the hovered button's fill.
+  glow = { 1.00, 0.82, 0.20, 1 },
+  hoverFill = { 1, 0.9, 0.59, 0.16 },
 }
 
 
@@ -108,6 +124,10 @@ Theme.sizes = {
   -- How close (px) an edge or the center of a dragged AnotherBars frame has
   -- to be to a screen line or another AnotherBars frame to snap onto it.
   snapDistance = 8,
+  -- Rounded border (Modern): edge size of the strip (4 unit corner radius)
+  -- and the fill inset; the line is 1 px wide.
+  roundedEdge = 8,
+  roundedInset = 1,
 }
 
 -- The approved action button (docs/mockups/APPROVED.md §4, §7): overlays,
@@ -115,7 +135,6 @@ Theme.sizes = {
 Theme.button = {
   swipeAlpha = 0.72,
   pressed = { 0, 0, 0, 0.3 },
-  hover = { 1, 0.9, 0.59, 0.16 },
   emptyAlpha = 0.75,
   emptyShadow = { 0, 0, 0, 0.8 },
   emptyShadowSize = 6,
@@ -171,28 +190,64 @@ function Theme.setColor(key, hex)
 end
 
 -- ---------------------------------------------------------------------------
--- Skins: the shape of the window border, the buttons and the lines, and the
--- sunken list box. They never change colors: every style is tinted with
--- Theme.colors.
+-- Skins: the shape of the window border, the buttons and the lines, the
+-- sunken list box, and the skin's palette and font (Theme.colorsOf /
+-- Theme.fontOf): Modern brings AnotherLedger's Polaris colors and Inter, the
+-- others keep the leather colors and the game font.
 
 -- The choices of each part, in option order.
 Theme.skinParts = {
-  border = { "round", "bevel", "thin" },
+  border = { "rounded", "round", "bevel", "thin" },
   buttons = { "bronze", "raised", "flat" },
   lines = { "gold", "groove", "plain" },
 }
 
--- Skins by id; Theme.skinOrder is the order of the choice list. Classic is
--- the default.
-Theme.skins = {
-  classic = { id = "classic", label = "Classic", border = "round", buttons = "bronze",
-    lines = "gold", listBox = false },
-  forge = { id = "forge", label = "Forge", border = "bevel", buttons = "raised",
-    lines = "groove", listBox = true },
-  slate = { id = "slate", label = "Slate", border = "thin", buttons = "flat",
-    lines = "plain", listBox = false },
+-- The palettes: leather is Theme.colors itself (Theme.setColor changes it);
+-- Polaris is AnotherLedger's preset of the same name (its own table: leather
+-- plus these overrides; hoverFill keeps leather's alpha).
+local POLARIS = {
+  panelTint = "1c2234", panelBorder = "3a4566", gold = "e6ba66", goldLine = "5f6f99",
+  divider = "2e3650", hint = "9aa8bd", buttonFill = "232a40", buttonEdge = "2e3650",
+  buttonEdgeHover = "80d1ff", inputFill = "161b2a", tipTitle = "e6ba66", tipLabel = "ccbd9e",
+  glow = "e6ba66", hoverFill = "80d1ff",
 }
-Theme.skinOrder = { "classic", "forge", "slate" }
+local function polaris()
+  local out = {}
+  for k, c in pairs(Theme.colors) do
+    local copy = { c[1], c[2], c[3], c[4] }
+    local hex = POLARIS[k]
+    if hex then copy[1], copy[2], copy[3] = Theme.hexToRGB(hex) end
+    out[k] = copy
+  end
+  return out
+end
+Theme.palettes = { leather = Theme.colors, polaris = polaris() }
+
+-- Skins by id; Theme.skinOrder is the order of the choice list. Modern is
+-- the default of new profiles, Classic the fallback for unknown saved ids.
+-- ringShades: the ring line shades (outside in) when they differ from the
+-- border's (Modern: a 2 px ring).
+Theme.skins = {
+  modern = { id = "modern", label = "Modern", border = "rounded", ringShades = { 1, 1 }, buttons = "flat",
+    lines = "plain", listBox = false, palette = "polaris", font = Theme.fontFiles.inter },
+  classic = { id = "classic", label = "Classic", border = "round", buttons = "bronze",
+    lines = "gold", listBox = false, palette = "leather", font = Theme.fontFiles.game },
+  forge = { id = "forge", label = "Forge", border = "bevel", buttons = "raised",
+    lines = "groove", listBox = true, palette = "leather", font = Theme.fontFiles.game },
+  slate = { id = "slate", label = "Slate", border = "thin", buttons = "flat",
+    lines = "plain", listBox = false, palette = "leather", font = Theme.fontFiles.game },
+}
+Theme.skinOrder = { "modern", "classic", "forge", "slate" }
+
+-- The palette of a skin (a Theme.skins entry); leather for nil or unknown.
+function Theme.colorsOf(skin)
+  return (skin and Theme.palettes[skin.palette]) or Theme.colors
+end
+
+-- The font file of a skin; the game font for nil or none.
+function Theme.fontOf(skin)
+  return (skin and skin.font) or Theme.fontFiles.game
+end
 
 -- How the styles shade the theme colors: the dark edge lines, the groove's
 -- dark / light line, the raised buttons' light / dark edge, how far Plain
@@ -238,12 +293,18 @@ function Theme.backdropSpec(border)
     return { bgFile = bg, edgeFile = Theme.textures.frameBorder, tile = true, tileSize = tileSize,
       edgeSize = S.backdropEdge, insets = { left = inset, right = inset, top = inset, bottom = inset } }
   end
+  if border == "rounded" then
+    local inset = S.roundedInset
+    return { bgFile = bg, edgeFile = Theme.textures.skinRounded, tile = true, tileSize = tileSize,
+      edgeSize = S.roundedEdge, insets = { left = inset, right = inset, top = inset, bottom = inset } }
+  end
   return { bgFile = bg, tile = true, tileSize = tileSize,
     insets = { left = 0, right = 0, top = 0, bottom = 0 } }
 end
 
 -- The line rectangles of a border: inset (px from the frame edge) and shade
--- (a factor on the border color). Round has none (the backdrop edge).
+-- (a factor on the border color). Round and Rounded have none (the backdrop
+-- edge).
 function Theme.edgeRects(border)
   local d, l = Theme.skinScales.edgeDark, Theme.skinScales.edgeLight
   if border == "thin" then return { { inset = 0, shade = d }, { inset = 1, shade = 1 } } end
@@ -252,6 +313,17 @@ function Theme.edgeRects(border)
       { inset = 3, shade = 1 }, { inset = 4, shade = d } }
   end
   return {}
+end
+
+-- The ring line shades (outside in) of a skin: its own ringShades, the soft
+-- round edge for Round, else the shades of its border lines. Classic for nil.
+function Theme.ringShades(skin)
+  skin = skin or Theme.skins.classic
+  if skin.ringShades then return skin.ringShades end
+  if skin.border == "round" then return Theme.ringRoundShades end
+  local list = {}
+  for i, r in ipairs(Theme.edgeRects(skin.border)) do list[i] = r.shade end
+  return list
 end
 
 -- Pure. `a` moved toward `b` by t (0..1); alpha of `a`.

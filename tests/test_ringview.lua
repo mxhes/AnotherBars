@@ -17,6 +17,7 @@ local function setup(opts)
   end
   local ns = h.load(FILES)
   ns.db, ns.chardb = ns.DB.init(nil, nil)
+  ns.DB.profile().skin = "classic" -- these tests check the leather look
   ns.RingSlot.info = function(slot)
     return { icon = "icon" .. slot.id, name = "Slot " .. slot.id, usable = slot.id ~= 99 }
   end
@@ -208,5 +209,19 @@ h.test("layout in combat is queued", function()
   client.fire("PLAYER_REGEN_ENABLED")
   h.eq(V.slotAt(view, 1):GetAttribute("type"), "spell")
   h.eq(V.slotAt(view, 1):IsShown(), true)
+  cleanup()
+end)
+
+h.test("a skin switch repaints the wedge, slot glow and texts", function()
+  local ns, _, cleanup = setup()
+  local V = ns.Skin.RingView
+  local view = V.create(UIParent)
+  V.layout(view, ringOf(5), {})
+  ns.DB.profile().skin = "modern"
+  V.layout(view, ringOf(5), {})
+  local hex = ns.Theme.colorToHex
+  h.eq(hex(view.wedge._color), "e6ba66")
+  h.eq(hex(view.slots[1].glow.parts[1]._color), "e6ba66")
+  h.eq(view.name._font[1], ns.Theme.fontFiles.inter)
   cleanup()
 end)

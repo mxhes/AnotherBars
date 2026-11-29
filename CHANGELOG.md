@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New Modern skin (flat navy look with amber accents and a modern font, as in AnotherLedger and AnotherHUD); new setups start with it, existing ones keep their skin.
 - Micro menu and bag bar: Hide bar and Opacity on their Edit Mode panels.
 - Action Bars 1-8, the Stance bar and the Pet bar wear the suite's button look.
 - Gilded skin removed; Gilded settings become Classic.

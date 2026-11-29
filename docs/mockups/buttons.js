@@ -1,13 +1,16 @@
 // AnotherBars mockups: the approved action button (mockup 4, variant A, skin
 // border; proc glow 1, gold pulse), taken unchanged from 4-buttons.html so
 // the new pages draw exactly the approved look. Added: o.rad (CSS
-// border-radius override, for buttons that sit in a row at padding 0).
+// border-radius override, for buttons that sit in a row at padding 0); the
+// Modern skin (rounded 1 px edge, hover in the palette's accent; AnotherHUD
+// APPROVED.md §8).
 /* eslint-disable */
 const { C, css, sc, mix } = K;
 const EDGES = { thin: [0.2, 1], bevel: [0.2, 1.7, 1, 1, 0.2], gilded: [0.2, 1.7, 0.2, 0.2, 1.7, 0.2] };
 function edgeList(skin, mode) {
   if (mode === 'slim') return [0.2, 1];
   const b = K.SKINS[skin].border;
+  if (b === 'rounded') return [1];
   return b === 'round' ? [0.35, 1, 1] : EDGES[b];
 }
 const ICONS = [
@@ -24,8 +27,8 @@ function button(skin, x, y, s, o, mode = 'skin') {
   const list = edgeList(skin, mode);
   const e = list.length;
   const hover = o.state === 'hover';
-  const ec = hover ? C.goldLine : C.border;
-  const r = sk.border === 'round' && mode === 'skin' ? 4 : 0;
+  const ec = hover ? C.accent : C.border;
+  const r = (sk.border === 'round' || sk.border === 'rounded') && mode === 'skin' ? 4 : 0;
   let shadow = list.map((k, i) => `inset 0 0 0 ${i + 1}px ${css(sc(ec, k))}`).join(', ');
   let html = '';
   // icon

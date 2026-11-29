@@ -4,6 +4,7 @@ local fakes = dofile("tests/fakes.lua")
 local function load()
   local ns = h.load({ "Core/Util.lua", "Core/Theme.lua", "Core/DB.lua", "Core/Look.lua" })
   ns.db, ns.chardb = ns.DB.init(nil, nil)
+  ns.DB.profile().skin = "classic" -- these tests check the leather look
   return ns
 end
 
@@ -56,7 +57,8 @@ end)
 
 h.test("skin comes from the profile, Classic when unknown", function()
   local ns = load()
-  h.eq(ns.Look.skin().id, "classic")
+  ns.DB.profile().skin = "modern"
+  h.eq(ns.Look.skin().id, "modern")
   ns.DB.profile().skin = "slate"
   h.eq(ns.Look.skin().id, "slate")
   ns.DB.profile().skin = "gilded" -- removed skin: a saved one shows as Classic
@@ -82,4 +84,23 @@ h.test("framed only at own padding and padding 0", function()
   h.eq(Look.framed(true, 0), true)
   h.eq(Look.framed(true, 2), false)
   h.eq(Look.framed(false, 0), false)
+end)
+
+h.test("Modern: edge width 1, backdrop edge, palette and font of the profile", function()
+  local ns = load()
+  local T, Look = ns.Theme, ns.Look
+  h.eq(Look.edgeWidth("rounded"), 1)
+  h.eq(Look.edges("rounded", false), {})
+  h.eq(Look.colors(), T.colors)
+  h.eq(Look.font(), T.fontFiles.game)
+  ns.DB.profile().skin = "modern"
+  h.eq(Look.colors(), T.palettes.polaris)
+  h.eq(Look.font(), T.fontFiles.inter)
+end)
+
+h.test("hover edges light in buttonEdgeHover of the skin", function()
+  local ns = load()
+  local T, Look = ns.Theme, ns.Look
+  ns.DB.profile().skin = "slate"
+  h.eq(Look.edges("thin", true)[2].color, T.scaleColor(T.colors.buttonEdgeHover, 1))
 end)

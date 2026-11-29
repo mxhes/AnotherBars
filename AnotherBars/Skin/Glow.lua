@@ -2,7 +2,7 @@ local ADDON, ns = ...
 
 -- The approved proc glow (APPROVED.md §9, the gold pulse of §4 drawn
 -- smooth): one pre-drawn picture (Theme.textures.glow, tools/render_glow.py)
--- with a rounded 2 px goldLine line 3-5 px outside the button, a soft glow
+-- with a rounded 2 px line (tinted the skin's glow color) 3-5 px outside the button, a soft glow
 -- outside and inside it. Cut into nine parts so it fits any button size: the
 -- four corners stay as drawn, the edges stretch, the middle is left out. It
 -- breathes in brightness only (55% to 100%, 1.1 s per cycle); no size change,
@@ -26,7 +26,7 @@ function Glow.attach(button, level)
   local function part(l, r, t, b)
     local tex = frame:CreateTexture(nil, "ARTWORK")
     tex:SetTexture(T.textures.glow)
-    D.tint(tex, T.colors.goldLine, 1)
+    D.tint(tex, ns.Look.colors().glow, 1)
     tex:SetTexCoord(l, r, t, b)
     parts[#parts + 1] = tex
     return tex
@@ -62,6 +62,12 @@ function Glow.attach(button, level)
   local glow = setmetatable({ frame = frame, group = group, button = button, parts = parts }, Glow)
   Glow.place(glow, 0)
   return glow
+end
+
+-- Tints the glow in the active skin's glow color (after a skin switch).
+function Glow.paint(glow)
+  local D = ns.Skin.Draw
+  for _, tex in ipairs(glow.parts) do D.tint(tex, ns.Look.colors().glow, 1) end
 end
 
 -- Places the glow around the button shrunk by `inset` px on every side (at

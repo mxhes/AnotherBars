@@ -3,7 +3,7 @@ local ADDON, ns = ...
 -- The approved pet autocast badge (APPROVED.md §7): an 11 px round badge in
 -- the icon's top-left inside corner, the skin's ring lines (a stack of
 -- tinted discs as AnotherHUD's Units/Parts/Ring.lua, no studs) around a
--- panelTint fill. Autocast on: a 4 px gold dot with a soft goldLine glow,
+-- panelTint fill. Autocast on: a 4 px gold dot with a soft glow-colored halo,
 -- breathing 70-100% over 1.4 s. Can autocast but off: the empty badge.
 -- Can't autocast: no badge. Blizzard's autocast art goes to alpha 0.
 ns.Skin = ns.Skin or {}
@@ -11,14 +11,6 @@ local Autocast = {}
 
 local badges = setmetatable({}, { __mode = "k" }) -- [button] = badge
 local order = {}
-
-local function shades(border)
-  local T = ns.Theme
-  if border == "round" then return T.ringRoundShades end
-  local list = {}
-  for i, r in ipairs(T.edgeRects(border)) do list[i] = r.shade end
-  return list
-end
 
 local function disc(frame, layer, sub)
   local t = frame:CreateTexture(nil, layer, nil, sub)
@@ -36,7 +28,7 @@ local function layout(badge)
   local T, D = ns.Theme, ns.Skin.Draw
   local B = T.button.badge
   local skin = ns.Look.skin()
-  local list = shades(skin.border)
+  local list = T.ringShades(skin)
   local e = ns.Look.edgeWidth(skin.border)
   local frame = badge.frame
   local cx, cy = e + B.size / 2, e + B.size / 2
@@ -45,7 +37,7 @@ local function layout(badge)
     local t = badge.lines[i]
     if not t then t = disc(frame, "ARTWORK", math.min(i, 7)); badge.lines[i] = t end
     place(t, frame, cx, cy, B.size - 2 * (i - 1))
-    D.tint(t, T.scaleColor(T.colors.panelBorder, k))
+    D.tint(t, T.scaleColor(ns.Look.colors().panelBorder, k))
     t:Show()
     badge.shown[i] = t
   end
@@ -53,15 +45,15 @@ local function layout(badge)
   local fill = B.size - 2 * #list
   if fill > 0 then
     place(badge.fill, frame, cx, cy, fill)
-    D.tint(badge.fill, T.colors.panelTint)
+    D.tint(badge.fill, ns.Look.colors().panelTint)
     badge.fill:Show()
   else
     badge.fill:Hide()
   end
   place(badge.halo, frame, cx, cy, B.dot + 3)
-  D.tint(badge.halo, T.colors.goldLine, 0.6)
+  D.tint(badge.halo, ns.Look.colors().glow, 0.6)
   place(badge.dot, frame, cx, cy, B.dot)
-  D.tint(badge.dot, T.colors.gold)
+  D.tint(badge.dot, ns.Look.colors().gold)
 end
 
 -- Adds the badge to a pet button (`front`: our front frame of the button).

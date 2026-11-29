@@ -4,6 +4,16 @@ What still has to be confirmed in the client, and the release steps.
 
 ## Open checks
 
+### Modern skin
+
+- [ ] Settings > AnotherBars > Skin lists Modern first; picking it repaints every bar at once (out of combat): navy fill, a 1 px rounded edge (`Media/Skins/Rounded.tga` as a backdrop edge on the buttons and the padding-0 bar frame), no square corners poking out, at UI scale 1 and 0.64.
+- [ ] Inter (`Theme.fontFiles.inter` on `FontString:SetFont` and the `CreateFont` cooldown font) shows on hotkeys, counts, macro names, cooldown times, totem times, ring slots, the ring name and the setup windows.
+- [ ] Hover lights the edge sky blue with a faint fill; a checked spell (stance, toggled ability) gets the amber edge; a proc and the aimed ring slot glow amber; the aim wedge is amber.
+- [ ] Pet autocast badge: 2 px ring, amber dot; totem slots and the radial menu's ring lines in the Modern look.
+- [ ] Back to Classic: the gold pulse and every other part look exactly as before. An existing profile keeps its skin after the update; a new profile starts Modern.
+- [ ] With the Rings setup (and the picker) open, switching the skin repaints the window at once: Inter, amber title, Polaris hint labels and check mark; back to Classic restores the game font and gold.
+- [ ] Icon corners on Modern buttons (the icon sits 1 px inside the 4 px round corner): no square icon corner poking past the rounded edge, on single buttons and at the outer corners of a padding-0 bar.
+
 ### Micro menu and bag bar
 
 - [x] `Enum.EditModeSystem.MicroMenu` and `.Bags` exist; clicking the micro menu and the bag bar in Edit Mode shows Hide bar and Opacity below Blizzard's settings (`Bars/Blizzard.lua`).

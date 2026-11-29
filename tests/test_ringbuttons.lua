@@ -38,6 +38,7 @@ local function setup(rings)
   _G.GetRealmName = function() return "Realm" end
   local ns = h.load(FILES)
   ns.db, ns.chardb = ns.DB.init(nil, nil)
+  ns.DB.profile().skin = "classic" -- these tests check the leather look
   local t = { ns = ns, client = client, input = input, said = {}, lem = fakeLem() }
   ns.Util.say = function(msg) t.said[#t.said + 1] = msg end
   ns.RingSlot.info = function(slot) return { icon = "icon" .. slot.id, name = "Slot " .. slot.id, usable = true } end

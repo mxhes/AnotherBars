@@ -11,16 +11,19 @@ function Draw.tint(tex, c, alpha)
   tex:SetVertexColor(c[1], c[2], c[3], alpha or c[4] or 1)
 end
 
--- The name of the gold cooldown countdown font object of a size, created
--- once (action buttons and radial menu slots share it).
+-- The name of the gold cooldown countdown font object of a size in the
+-- active skin's font and gold, created once per skin look (action buttons
+-- and radial menu slots share it). Leather skins in the game font share the
+-- plain name; others add their skin id.
 -- UNVERIFIED (check in client): CreateFont and Cooldown:SetCountdownFont.
 function Draw.cooldownFont(size)
-  local name = "AnotherBarsCooldown" .. size
+  local skin = ns.Look.skin()
+  local plain = skin.palette == "leather" and ns.Look.font() == ns.Theme.fontFiles.game
+  local name = "AnotherBarsCooldown" .. size .. (plain and "" or skin.id)
   if not rawget(_G, name) and type(rawget(_G, "CreateFont")) == "function" then
-    local T = ns.Theme
     local f = CreateFont(name)
-    f:SetFont(T.fonts.file, size, "OUTLINE")
-    local g = T.colors.gold
+    f:SetFont(ns.Look.font(), size, "OUTLINE")
+    local g = ns.Look.colors().gold
     f:SetTextColor(g[1], g[2], g[3], 1)
   end
   return name

@@ -262,3 +262,32 @@ h.test("a name typed for one ring stays with it when another ring is chosen", fu
   h.eq(ui.name:GetText(), "Travel")
   t.cleanup()
 end)
+
+h.test("reopening after a skin switch repaints the window's texts", function()
+  local t = setup()
+  local hex = t.ns.Theme.colorToHex
+  t.ns.DB.profile().skin = "classic"
+  t.ns.UI.RingSetup.open()
+  local ui = t.ui()
+  h.eq(ui.win.title._font[1], t.ns.Theme.fontFiles.game)
+  h.eq(hex(ui.win.title._textColor), "ffd100")
+  t.ns.UI.RingSetup.close()
+  t.ns.DB.profile().skin = "modern"
+  t.ns.UI.RingSetup.open()
+  h.eq(ui.win.title._font[1], t.ns.Theme.fontFiles.inter)
+  h.eq(hex(ui.win.title._textColor), "e6ba66")
+  h.eq(hex(ui.slotsLabel._textColor), "9aa8bd")
+  h.eq(ui.win.close.label._font[1], t.ns.Theme.fontFiles.inter)
+  t.cleanup()
+end)
+
+h.test("a skin switch repaints an open window at once", function()
+  local t = setup()
+  t.ns.UI.RingSetup.open()
+  local ui = t.ui()
+  t.ns.DB.profile().skin = "modern"
+  t.ns.UI.RingSetup.widgets.restyle()
+  h.eq(ui.win.title._font[1], t.ns.Theme.fontFiles.inter)
+  h.eq(t.ns.Theme.colorToHex(ui.win.title._textColor), "e6ba66")
+  t.cleanup()
+end)
