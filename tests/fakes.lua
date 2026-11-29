@@ -96,6 +96,9 @@ function methods.SetBackdrop(self, b) self._backdrop = b end
 function methods.SetAlphaFromBoolean(self, b, yes, no) self._alphaFrom = { b, yes, no } end
 function methods.SetTimerDuration(self, d, interp, dir) self._timer = { d, interp, dir } end
 function methods.SetTexture(self, file) self._texture = file end
+function methods.SetFrameStrata(self, s) self._strata = s end
+function methods.SetRotation(self, r) self._rotation = r end
+function methods.SetDesaturated(self, d) self._desaturated = d end
 function methods.SetTextureSliceMargins(self, l, t, r, b) self._slice = { l, t, r, b } end
 function methods.SetSize(self, w, h) self._width, self._height = w, h end
 -- SetVertexColor / SetTextColor keep { r, g, b, a } (a as given, may be nil).

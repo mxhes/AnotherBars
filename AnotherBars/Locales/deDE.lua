@@ -58,4 +58,8 @@ ns.Locale.register("deDE", {
   ["Show time left"] = "Restzeit zeigen",
   ["The time left on each totem"] = "Die Restzeit auf jedem Totem",
   ["Size of the time left"] = "Größe der Restzeit",
+
+  -- Radial menu (Skin/RingView.lua)
+  ["Drag something here or"] = "Etwas hierher ziehen oder",
+  ["Open setup"] = "Einrichtung öffnen",
 })

@@ -35,6 +35,7 @@ Skin/Base.lua
 Skin/Button.lua
 Skin/Autocast.lua
 Skin/TotemSlot.lua
+Skin/RingView.lua
 Skin/Art.lua
 Skin/BarFrame.lua
 Skin/Fade.lua

@@ -74,6 +74,7 @@ is done by the build.
 | `Skin/BarFrame.lua` | padding 0: one skin panel of ours around the bar and 1 px dividers between the icons |
 | `Skin/Fade.lua` | one driver frame of ours per fading bar: polls the mouse, animates the bar frame's alpha |
 | `Skin/TotemSlot.lua` | one totem slot: a secure right-click `destroytotem` button of ours in the button look, time text binding, drain bar, empty look, samples |
+| `Skin/RingView.lua`, `Media/Rings/*.tga` | one radial menu ring on screen: a DIALOG holder with 12 secure slot buttons (`AnotherBarsRingSlot<i>`) in the button look, the band, ring lines (stacked circle outlines), centre badge, aim wedge (`Wedge<n>`, turned with `SetRotation`), aimed name, "+" slot and the empty ring's hint; layout / showAt / hide wait for combat to end, setAim only touches our art. Textures drawn by `tools/render_rings.py` (`python tools/render_rings.py`) |
 | `Skin/Autocast.lua`, `Media/Shapes/Disc.tga` | the pet autocast badge (disc stack as AnotherHUD's ring) |
 | `Bars/Common.lua` | one module per bar: Look / Text settings, create skins its buttons; `Common.layout` runs art, padding and bar frame |
 | `Bars/ActionBar.lua`, `Bars/Stance.lua`, `Bars/Pet.lua` | the ten bar modules (Pet adds the autocast badge) |

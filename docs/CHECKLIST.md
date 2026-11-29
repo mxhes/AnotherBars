@@ -18,6 +18,13 @@ Slot actions (`Core/RingSlot.lua`); every API below is UNVERIFIED on Forever:
 - [ ] `C_SpellBook.IsSpellKnown(id)` (or global `IsSpellKnown`) exists.
 - [ ] `issecretvalue` exists (used through `ns.Util.isSecret`).
 
+Ring view (`Skin/RingView.lua`), UNVERIFIED on Forever:
+
+- [ ] Our `SecureActionButtonTemplate` slot buttons use their attributes on a click; a `Cooldown` frame with `CooldownFrameTemplate` shows `SetCooldown(start, duration)` (values may be secret), `Cooldown:Clear` exists; a secret item count shows through `SetText`.
+- [ ] The band, ring lines and wedge textures (`Media/Rings`) load; the ring lines read as about 1 px at 3 to 12 slots (one outline texture scaled per ring size).
+- [ ] `Texture:SetRotation(-angle)` turns the wedge clockwise onto the aimed slot.
+- [ ] The holder at DIALOG strata draws above the action bars; the slots' hover edge, warm overlay and gold pulse show on the aimed slot, a greyed slot too.
+
 ### Plan 7 buff procs
 
 Needs a Druid, Mage, Shaman or Warlock with the talent.

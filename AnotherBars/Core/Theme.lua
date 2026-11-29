@@ -27,7 +27,20 @@ Theme.textures = {
   sampleIcon = "Interface\\Icons\\INV_Misc_QuestionMark",
   -- Radial menu slots whose thing is unknown or whose API is missing (INV_Misc_QuestionMark).
   unknownIcon = 134400,
+  -- Radial menu (tools/render_rings.py): the soft band under the ring line
+  -- (tinted panelTint) and a thin white circle outline (the ring lines).
+  ringBand = "Interface\\AddOns\\AnotherBars\\Media\\Rings\\Band",
+  ringLine = "Interface\\AddOns\\AnotherBars\\Media\\Rings\\Line",
 }
+
+-- The radial menu's aim wedge for n slots (360/n degrees pointing up,
+-- tools/render_rings.py), tinted goldLine and turned with SetRotation.
+function Theme.ringWedge(n)
+  n = math.floor(tonumber(n) or 1)
+  if n < 1 then n = 1 end
+  if n > 12 then n = 12 end
+  return "Interface\\AddOns\\AnotherBars\\Media\\Rings\\Wedge" .. n
+end
 
 Theme.fonts = {
   title = "GameFontNormal",
@@ -289,6 +302,9 @@ end
 Theme.rings = {
   slot = 32, gap = 20, minRadius = 66, hub = 34, deadZone = 20, tapTime = 0.25,
   maxSlots = 12, buttonSize = 36, hubFont = 8, nameFont = 10, buttonFont = 9,
+  -- Where the ring line sits in the band texture (a share of its radius,
+  -- tools/render_rings.py BAND_LINE).
+  bandLine = 0.78,
 }
 
 ns.Theme = Theme
