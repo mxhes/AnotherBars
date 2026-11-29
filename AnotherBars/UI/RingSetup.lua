@@ -25,12 +25,12 @@ local WIDTH, HEIGHT = 430, 300
 local RIGHT = 144            -- left edge of the chosen ring's side
 local VISIBLE_RINGS = 8
 local VISIBLE_SLOTS = 6
--- Key capture: the modifiers in the brief's order, the lone modifier keys
+-- Key capture: the modifiers in the game's order, the lone modifier keys
 -- (they wait for the real key) and the mouse buttons a ring may take.
 local MOD_ORDER = {
-  { prefix = "SHIFT-", down = "IsShiftKeyDown" },
-  { prefix = "CTRL-", down = "IsControlKeyDown" },
   { prefix = "ALT-", down = "IsAltKeyDown" },
+  { prefix = "CTRL-", down = "IsControlKeyDown" },
+  { prefix = "SHIFT-", down = "IsShiftKeyDown" },
 }
 local LONE = { LSHIFT = true, RSHIFT = true, LCTRL = true, RCTRL = true, LALT = true, RALT = true,
   SHIFT = true, CTRL = true, ALT = true, LMETA = true, RMETA = true, META = true }
@@ -323,11 +323,10 @@ end
 -- ---------------------------------------------------------------------------
 -- Keys
 
--- The binding key for `key` with the held modifiers (SHIFT-, CTRL-, ALT- in
--- that order), or nil for a lone modifier key.
+-- The binding key for `key` with the held modifiers (ALT-, CTRL-, SHIFT- in
+-- that order, the game's own order), or nil for a lone modifier key.
 -- UNVERIFIED (check in client): IsShiftKeyDown / IsControlKeyDown /
--- IsAltKeyDown while OnKeyDown runs; the client takes the modifiers in this
--- order for override bindings.
+-- IsAltKeyDown while OnKeyDown runs.
 function RingSetup.keyFrom(key)
   if type(key) ~= "string" or key == "" or LONE[key] then return nil end
   local out = ""
@@ -535,9 +534,28 @@ local function onMouseDown(_, button)
   captured(RingSetup.keyFrom(MOUSE[button]))
 end
 
+local function commitName()
+  local ring = selectedRing()
+  if not ring then return end
+  local text = (ui.name:GetText() or ""):match("^%s*(.-)%s*$")
+  if text == "" then
+    ui.name:SetText(ring.name or "")
+  elseif text ~= ring.name then
+    ns.RingStore.rename(ring.uid, text)
+  end
+end
+
+-- A name being typed goes to the ring it was typed for, before another
+-- ring is chosen or made.
+local function leaveName()
+  commitName()
+  ui.name:ClearFocus()
+end
+
 -- Chooses ring `uid`; an open picker follows.
 local function choose(uid)
   if uid ~= ui.uid then
+    leaveName()
     stopCapture()
     ui.slotScroll = 0
     say("")
@@ -549,6 +567,7 @@ local function choose(uid)
 end
 
 local function newRing()
+  leaveName()
   local list = ns.RingStore.mine().list
   local taken = {}
   for _, ring in ipairs(list) do taken[ring.name or ""] = true end
@@ -557,17 +576,6 @@ local function newRing()
   local ring = ns.RingStore.new(L["Ring %d"]:format(n))
   ui.ringScroll = math.max(0, #list - VISIBLE_RINGS)
   choose(ring.uid)
-end
-
-local function commitName()
-  local ring = selectedRing()
-  if not ring then return end
-  local text = (ui.name:GetText() or ""):match("^%s*(.-)%s*$")
-  if text == "" then
-    ui.name:SetText(ring.name or "")
-  elseif text ~= ring.name then
-    ns.RingStore.rename(ring.uid, text)
-  end
 end
 
 -- An edit on the chosen ring's own tables (slots, the button flag), then the

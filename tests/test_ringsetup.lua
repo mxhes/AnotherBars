@@ -113,9 +113,9 @@ h.test("key capture builds SHIFT-F and refuses a taken key", function()
   h.eq(ui.capturing, false)
   h.eq(S.get(2).key, "SHIFT-F")
   h.eq(ui.key.label:GetText(), "Shift-F")
-  -- all three modifiers in the brief's order
+  -- all three modifiers in the game's order
   t.mods.ctrl, t.mods.alt = true, true
-  h.eq(t.ns.UI.RingSetup.keyFrom("F"), "SHIFT-CTRL-ALT-F")
+  h.eq(t.ns.UI.RingSetup.keyFrom("F"), "ALT-CTRL-SHIFT-F")
   t.mods = {}
   -- a key of another ring is refused
   t.click(ui.key)
@@ -244,5 +244,21 @@ h.test("/abars rings opens the setup", function()
   local ui = t.ui()
   h.eq(ui.frame:IsShown(), true)
   h.eq(ui.uid, 1)
+  t.cleanup()
+end)
+
+h.test("a name typed for one ring stays with it when another ring is chosen", function()
+  local t = setup({ { name = "Travel" }, { name = "Toys" } })
+  local S = t.ns.RingStore
+  t.ns.UI.RingSetup.open(2)
+  local ui = t.ui()
+  ui.name:SetText("Fun")
+  ui.name.HasFocus = function() return true end -- still typing: refresh leaves the field alone
+  ui.name.ClearFocus = function(self) self.HasFocus = nil end
+  t.click(ui.ringRows[1]) -- no Enter
+  h.eq(S.get(2).name, "Fun")
+  h.eq(S.get(1).name, "Travel")
+  h.eq(ui.uid, 1)
+  h.eq(ui.name:GetText(), "Travel")
   t.cleanup()
 end)

@@ -224,8 +224,8 @@ on `PLAYER_REGEN_DISABLED`. Both windows sit at DIALOG strata, move by
 dragging, close on Escape through `UISpecialFrames` and confirm with our
 own `StaticPopupDialogs` entries (`ANOTHERBARS_RINGS_*`). The key field
 waits for the next key on the field's own `OnKeyDown` (keyboard taken from
-the game while it waits), builds `SHIFT-` / `CTRL-` / `ALT-` prefixes in
-that order, ignores lone modifiers and takes mouse buttons 3-5
+the game while it waits), builds `ALT-` / `CTRL-` / `SHIFT-` prefixes in
+that order (the game's own), ignores lone modifiers and takes mouse buttons 3-5
 (`OnMouseDown`); a key another ring has is refused, a key with a game
 binding (`GetBindingAction`) asks first. Slots are `{ kind, id }`
 (`Core/RingSlot.lua` turns them into secure attributes); the picker's lists
