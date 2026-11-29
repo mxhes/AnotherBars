@@ -20,13 +20,13 @@ Results:
 
 ### Smooth glow
 
-- [ ] The proc glow on an action button and the glow on an aimed ring slot are the rounded gold line with soft light outside and inside, no square corners or steps, in Classic, Forge and Slate, at padding 0 and 2 (`Skin/Glow.lua`, `Media/Glow/Halo.tga`).
-- [ ] UNVERIFIED: `SetTexCoord` on the nine parts shows the right part of the picture in each corner and edge (no seams, no gap in the middle edges); it fits 32, 36 and 40 px buttons.
-- [ ] It breathes in brightness (55% to 100%, about 1 s) and does not change size.
+- [x] The proc glow on an action button and the glow on an aimed ring slot are the rounded gold line with soft light outside and inside, no square corners or steps, in Classic, Forge and Slate, at padding 0 and 2 (`Skin/Glow.lua`, `Media/Glow/Halo.tga`).
+- [x] `SetTexCoord` on the nine parts shows the right part of the picture in each corner and edge (no seams, no gap in the middle edges); it fits 32, 36 and 40 px buttons.
+- [x] It breathes in brightness (55% to 100%, about 1 s) and does not change size.
 
 Results:
 
-- (not run yet)
+- 2026-11-29: **pass** (all checks, confirmed by the player).
 
 ### Radial menu
 
