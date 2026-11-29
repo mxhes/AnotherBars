@@ -25,6 +25,8 @@ Theme.textures = {
   disc = "Interface\\AddOns\\AnotherBars\\Media\\Shapes\\Disc",
   -- The placeholder icon of Edit Mode samples.
   sampleIcon = "Interface\\Icons\\INV_Misc_QuestionMark",
+  -- Radial menu slots whose thing is unknown or whose API is missing (INV_Misc_QuestionMark).
+  unknownIcon = 134400,
 }
 
 Theme.fonts = {

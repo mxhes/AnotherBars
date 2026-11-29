@@ -20,6 +20,7 @@ Core/Rings.lua
 Core/Reactive.lua
 Core/DB.lua
 Core/RingStore.lua
+Core/RingSlot.lua
 Core/Modules.lua
 Core/Combat.lua
 Core/Options.lua

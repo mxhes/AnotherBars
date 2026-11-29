@@ -4,6 +4,20 @@ What still has to be confirmed in the client, and the release steps.
 
 ## Open checks
 
+### Radial menu
+
+Slot actions (`Core/RingSlot.lua`); every API below is UNVERIFIED on Forever:
+
+- [ ] `C_MountJournal.GetMountInfoByID(id)` returns name, spellID, icon, isActive, isUsable, ..., isCollected (the 11th value); a mount slot casts its spell.
+- [ ] `C_MountJournal.Pickup(x)` takes the mount ID (it may want the journal index instead).
+- [ ] `GetCursorInfo()` gives ("item", itemID), ("spell", _, _, spellID) and ("mount", mountID).
+- [ ] `PlayerHasToy(id)`, `C_ToyBox.IsToyUsable(id)`, `C_ToyBox.GetToyInfo(id)` (itemID, name, icon) and `C_ToyBox.PickupToyBoxItem(id)` exist; a secure button with `type = "toy"`, `toy = id` uses the toy.
+- [ ] `C_Item.GetItemCount`, `GetItemNameByID`, `GetItemIconByID`, `PickupItem` exist; the count may be secret (item then counts as usable).
+- [ ] `C_Item.GetItemCooldown` (else `C_Container.GetItemCooldown`) returns start, duration; values may be secret and are passed on.
+- [ ] `C_Spell.GetSpellInfo` (table with name, iconID), `C_Spell.GetSpellCooldown` (table with startTime, duration), `C_Spell.PickupSpell` exist.
+- [ ] `C_SpellBook.IsSpellKnown(id)` (or global `IsSpellKnown`) exists.
+- [ ] `issecretvalue` exists (used through `ns.Util.isSecret`).
+
 ### Plan 7 buff procs
 
 Needs a Druid, Mage, Shaman or Warlock with the talent.
