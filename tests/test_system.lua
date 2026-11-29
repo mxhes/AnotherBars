@@ -13,7 +13,7 @@ local function fakeLem()
 end
 
 local ENUM = {
-  EditModeSystem = { ActionBar = 0 },
+  EditModeSystem = { ActionBar = 0, MicroMenu = 4 },
   EditModeActionBarSystemIndices = { MainBar = 1, Bar2 = 2, StanceBar = 11 },
 }
 
@@ -78,6 +78,43 @@ h.test("skips a bar whose system index the client lacks", function()
   ns.Modules.define{ id = "bar9", label = "bar9", kind = "bar", system = { index = "Nope" } }
   attach(ns, g)
   h.eq(#lem.calls, 2)
+end)
+
+h.test("a named system gets its settings without an index", function()
+  local lem = fakeLem()
+  local ns, g = load(lem)
+  ns.Modules.define{ id = "micro", label = "micro", kind = "misc", system = { name = "MicroMenu" },
+    defaults = { hide = false },
+    settings = { { section = "Look", controls = { { key = "hide", type = "checkbox", label = "Hide" } } } } }
+  attach(ns, g)
+  h.eq(#lem.calls, 3)
+  h.eq(lem.calls[3].system, 4)
+  h.eq(lem.calls[3].index, nil)
+  h.eq(lem.calls[3].settings[2].name, "Hide")
+end)
+
+h.test("skips a system the client lacks", function()
+  local lem = fakeLem()
+  local ns, g = load(lem)
+  ns.Modules.define{ id = "nope", label = "nope", kind = "misc", system = { name = "Nope" } }
+  attach(ns, g)
+  h.eq(#lem.calls, 2)
+end)
+
+h.test("Edit Mode enter / exit reach modules on Blizzard's panels", function()
+  local lem = fakeLem()
+  local cbs = {}
+  function lem:RegisterCallback(name, fn) cbs[name] = fn end
+  local ns, g = load(lem)
+  local seen = {}
+  ns.Modules.define{ id = "micro", label = "micro", kind = "misc", system = { name = "MicroMenu" },
+    onEditMode = function(_, active) seen[#seen + 1] = active end }
+  ns.Modules.define{ id = "own", label = "own", kind = "bar", defaultPosition = { point = "CENTER", x = 0, y = 0 },
+    onEditMode = function() error("own frames are Glue's") end }
+  attach(ns, g)
+  cbs.enter()
+  cbs.exit()
+  h.eq(seen, { true, false })
 end)
 
 h.test("works without LibEditMode", function()
