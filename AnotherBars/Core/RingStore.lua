@@ -9,18 +9,39 @@ local RingStore = {}
 
 local callbacks = {}
 
+local function report(err)
+  if geterrorhandler then geterrorhandler()(err) end
+end
+
+-- Every listener runs, even when one before it throws (its error goes to
+-- the error handler).
 local function fire()
-  for _, fn in ipairs(callbacks) do fn() end
+  for _, fn in ipairs(callbacks) do
+    local ok, err = pcall(fn)
+    if not ok then report(err) end
+  end
 end
 
+local function known(s)
+  return type(s) == "string" and s ~= "" and s ~= "Unknown" and s ~= rawget(_G, "UNKNOWNOBJECT")
+end
+
+-- "Name-Realm", or nil while the client doesn't know the name yet.
+-- UNVERIFIED (check in client): UnitName("player") and GetRealmName() give
+-- the real name and realm at ADDON_LOADED (else nil or "Unknown" until
+-- PLAYER_LOGIN; Bars/Rings.lua reads the store again then).
 function RingStore.charKey()
-  return UnitName("player") .. "-" .. GetRealmName()
+  local name, realm = UnitName("player"), GetRealmName()
+  if not (known(name) and known(realm)) then return nil end
+  return name .. "-" .. realm
 end
 
--- This character's saved table; created on first use.
+-- This character's saved table; created on first use. Without a name yet:
+-- an empty table that is not saved (nothing lands under a wrong key).
 function RingStore.mine()
   local all = ns.db.rings
   local key = RingStore.charKey()
+  if not key then return { list = {} } end
   if type(all[key]) ~= "table" then all[key] = { list = {} } end
   if type(all[key].list) ~= "table" then all[key].list = {} end
   return all[key]

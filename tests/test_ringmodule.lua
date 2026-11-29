@@ -20,12 +20,14 @@ local function setup(rings)
     f._template = template
     return f
   end
-  local saved = { UnitName = rawget(_G, "UnitName"), GetRealmName = rawget(_G, "GetRealmName") }
+  local saved = { UnitName = rawget(_G, "UnitName"), GetRealmName = rawget(_G, "GetRealmName"),
+    GetCursorInfo = rawget(_G, "GetCursorInfo") }
   _G.UnitName = function() return "Me" end
   _G.GetRealmName = function() return "Realm" end
   local ns = h.load(FILES)
   ns.db, ns.chardb = ns.DB.init(nil, nil)
   local t = { ns = ns, client = client, input = input, said = {}, picked = {} }
+  _G.GetCursorInfo = function() return t.cursor and t.cursor.kind end
   ns.Util.say = function(msg) t.said[#t.said + 1] = msg end
   ns.RingSlot.info = function(slot) return { icon = "icon" .. slot.id, name = "Slot " .. slot.id, usable = true } end
   ns.RingSlot.attributes = function(slot) return { type = "spell", spell = slot.id } end
@@ -54,6 +56,7 @@ local function setup(rings)
     for i = 1, 12 do _G["AnotherBarsRingSlot" .. i] = nil end
     for uid = 1, 5 do _G["AnotherBarsRingLauncher" .. uid] = nil end
     _G.UnitName, _G.GetRealmName = saved.UnitName, saved.GetRealmName
+    _G.GetCursorInfo = saved.GetCursorInfo
     input.restore()
     client.restore()
   end
@@ -150,9 +153,11 @@ h.test("a tap leaves the ring open", function()
   t.press(1, true); t.press(1, false)
   t.view.holder._mouseOver = true
   t.client.fire("GLOBAL_MOUSE_DOWN", "LeftButton")
+  t.client.fire("GLOBAL_MOUSE_UP", "LeftButton")
   h.eq(t.ns.RingsModule.openUid(), 1)
   t.view.holder._mouseOver = false
   t.client.fire("GLOBAL_MOUSE_DOWN", "LeftButton")
+  t.client.fire("GLOBAL_MOUSE_UP", "LeftButton")
   h.eq(t.ns.RingsModule.openUid(), nil)
   t.cleanup()
 end)
@@ -298,5 +303,112 @@ h.test("drag edits fire the store change", function()
   s2._scripts.OnDragStart(s2)
   h.eq(n, 3)
   h.eq(t.view.n, 2)
+  t.cleanup()
+end)
+
+h.test("a drag can start outside an open tap ring", function()
+  local t = setup({ { name = "Travel", key = "F", n = 2 } })
+  t.press(1, true); t.press(1, false)
+  t.view.holder._mouseOver = false
+  -- the press that starts a drag from the bags does not close the ring
+  t.client.fire("GLOBAL_MOUSE_DOWN", "LeftButton")
+  h.eq(t.ns.RingsModule.openUid(), 1)
+  t.cursor = { kind = "item", id = 50 }
+  t.client.fire("CURSOR_CHANGED")
+  -- let go outside with the item still on the cursor: still open
+  t.client.fire("GLOBAL_MOUSE_UP", "LeftButton")
+  h.eq(t.ns.RingsModule.openUid(), 1)
+  -- dropped on the "+" slot
+  t.view.plus.button._scripts.OnReceiveDrag(t.view.plus.button)
+  h.eq(#t.ns.RingStore.get(1).slots, 3)
+  t.cursor = nil
+  t.view.holder._mouseOver = true
+  t.client.fire("GLOBAL_MOUSE_UP", "LeftButton")
+  h.eq(t.ns.RingsModule.openUid(), 1) -- over the ring
+  -- an empty-handed click outside closes it
+  t.view.holder._mouseOver = false
+  t.client.fire("GLOBAL_MOUSE_DOWN", "LeftButton")
+  t.client.fire("GLOBAL_MOUSE_UP", "LeftButton")
+  h.eq(t.ns.RingsModule.openUid(), nil)
+  t.cleanup()
+end)
+
+h.test("a slot edit while the key is held: the key up uses nothing", function()
+  local t = setup({ { name = "Travel", key = "F", n = 2 } })
+  local b = t.launcher(1)
+  local binds, clears = 0, 0
+  local set, clear = _G.SetOverrideBindingClick, _G.ClearOverrideBindings
+  _G.SetOverrideBindingClick = function(...) binds = binds + 1; return set(...) end
+  _G.ClearOverrideBindings = function(...) clears = clears + 1; return clear(...) end
+  local ok, err = pcall(function()
+    t.input.setCursor(500, 400)
+    t.press(1, true)
+    t.cursor = { kind = "item", id = 50 }
+    t.client.fire("CURSOR_CHANGED")
+    t.view.plus.button._scripts.OnReceiveDrag(t.view.plus.button)
+    t.cursor = nil
+    h.eq(#t.ns.RingStore.get(1).slots, 3)
+    h.eq(t.view.n, 3) -- laid out again
+    h.eq(binds, 0) -- the held key's binding is left alone
+    h.eq(clears, 0)
+    h.eq(t.input.bindings.F.owner, b)
+    -- the cursor still sits on a slot when the key comes up
+    t.input.setCursor(560, 400)
+    t.tick()
+    t.input.setTime(101)
+    b._scripts.PreClick(b, "LeftButton", false)
+    h.eq(b:GetAttribute("type"), nil)
+    h.eq(b:GetAttribute("spell"), nil)
+    b._scripts.PostClick(b, "LeftButton", false)
+    -- the ring stays open as after a tap
+    h.eq(t.ns.RingsModule.openUid(), 1)
+    -- a drag off while held does the same
+    t.press(1, true)
+    local V = t.ns.Skin.RingView
+    local s1 = V.slotAt(t.view, 1)
+    s1._scripts.OnDragStart(s1)
+    t.input.setCursor(560, 400)
+    t.tick()
+    t.input.setTime(102)
+    b._scripts.PreClick(b, "LeftButton", false)
+    h.eq(b:GetAttribute("type"), nil)
+    b._scripts.PostClick(b, "LeftButton", false)
+    h.eq(binds, 0)
+    -- a key change still moves the binding
+    t.ns.RingStore.setKey(1, "G")
+    h.eq(t.input.bindings.F, nil)
+    h.eq(t.input.bindings.G.owner, b)
+  end)
+  _G.SetOverrideBindingClick, _G.ClearOverrideBindings = set, clear
+  t.cleanup()
+  if not ok then error(err, 0) end
+end)
+
+h.test("a slot click while the key is held closes the ring, the key up uses nothing", function()
+  local t = setup({ { name = "Travel", key = "F", n = 4 } })
+  local b = t.launcher(1)
+  t.input.setCursor(500, 400)
+  t.press(1, true)
+  t.input.setCursor(560, 400)
+  t.tick()
+  local slot = t.ns.Skin.RingView.slotAt(t.view, 2)
+  slot._scripts.PostClick(slot, "LeftButton", false)
+  h.eq(t.ns.RingsModule.openUid(), nil)
+  t.input.setTime(101)
+  b._scripts.PreClick(b, "LeftButton", false)
+  h.eq(b:GetAttribute("type"), nil)
+  b._scripts.PostClick(b, "LeftButton", false)
+  h.eq(t.ns.RingsModule.openUid(), nil)
+  t.cleanup()
+end)
+
+h.test("the rings are read again at login when the name was not known yet", function()
+  local t = setup({ { name = "Travel", key = "F", n = 1 } })
+  _G.UnitName = function() return nil end
+  t.ns.RingStore.changed()
+  h.eq(t.input.bindings.F, nil) -- no character yet: no rings
+  _G.UnitName = function() return "Me" end
+  t.client.fire("PLAYER_LOGIN")
+  h.eq(t.input.bindings.F.owner, t.launcher(1))
   t.cleanup()
 end)

@@ -122,3 +122,32 @@ h.test("changed fires onChange for edits made on a ring's slots", function()
     h.eq(n, 1)
   end)
 end)
+
+h.test("a listener that throws does not stop the next one", function()
+  local S, _, who = store("Ann", "Realm")
+  local errs, n = {}, 0
+  fakes.withGlobals({ geterrorhandler = function() return function(e) errs[#errs + 1] = e end end }, function()
+    who(function()
+      S.onChange(function() error("boom") end)
+      S.onChange(function() n = n + 1 end)
+      S.new("A")
+    end)
+  end)
+  h.eq(n, 1)
+  h.eq(#errs, 1)
+  h.eq(tostring(errs[1]):find("boom", 1, true) ~= nil, true)
+end)
+
+h.test("no character name yet: nothing is saved", function()
+  for _, case in ipairs({ { nil, "Realm" }, { "Ann", nil }, { "Unknown", "Realm" }, { "Ann", "" } }) do
+    local S, ns = store(case[1], case[2])
+    fakes.withGlobals({ UnitName = function() return case[1] end, GetRealmName = function() return case[2] end },
+      function()
+        h.eq(S.charKey(), nil)
+        h.eq(#S.mine().list, 0)
+        S.new("A")
+        h.eq(S.get(1), nil)
+      end)
+    h.eq(next(ns.db.rings), nil)
+  end
+end)

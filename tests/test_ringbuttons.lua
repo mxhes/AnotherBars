@@ -31,8 +31,10 @@ local function setup(rings)
   local client = fakes.client()
   local input = fakes.input()
   input.setCursor(900, 900)
-  local saved = { UnitName = rawget(_G, "UnitName"), GetRealmName = rawget(_G, "GetRealmName") }
+  local saved = { UnitName = rawget(_G, "UnitName"), GetRealmName = rawget(_G, "GetRealmName"),
+    GetCursorInfo = rawget(_G, "GetCursorInfo") }
   _G.UnitName = function() return "Me" end
+  _G.GetCursorInfo = function() return nil end
   _G.GetRealmName = function() return "Realm" end
   local ns = h.load(FILES)
   ns.db, ns.chardb = ns.DB.init(nil, nil)
@@ -61,6 +63,7 @@ local function setup(rings)
       _G["AnotherBarsRingButton" .. uid] = nil
     end
     _G.UnitName, _G.GetRealmName = saved.UnitName, saved.GetRealmName
+    _G.GetCursorInfo = saved.GetCursorInfo
     input.restore()
     client.restore()
   end
@@ -114,7 +117,7 @@ h.test("a ring with button on gets a button in Edit Mode", function()
     -- a moved button saves under its ring
     b._left, b._bottom, b._width, b._height = 500, 300, 36, 36
     t.lem.callbacks[b](b, "Modern", "CENTER", -410, -15)
-    h.eq(t.ns.db.positions.Modern["ring:1"], { point = "CENTER", x = -410, y = -15 })
+    h.eq(t.ns.db.positions.Modern["ring:Me-Realm:1"], { point = "CENTER", x = -410, y = -15 })
   end)
   t.cleanup()
   if not ok then error(err, 0) end
@@ -151,7 +154,7 @@ h.test("deleting the ring removes its button, launcher and binding", function()
     h.eq(b2:IsShown(), true)
     h.eq(#t.lem.frames, 2)
     t.lem.callbacks[b2](b2, "Modern", "CENTER", -410, -15)
-    h.eq(t.ns.db.positions.Modern["ring:2"], { point = "CENTER", x = -410, y = -15 })
+    h.eq(t.ns.db.positions.Modern["ring:Me-Realm:2"], { point = "CENTER", x = -410, y = -15 })
   end)
   t.cleanup()
   if not ok then error(err, 0) end
@@ -172,7 +175,7 @@ h.test("a click opens the ring in tap mode", function()
     local d = t.ns.RingsModule.state().driver
     d._scripts.OnUpdate(d, 0.016)
     h.eq(t.view.aim, 3)
-    t.client.fire("GLOBAL_MOUSE_DOWN")
+    t.client.fire("GLOBAL_MOUSE_UP")
     h.eq(t.ns.RingsModule.openUid(), nil)
     -- in combat a click only says why
     t.client.setCombat(true)

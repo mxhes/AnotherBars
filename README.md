@@ -52,8 +52,9 @@ In development. What works so far:
   - **Filling:** drag a spell, item, mount or toy from your spell book,
     bags, mount journal or toy box onto an open ring: on a slot it swaps
     (the old one goes on the cursor), on the "+" slot it is added. Drag a
-    slot off the ring to take it out. Slots you can't use right now are
-    greyed.
+    slot off the ring to take it out. Filling while you hold the key uses
+    nothing when you let go: the ring stays open as after a tap. Slots you
+    can't use right now are greyed.
   - **Setup** (`/abars rings`, the "Rings..." button in the settings, or
     "Open setup" on an empty ring): your rings on the left ("+ New ring"),
     the chosen ring on the right: its name, its key (click the key field

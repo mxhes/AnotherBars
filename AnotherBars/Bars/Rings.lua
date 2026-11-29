@@ -12,7 +12,10 @@ local ADDON, ns = ...
 -- launcher's own click uses it, and PostClick closes the ring. A short tap
 -- (let go within tapTime, never out of the dead zone) leaves the ring open
 -- ("tap"): a click on a slot uses it (the slots carry their own attributes),
--- Escape or a click outside closes it.
+-- Escape or a click outside closes it. A slot click while the key is held
+-- closes the ring too, so the key up uses nothing more. A slot edit (drop,
+-- drag off) while the key is held makes the key up use nothing: the ring
+-- stays open as after a tap.
 --
 -- Out of combat only: an open ring closes on PLAYER_REGEN_DISABLED and a key
 -- in combat only prints a message (at most every 5 s). The launcher's type
@@ -27,8 +30,9 @@ local SAY_EVERY = 5
 local view, driver, events
 local launchers = {}   -- uid -> launcher button
 local launcherAttrs = {} -- launcher -> the attributes set on it last
-local current          -- the open ring: { uid, ring, mode, plus, since, moved }
+local current          -- the open ring: { uid, ring, mode, plus, since, moved, edited }
 local lastSay
+local boundAs          -- the rings' uids and keys the bindings were made for
 
 local function R() return ns.Theme.rings end
 
@@ -154,6 +158,11 @@ local function launcher(uid)
   if b then return b end
   b = CreateFrame("Button", "AnotherBarsRingLauncher" .. uid, UIParent, "SecureActionButtonTemplate")
   b:Hide()
+  -- UNVERIFIED (check in client): with "cast on key down"
+  -- (ActionButtonUseKeyDown, on by default) the secure template may use the
+  -- action only on the down press and skip the up press we set the slot on.
+  -- Fallbacks if so: press-and-hold attributes (pressAndHoldAction /
+  -- typerelease) or a key-down override per button (docs/CHECKLIST.md).
   b:RegisterForClicks("AnyDown", "AnyUp")
   b:SetScript("PreClick", function(self, _, down)
     if locked() then
@@ -172,7 +181,8 @@ local function launcher(uid)
     end
     local k, out = aimNow()
     if out then current.moved = true end
-    if not out and not current.moved and GetTime() - current.since < R().tapTime then
+    if current.edited or (not out and not current.moved and GetTime() - current.since < R().tapTime) then
+      -- a tap, or the ring was edited while held: it stays open, nothing used
       current.mode = "tap"
       driver:EnableKeyboard(true)
       clearAttrs(self)
@@ -189,16 +199,36 @@ local function launcher(uid)
   return b
 end
 
--- Launchers and override bindings from the store; out of combat only.
-local function rebuild()
-  for _, b in pairs(launchers) do
-    ClearOverrideBindings(b)
-    clearAttrs(b)
+local function hasKey(ring)
+  return type(ring.key) == "string" and ring.key ~= ""
+end
+
+-- The rings' uids and keys, to tell whether the bindings must change.
+local function bindingsSig(list)
+  local parts = {}
+  for _, ring in ipairs(list) do
+    parts[#parts + 1] = tostring(ring.uid) .. "=" .. (hasKey(ring) and ring.key or "")
   end
-  for _, ring in ipairs(ns.RingStore.mine().list) do
-    local b = launcher(ring.uid)
-    if type(ring.key) == "string" and ring.key ~= "" then
-      SetOverrideBindingClick(b, true, ring.key, b:GetName(), "LeftButton")
+  return table.concat(parts, ";")
+end
+
+-- Launchers and override bindings from the store; out of combat only. The
+-- bindings are made again only when the rings or their keys changed, so a
+-- slot edit while a ring's key is held leaves that key alone.
+local function rebuild()
+  local list = ns.RingStore.mine().list
+  local sig = bindingsSig(list)
+  if sig ~= boundAs then
+    boundAs = sig
+    for _, b in pairs(launchers) do
+      ClearOverrideBindings(b)
+      clearAttrs(b)
+    end
+    for _, ring in ipairs(list) do
+      local b = launcher(ring.uid)
+      if hasKey(ring) then
+        SetOverrideBindingClick(b, true, ring.key, b:GetName(), "LeftButton")
+      end
     end
   end
   if current then
@@ -251,8 +281,9 @@ end
 
 -- A slot edit on the open ring: the store tells every listener (the setup
 -- window, the on-screen buttons and our own rebuild, which lays the ring out
--- again).
+-- again). While the key is held, its up press now uses nothing.
 local function edited()
+  current.edited = true
   ns.RingStore.changed(current.ring.uid)
 end
 
@@ -289,15 +320,28 @@ local function dragOff(k)
   edited()
 end
 
+local function cursorEmpty()
+  return GetCursorInfo() == nil
+end
+
 -- UNVERIFIED (check in client): CURSOR_CHANGED fires when a drag starts and
--- ends; GLOBAL_MOUSE_DOWN fires on every mouse press; Region:IsMouseOver.
+-- ends; GLOBAL_MOUSE_UP fires on every mouse button release, after a click
+-- has picked something up (else a click that picks up a bag item closes a
+-- tap ring); Region:IsMouseOver. A tap ring closes on a release outside it
+-- with nothing on the cursor, so the press that starts a drag from the bags
+-- or the spell book keeps it open.
 local function onEvent(_, event)
   if event == "PLAYER_REGEN_DISABLED" then
     RingsModule.close()
   elseif event == "CURSOR_CHANGED" then
     if canEdit() and canAdd(current.ring) ~= current.plus then relayout() end
-  elseif event == "GLOBAL_MOUSE_DOWN" then
-    if current and current.mode == "tap" and not view.holder:IsMouseOver() then RingsModule.close() end
+  elseif event == "GLOBAL_MOUSE_UP" then
+    if current and current.mode == "tap" and not view.holder:IsMouseOver() and cursorEmpty() then
+      RingsModule.close()
+    end
+  elseif event == "PLAYER_LOGIN" then
+    -- the character's name may only be known now (RingStore.charKey)
+    ns.RingStore.changed()
   end
 end
 
@@ -318,15 +362,18 @@ local function create(spec)
     b:RegisterForDrag("LeftButton")
     b:SetScript("OnReceiveDrag", function() dropOn(i) end)
     b:SetScript("OnDragStart", function() dragOff(i) end)
+    -- a slot click ends the ring in either mode (held: the key up then
+    -- finds no ring and uses nothing)
     b:HookScript("PostClick", function()
-      if current and current.mode == "tap" then RingsModule.close() end
+      if current then RingsModule.close() end
     end)
   end
   view.plus.button:SetScript("OnReceiveDrag", dropOnPlus)
   events = CreateFrame("Frame")
   events:RegisterEvent("PLAYER_REGEN_DISABLED")
   events:RegisterEvent("CURSOR_CHANGED")
-  events:RegisterEvent("GLOBAL_MOUSE_DOWN")
+  events:RegisterEvent("GLOBAL_MOUSE_UP")
+  events:RegisterEvent("PLAYER_LOGIN")
   events:SetScript("OnEvent", onEvent)
   ns.RingStore.onChange(RingsModule.refresh)
   rebuild()

@@ -276,7 +276,7 @@ function Glue.registerAll(lib)
   end
 end
 
--- Adds a frame that is not a module (id e.g. "ring:<uid>", label already
+-- Adds a frame that is not a module (id e.g. "ring:Name-Realm:<uid>", label already
 -- translated, defaultPosition { point, x, y }): placed from the saved or
 -- default position, moved and snapped in Edit Mode like the modules. Before
 -- registerAll it waits; without the library it is only placed. Again for a

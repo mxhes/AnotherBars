@@ -7,7 +7,8 @@ local ADDON, ns = ...
 -- slot of Skin/RingView.lua), its key in the
 -- hotkey corner (Rings.shortKey) and the ring name under it in 9 pt. A click
 -- opens the ring around the button in tap mode (Bars/Rings.lua refuses in
--- combat). Moved in Edit Mode through Glue.addFrame under "ring:<uid>";
+-- combat). Moved in Edit Mode through Glue.addFrame under
+-- "ring:<Name-Realm>:<uid>" (positions are account-wide, uids per character);
 -- a ring turned off or deleted loses its button (hidden, Glue.removeFrame).
 --
 -- Plain buttons (not secure), reused by uid (AnotherBarsRingButton<uid>);
@@ -25,7 +26,7 @@ local function T() return ns.Theme end
 local function D() return ns.Skin.Draw end
 local function R() return ns.Theme.rings end
 
-local function glueId(uid) return "ring:" .. uid end
+local function glueId(uid) return "ring:" .. tostring(ns.RingStore.charKey()) .. ":" .. uid end
 
 -- The button's centre in UIParent units (bottom-left origin), or nil.
 local function centre(b)

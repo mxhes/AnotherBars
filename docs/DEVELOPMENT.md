@@ -80,8 +80,8 @@ is done by the build.
 | `Bars/Common.lua` | one module per bar: Look / Text settings, create skins its buttons; `Common.layout` runs art, padding and bar frame |
 | `Bars/ActionBar.lua`, `Bars/Stance.lua`, `Bars/Pet.lua` | the ten bar modules (Pet adds the autocast badge) |
 | `Bars/Totem.lua` | the totem bar module: holder, inner frame, four slots, `PLAYER_TOTEM_UPDATE`, Edit Mode samples, Blizzard's `TotemFrame` hidden |
-| `Bars/Rings.lua` | the radial menu module (`ns.RingsModule`): one hidden secure launcher per ring (`AnotherBarsRingLauncher<uid>`, reused by uid) bound to the ring's key by an override binding click; key down opens the one ring view at the cursor, a driver frame of ours aims, key up copies the aimed slot's attributes onto the launcher and closes; a tap leaves it open (slot click, Escape, click outside); `PLAYER_REGEN_DISABLED` closes it and the launcher's type is cleared on every close; drops and drags on the slots; bindings rebuilt on store changes out of combat |
-| `UI/RingButtons.lua` | the optional on-screen ring buttons (`ns.UI.RingButtons.refresh()`): one plain 36 px button per ring with `button` on (`AnotherBarsRingButton<uid>`, reused by uid) in the approved button look, first slot icon (the approved empty slot look for an empty ring), short key (`Rings.shortKey`) and name; a click opens the ring around it in tap mode (`RingsModule.open(uid, "tap", at)`); in Edit Mode as `"ring:<uid>"` (positions in `db.positions[layout]`, account-wide like the modules); refreshed on module create and every store change, out of combat (`rings:buttons`) |
+| `Bars/Rings.lua` | the radial menu module (`ns.RingsModule`): one hidden secure launcher per ring (`AnotherBarsRingLauncher<uid>`, reused by uid) bound to the ring's key by an override binding click; key down opens the one ring view at the cursor, a driver frame of ours aims, key up copies the aimed slot's attributes onto the launcher and closes; a tap leaves it open (slot click, Escape, an empty-handed click outside: `GLOBAL_MOUSE_UP` with nothing on the cursor, so a drag can start); a slot click closes it in either mode; a slot edit while the key is held makes the key up use nothing (the ring stays open as a tap); `PLAYER_REGEN_DISABLED` closes it and the launcher's type is cleared on every close; drops and drags on the slots; bindings made again on store changes out of combat only when the rings or their keys changed, the open ring laid out again on every change; the store read again on `PLAYER_LOGIN` |
+| `UI/RingButtons.lua` | the optional on-screen ring buttons (`ns.UI.RingButtons.refresh()`): one plain 36 px button per ring with `button` on (`AnotherBarsRingButton<uid>`, reused by uid) in the approved button look, first slot icon (the approved empty slot look for an empty ring), short key (`Rings.shortKey`) and name; a click opens the ring around it in tap mode (`RingsModule.open(uid, "tap", at)`); in Edit Mode as `"ring:<Name-Realm>:<uid>"` (positions in `db.positions[layout]`, account-wide like the modules, so the id names the character as the uids are per character); refreshed on module create and every store change, out of combat (`rings:buttons`) |
 | `UI/Settings.lua` | the Settings window: Blizzard's Settings panel, skin and bars on / off, the "Rings..." button |
 | `UI/RingSetup.lua` | the radial menu setup window (`ns.UI.RingSetup.open(uid)`, `AnotherBarsRingSetup`): ring list, new / copy (our `ANOTHERBARS_RINGS_COPY` popup), name, press-a-key field (`keyFrom`, `takeKey`; `ANOTHERBARS_RINGS_KEY` popup for a key the game binds), on-screen button toggle, slot rows (up / down / remove), add slot, delete (`ANOTHERBARS_RINGS_DELETE`); also `RingSetup.widgets`, the small window widgets both windows draw with (skin panel, buttons, input boxes, check box, skin lines, icon in the button look) |
 | `UI/RingPicker.lua` | the radial menu picker (`ns.UI.RingPicker.open(uid)`, `AnotherBarsRingPicker`): Mounts / Toys / Items / Spells tabs from `RingCatalog.list`, search through `RingCatalog.filter`, rows with Add (greyed at 12 slots); the list is read again on `GET_ITEM_INFO_RECEIVED` while open |
@@ -210,7 +210,10 @@ the client goes through `Util.plain(v)` (nil for a secret) before a branch;
 on nil the hook changes nothing, so Blizzard's own tint stays.
 
 **Radial menu.** Rings live in `ns.db.rings["Name-Realm"]`
-(`Core/RingStore.lua`); every change fires `RingStore.onChange`, and edits
+(`Core/RingStore.lua`; while the client doesn't know the name or realm yet,
+`charKey()` is nil and `mine()` an unsaved empty table); every change fires
+`RingStore.onChange` (each listener under `pcall`, errors to
+`geterrorhandler()`), and edits
 made on a ring's own tables (slot lists, the button flag: drags in
 `Bars/Rings.lua`, the setup window's slot rows, the picker's Add) call
 `RingStore.changed(uid)` so every listener hears them. The listeners are
@@ -219,8 +222,9 @@ ring laid out again, out of combat through `Combat.after("rings:bindings")`),
 `RingButtons.refresh` and the two windows' repaint. The ring view, slots and
 launchers are secure (`Skin/RingView.lua`, `Bars/Rings.lua`); the setup
 window, the picker and the on-screen buttons are plain frames of ours, so
-nothing in them waits for combat, but they don't open in combat and close
-on `PLAYER_REGEN_DISABLED`. Both windows sit at DIALOG strata, move by
+nothing in them waits for combat. The two windows don't open in combat and
+close on `PLAYER_REGEN_DISABLED`; the on-screen buttons stay shown in combat
+(a click there only prints the message). Both windows sit at DIALOG strata, move by
 dragging, close on Escape through `UISpecialFrames` and confirm with our
 own `StaticPopupDialogs` entries (`ANOTHERBARS_RINGS_*`). The key field
 waits for the next key on the field's own `OnKeyDown` (keyboard taken from
