@@ -37,7 +37,7 @@ Rings module (`Bars/Rings.lua`), UNVERIFIED on Forever:
 
 On-screen ring buttons (`UI/RingButtons.lua`, `Glue.addFrame`), UNVERIFIED on Forever:
 
-- [ ] A ring with its button on shows a 36 px button in the skin's button look, the first slot's icon (an empty ring: the ring line in gold), the short key (S-F, M4) top right and the name under it; hover and pressed look right.
+- [ ] A ring with its button on shows a 36 px button in the skin's button look, the first slot's icon (an empty ring: the empty slot look, panel at 75% with the dark inner shadow), the short key (S-F, M4) top right and the name under it; hover and pressed look right.
 - [ ] A click opens the ring centred on the button (`GetCenter` / effective scale, also at UI scales other than 1) in tap mode; in combat it only prints the message.
 - [ ] In Edit Mode the button shows a selection named "Ring: <name>", moves, snaps and keeps its place per layout; turning the button off or deleting the ring hides it and its selection in and out of Edit Mode, turning it on again brings it back without a second selection.
 

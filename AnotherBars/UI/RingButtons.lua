@@ -3,7 +3,8 @@ local ADDON, ns = ...
 -- The optional on-screen ring buttons (docs/mockups/APPROVED.md §8, mockup
 -- 8-radial.html onScreen()): one 36 px button per ring with `button` on, in
 -- the approved button look (§4, as Skin/TotemSlot.lua): the ring's first
--- slot as icon (the ring line texture for an empty ring), its key in the
+-- slot as icon (an empty ring: the approved empty slot look, as the "+"
+-- slot of Skin/RingView.lua), its key in the
 -- hotkey corner (Rings.shortKey) and the ring name under it in 9 pt. A click
 -- opens the ring around the button in tap mode (Bars/Rings.lua refuses in
 -- combat). Moved in Edit Mode through Glue.addFrame under "ring:<uid>";
@@ -58,6 +59,9 @@ local function build(uid)
   st.icon = st.art:CreateTexture(nil, "ARTWORK")
   st.hoverFill = D().tile(st.front, "ARTWORK", 4)
   st.pressedFill = D().tile(st.front, "ARTWORK", 3)
+  -- the empty slot look (an empty ring): panel at 75%, dark inner shadow
+  st.empty = D().tile(st.front, "BACKGROUND")
+  st.emptyShadow = D().strips(st.front, "BACKGROUND", 1)
   st.hotkey = st.text:CreateFontString(nil, "OVERLAY")
   st.hotkey:SetFont(T().fonts.file, 10, "OUTLINE")
   st.hotkey:SetText("")
@@ -95,6 +99,9 @@ local function layout(st)
   Dr.tint(st.hoverFill, B.hover)
   Dr.inset(st.pressedFill, st.front, e)
   Dr.tint(st.pressedFill, B.pressed)
+  Dr.inset(st.empty, st.front, e)
+  Dr.tint(st.empty, Th.colors.panelTint, B.emptyAlpha)
+  Dr.placeStrips(st.emptyShadow, st.front, e, B.emptyShadowSize, B.emptyShadow, B.emptyShadow[4], true)
 
   local sizes = ns.Look.fontSizes(10)
   st.hotkey:SetFont(Th.fonts.file, sizes.hotkey, "OUTLINE")
@@ -112,18 +119,20 @@ end
 local function paint(st, ring)
   local icon = st.icon
   local first = ring.slots and ring.slots[1]
+  st.isEmpty = first == nil
   if first then
     local c = T().button.iconCrop
     icon:SetTexCoord(c, 1 - c, c, 1 - c)
     icon:SetTexture(ns.RingSlot.info(first).icon)
     icon:SetVertexColor(1, 1, 1)
+    icon:Show()
   else
-    -- an empty ring: the ring line, in goldLine
-    icon:SetTexCoord(0, 1, 0, 1)
-    icon:SetTexture(T().textures.ringLine)
-    local g = T().colors.goldLine
-    icon:SetVertexColor(g[1], g[2], g[3])
+    -- an empty ring: no icon, the approved empty slot look
+    icon:SetTexture(nil)
+    icon:Hide()
   end
+  if st.isEmpty then st.empty:Show() else st.empty:Hide() end
+  D().showAll(st.emptyShadow, st.isEmpty)
   st.hotkey:SetText(ns.Rings.shortKey(ring.key))
   st.name:SetText(ring.name or "")
 end

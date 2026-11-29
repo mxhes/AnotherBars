@@ -92,14 +92,24 @@ h.test("a ring with button on gets a button in Edit Mode", function()
     h.eq(st.hotkey:GetText(), "S-F")
     h.eq(st.name:GetText(), "Travel")
     h.eq(st.name._font[2], 9)
-    -- turned on for the second, empty ring: its own place, the ring texture
+    -- turned on for the second, empty ring: its own place, the empty slot look
     t.ns.RingStore.get(2).button = true
     t.ns.RingStore.rename(2, "Toys")
     local b2 = t.button(2)
     h.eq(b2:IsShown(), true)
     h.eq(#t.lem.frames, 2)
     h.eq(t.lem.frames[2].default, { point = "CENTER", x = -150, y = -150 })
-    h.eq(t.state(2).icon._texture, t.ns.Theme.textures.ringLine)
+    local e2 = t.state(2)
+    h.eq(e2.icon:IsShown(), false)
+    h.eq(e2.icon._texture, nil)
+    h.eq(e2.empty:IsShown(), true)
+    local pt = t.ns.Theme.colors.panelTint
+    h.eq(e2.empty._color, { pt[1], pt[2], pt[3], t.ns.Theme.button.emptyAlpha })
+    h.eq(e2.emptyShadow[1]:IsShown(), true)
+    -- the ring with a slot shows its icon, not the empty look
+    h.eq(st.icon:IsShown(), true)
+    h.eq(st.empty:IsShown(), false)
+    h.eq(st.emptyShadow[1]:IsShown(), false)
     h.eq(t.state(2).hotkey:GetText(), "")
     -- a moved button saves under its ring
     b._left, b._bottom, b._width, b._height = 500, 300, 36, 36
