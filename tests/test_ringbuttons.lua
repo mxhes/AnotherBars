@@ -117,7 +117,7 @@ h.test("a ring with button on gets a button in Edit Mode", function()
     -- a moved button saves under its ring
     b._left, b._bottom, b._width, b._height = 500, 300, 36, 36
     t.lem.callbacks[b](b, "Modern", "CENTER", -410, -15)
-    h.eq(t.ns.db.positions.Modern["ring:Me-Realm:1"], { point = "CENTER", x = -410, y = -15 })
+    h.eq(t.ns.db.positions.Modern["ring:Me:1"], { point = "CENTER", x = -410, y = -15 })
   end)
   t.cleanup()
   if not ok then error(err, 0) end
@@ -154,7 +154,7 @@ h.test("deleting the ring removes its button, launcher and binding", function()
     h.eq(b2:IsShown(), true)
     h.eq(#t.lem.frames, 2)
     t.lem.callbacks[b2](b2, "Modern", "CENTER", -410, -15)
-    h.eq(t.ns.db.positions.Modern["ring:Me-Realm:2"], { point = "CENTER", x = -410, y = -15 })
+    h.eq(t.ns.db.positions.Modern["ring:Me:2"], { point = "CENTER", x = -410, y = -15 })
   end)
   t.cleanup()
   if not ok then error(err, 0) end

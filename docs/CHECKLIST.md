@@ -43,13 +43,14 @@ Rings module (`Bars/Rings.lua`), UNVERIFIED on Forever:
 - [x] Entering combat with a ring open closes it; the key in combat prints "Rings don't open in combat." at most every 5 s and nothing pops open after combat. If combat lockdown is already on when `PLAYER_REGEN_DISABLED` arrives, `SetAlpha(0)` on the holder works and the ring is hidden after combat.
 - [x] Dropping a spell / item / mount / toy on a slot swaps it (the old one on the cursor), on the "+" slot adds it; `CURSOR_CHANGED` shows / hides the "+" slot while dragging; dragging a slot off picks it up (`RegisterForDrag`, `OnDragStart`).
 - [x] Changing or clearing a ring's key moves the binding out of combat; a deleted ring's key does nothing.
-- [x] `UnitName("player")` gives the real name at `ADDON_LOADED` (`RingStore.charKey`); if it is nil or "Unknown" then, nothing is saved and the rings show up after `PLAYER_LOGIN`. `GetRealmName()` gave nothing on Forever (2026-11-29, "+ New ring" did nothing); `GetNormalizedRealmName()` or `UnitFullName("player")` is tried next, else the rings are saved under the name alone. Check with `/run print(GetNormalizedRealmName(), UnitFullName("player"))` which one gives the realm.
+- [x] The character name is known at `ADDON_LOADED` (`RingStore.charKey`); if it is nil or "Unknown" then, nothing is saved and the rings show up after `PLAYER_LOGIN`. Forever has no realms (`GetRealmName()` and `GetNormalizedRealmName()` give nothing; "+ New ring" did nothing at first); `UnitFullName("player")` printed "Wren Bashford", the full character name (forename and surname).
+- [ ] Rings are saved under the full character name ("Wren Bashford"), and the rings made during the first check (saved as "Wren-Bashford" or "Wren") are still there after the update. Rings shown with "Show on-screen button" lose their Edit Mode place once (the id now has the full name).
 
 On-screen ring buttons (`UI/RingButtons.lua`, `Glue.addFrame`), UNVERIFIED on Forever:
 
 - [x] A ring with its button on shows a 36 px button in the skin's button look, the first slot's icon (an empty ring: the empty slot look, panel at 75% with the dark inner shadow), the short key (S-F, M4) top right and the name under it; hover and pressed look right.
 - [x] A click opens the ring centred on the button (`GetCenter` / effective scale, also at UI scales other than 1) in tap mode; in combat it only prints the message.
-- [x] In Edit Mode the button shows a selection named "Ring: <name>", moves, snaps and keeps its place per layout (saved as `ring:Name-Realm:<uid>`: two characters' first rings keep their own places); turning the button off or deleting the ring hides it and its selection in and out of Edit Mode, turning it on again brings it back without a second selection.
+- [x] In Edit Mode the button shows a selection named "Ring: <name>", moves, snaps and keeps its place per layout (saved as `ring:<full character name>:<uid>`: two characters' first rings keep their own places); turning the button off or deleting the ring hides it and its selection in and out of Edit Mode, turning it on again brings it back without a second selection.
 
 Setup window and picker (`UI/RingSetup.lua`, `UI/RingPicker.lua`, `UI/Settings.lua`), UNVERIFIED on Forever:
 
@@ -71,7 +72,7 @@ Whole feature:
 
 Results:
 
-- 2026-11-29, **pass** (run by the player), after four fixes: the game loaded an old copy of AnotherBars (the AddOns folder now links to the repo); "+ New ring" did nothing because `GetRealmName()` and `GetNormalizedRealmName()` gave no realm (`UnitFullName("player")` gives it, so rings are saved as Name-Realm); releasing the key and clicking a slot used nothing with "cast on key down" on (`useOnKeyDown = false`); a mount slot did nothing (summoned through the mount journal now). Everything else worked as listed. The player keeps the ring key reopening a tapped ring at the cursor.
+- 2026-11-29, **pass** (run by the player), after four fixes: the game loaded an old copy of AnotherBars (the AddOns folder now links to the repo); "+ New ring" did nothing because `GetRealmName()` and `GetNormalizedRealmName()` gave no realm (rings are now saved under the full character name: Forever has no realms); releasing the key and clicking a slot used nothing with "cast on key down" on (`useOnKeyDown = false`); a mount slot did nothing (summoned through the mount journal now). Everything else worked as listed. The player keeps the ring key reopening a tapped ring at the cursor.
 
 ### Plan 7 buff procs
 

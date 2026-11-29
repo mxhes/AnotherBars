@@ -4,7 +4,7 @@ local ADDON, ns = ...
 --   ns.db.rings[charKey] = { list = { ring, ... } }
 --   ring = { uid, name, key, button = false, slots = {} }
 -- `uid` is stable within one character's list. Reads ns.db (set by Boot);
--- client calls (UnitName, GetRealmName) only inside functions.
+-- client calls (UnitFullName, UnitName) only inside functions.
 local RingStore = {}
 
 local callbacks = {}
@@ -26,44 +26,61 @@ local function known(s)
   return type(s) == "string" and s ~= "" and s ~= "Unknown" and s ~= rawget(_G, "UNKNOWNOBJECT")
 end
 
--- The realm name, or nil. Forever's GetRealmName() gave nothing in the
--- client (2026-11-29), so the other realm calls are tried after it.
--- UNVERIFIED (check in client): GetNormalizedRealmName / UnitFullName on
--- Forever.
-local function realmName()
-  local getRealm = rawget(_G, "GetRealmName")
-  local realm = getRealm and getRealm()
-  if known(realm) then return realm end
-  local getNormalized = rawget(_G, "GetNormalizedRealmName")
-  realm = getNormalized and getNormalized()
-  if known(realm) then return realm end
+-- The character's name parts: UnitFullName("player") (forename and
+-- surname on Forever), else UnitName("player") alone. Forever has no realms
+-- (the player, 2026-11-29: GetRealmName() and GetNormalizedRealmName() give
+-- nothing, "Wren Bashford" is the full character name).
+-- UNVERIFIED (check in client): UnitFullName gives ("Wren", "Bashford") or
+-- ("Wren Bashford"); both make the key "Wren Bashford".
+local function nameParts()
   local fullName = rawget(_G, "UnitFullName")
-  if fullName then
-    local _, r = fullName("player")
-    if known(r) then return r end
-  end
-  return nil
+  local first, second
+  if fullName then first, second = fullName("player") end
+  if not known(first) then first, second = UnitName("player"), nil end
+  if not known(first) then return nil end
+  if not known(second) or first:find(second, 1, true) then second = nil end
+  return first, second
 end
 
--- "Name-Realm"; just "Name" when no realm call gives a realm; nil while the
--- client doesn't know the name yet.
--- UNVERIFIED (check in client): UnitName("player") gives the real name at
--- ADDON_LOADED (else nil or "Unknown" until PLAYER_LOGIN; Bars/Rings.lua
--- reads the store again then).
+-- The full character name ("Wren Bashford"), or nil while the client
+-- doesn't know the name yet.
+-- UNVERIFIED (check in client): the name is known at ADDON_LOADED (else nil
+-- or "Unknown" until PLAYER_LOGIN; Bars/Rings.lua reads the store again then).
 function RingStore.charKey()
-  local name = UnitName("player")
-  if not known(name) then return nil end
-  local realm = realmName()
-  if not realm then return name end
-  return name .. "-" .. realm
+  local first, second = nameParts()
+  if not first then return nil end
+  if second then return first .. " " .. second end
+  return first
 end
 
--- This character's saved table; created on first use. Without a name yet:
--- an empty table that is not saved (nothing lands under a wrong key).
+-- Keys this character's rings were saved under while the store used realms
+-- ("Wren-Bashford", or "Wren" alone).
+local function oldKeys()
+  local first, second = nameParts()
+  if not first then return {} end
+  local name = UnitName("player")
+  if not known(name) then name = first end
+  local keys = {}
+  if second then keys[#keys + 1] = name .. "-" .. second end
+  if name ~= RingStore.charKey() then keys[#keys + 1] = name end
+  return keys
+end
+
+-- This character's saved table; created on first use (rings saved under an
+-- old key move over). Without a name yet: an empty table that is not saved
+-- (nothing lands under a wrong key).
 function RingStore.mine()
   local all = ns.db.rings
   local key = RingStore.charKey()
   if not key then return { list = {} } end
+  if type(all[key]) ~= "table" then
+    for _, old in ipairs(oldKeys()) do
+      if type(all[old]) == "table" then
+        all[key], all[old] = all[old], nil
+        break
+      end
+    end
+  end
   if type(all[key]) ~= "table" then all[key] = { list = {} } end
   if type(all[key].list) ~= "table" then all[key].list = {} end
   return all[key]

@@ -21,8 +21,8 @@ h.test("rings are kept per character", function()
     local b = S.new("Bob ring")
     h.eq(b.uid, 1)
   end)
-  h.eq(#ns.db.rings["Ann-Realm"].list, 1)
-  h.eq(#ns.db.rings["Bob-Realm"].list, 1)
+  h.eq(#ns.db.rings["Ann"].list, 1)
+  h.eq(#ns.db.rings["Bob"].list, 1)
 end)
 
 h.test("new rings get the next uid and defaults", function()
@@ -65,7 +65,7 @@ h.test("copy replaces this character's rings and drops the keys", function()
   end)
   fakes.withGlobals({ UnitName = function() return "Bob" end, GetRealmName = function() return "Realm" end }, function()
     S.new("old")
-    S.copyFrom("Ann-Realm")
+    S.copyFrom("Ann")
     local list = S.mine().list
     h.eq(#list, 1)
     h.eq(list[1].name, "A")
@@ -73,22 +73,22 @@ h.test("copy replaces this character's rings and drops the keys", function()
     h.eq(list[1].slots[1].id, 5)
     list[1].slots[1].id = 9
   end)
-  h.eq(ns.db.rings["Ann-Realm"].list[1].slots[1].id, 5)
-  h.eq(ns.db.rings["Ann-Realm"].list[1].key, "F1")
+  h.eq(ns.db.rings["Ann"].list[1].slots[1].id, 5)
+  h.eq(ns.db.rings["Ann"].list[1].key, "F1")
 end)
 
 h.test("others lists only characters with rings, sorted, without me", function()
   local S, _, who = store("Ann", "Realm", { rings = {
-    ["Zed-Realm"] = { list = { { uid = 1 } } },
-    ["Cy-Realm"] = { list = { { uid = 1 } } },
-    ["Empty-Realm"] = { list = {} },
-    ["Ann-Realm"] = { list = { { uid = 1 } } },
+    ["Zed"] = { list = { { uid = 1 } } },
+    ["Cy"] = { list = { { uid = 1 } } },
+    ["Empty"] = { list = {} },
+    ["Ann"] = { list = { { uid = 1 } } },
   } })
   who(function()
     local o = S.others()
     h.eq(#o, 2)
-    h.eq(o[1], "Cy-Realm")
-    h.eq(o[2], "Zed-Realm")
+    h.eq(o[1], "Cy")
+    h.eq(o[2], "Zed")
   end)
 end)
 
@@ -106,7 +106,7 @@ h.test("delete fires onChange", function()
     S.delete(a.uid)
     h.eq(n, 4)
     h.eq(S.get(a.uid), nil)
-    S.copyFrom("Nobody-Realm")
+    S.copyFrom("Nobody")
     h.eq(n, 5)
   end)
 end)
@@ -152,26 +152,29 @@ h.test("no character name yet: nothing is saved", function()
   end
 end)
 
--- Forever gave an empty realm (2026-11-29, in the client): the other realm
--- calls are tried, then the name alone is the key.
-h.test("no realm: other realm calls, then the name alone", function()
-  for _, realm in ipairs({ fakes.NIL, "" }) do
-    local S = store("Ann", nil)
-    fakes.withGlobals({ UnitName = function() return "Ann" end, GetRealmName = function() return realm ~= fakes.NIL and realm or nil end,
-      GetNormalizedRealmName = function() return "NormRealm" end }, function()
-      h.eq(S.charKey(), "Ann-NormRealm")
+-- Forever has no realms; the full character name is the key (2026-11-29).
+h.test("the key is the full character name; rings under an old key move over", function()
+  local function full(a, b) return function() return a, b end end
+  local S, ns = store("Wren", nil)
+  fakes.withGlobals({ UnitName = function() return "Wren" end, UnitFullName = full("Wren", "Bashford") }, function()
+    h.eq(S.charKey(), "Wren Bashford")
+  end)
+  fakes.withGlobals({ UnitName = function() return "Wren" end, UnitFullName = full("Wren Bashford", nil) }, function()
+    h.eq(S.charKey(), "Wren Bashford")
+  end)
+  fakes.withGlobals({ UnitName = function() return "Wren" end, UnitFullName = full("Wren", "") }, function()
+    h.eq(S.charKey(), "Wren")
+  end)
+  fakes.withGlobals({ UnitName = function() return "Wren" end, UnitFullName = full(nil, nil) }, function()
+    h.eq(S.charKey(), "Wren")
+  end)
+  for _, old in ipairs({ "Wren-Bashford", "Wren" }) do
+    ns.db.rings = { [old] = { list = { { uid = 1, name = "Mounts", slots = {} } } }, ["Ann Other"] = { list = {} } }
+    fakes.withGlobals({ UnitName = function() return "Wren" end, UnitFullName = full("Wren", "Bashford") }, function()
+      h.eq(S.get(1).name, "Mounts", old)
     end)
-    fakes.withGlobals({ UnitName = function() return "Ann" end, GetRealmName = function() return "" end,
-      GetNormalizedRealmName = fakes.NIL, UnitFullName = function() return "Ann", "FullRealm" end }, function()
-      h.eq(S.charKey(), "Ann-FullRealm")
-    end)
-    local S2, ns2 = store("Ann", "")
-    fakes.withGlobals({ UnitName = function() return "Ann" end, GetRealmName = function() return "" end,
-      GetNormalizedRealmName = function() return "" end, UnitFullName = function() return "Ann", nil end }, function()
-      h.eq(S2.charKey(), "Ann")
-      local a = S2.new("A")
-      h.eq(S2.get(a.uid).name, "A")
-    end)
-    h.eq(#ns2.db.rings["Ann"].list, 1)
+    h.eq(ns.db.rings[old], nil)
+    h.eq(ns.db.rings["Wren Bashford"].list[1].name, "Mounts")
+    h.eq(type(ns.db.rings["Ann Other"]), "table")
   end
 end)

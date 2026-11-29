@@ -3,7 +3,7 @@ local ADDON, ns = ...
 -- Saved state. Account (AnotherBarsDB):
 --   profiles[name] = { skin = "classic", modules = { [moduleId] = { ...settings } } }
 --   positions[layoutName][moduleId] = { point, x, y }   (Edit Mode layouts)
---   rings["Name-Realm"] = { list = { ring, ... } }   (radial menu, RingStore)
+--   rings["Wren Bashford"] = { list = { ring, ... } }   (radial menu, RingStore)
 --   lastLayout = layoutName   (last Edit Mode layout seen; positions are
 --                              taken from it when LibEditMode is missing)
 -- Character (AnotherBarsCharDB):

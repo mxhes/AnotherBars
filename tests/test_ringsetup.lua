@@ -6,7 +6,7 @@ local FILES = { "Core/Util.lua", "Core/Theme.lua", "Core/DB.lua", "Core/Modules.
   "Core/RingCatalog.lua", "Skin/Draw.lua", "Skin/Base.lua", "UI/RingSetup.lua", "UI/RingPicker.lua",
   "Core/Core.lua" }
 
--- The client globals the windows use, the store for "Me-Realm" with
+-- The client globals the windows use, the store for "Me" with
 -- rings[i] = { name, key, n } (n spell slots with ids 1..n), and the module
 -- files loaded. t.popups lists StaticPopup_Show calls { which, a1, a2, data };
 -- t.accept() runs the last one's OnAccept. t.mods sets the held modifiers,
@@ -157,14 +157,14 @@ h.test("copy asks first, then replaces", function()
   h.eq(ui.copyList.empty:IsShown(), true)
   t.click(ui.copy) -- a second click closes the list
   h.eq(ui.copyList.frame:IsShown(), false)
-  t.ns.db.rings["Alt-Realm"] = { list = { { uid = 1, name = "Herbs", key = "F", button = false, slots = {} } } }
+  t.ns.db.rings["Alt"] = { list = { { uid = 1, name = "Herbs", key = "F", button = false, slots = {} } } }
   t.click(ui.copy)
   h.eq(ui.copyList.empty:IsShown(), false)
   local row = ui.copyList.rows[1]
-  h.eq(row.label:GetText(), "Alt-Realm")
+  h.eq(row.label:GetText(), "Alt")
   t.click(row)
   h.eq(t.popups[1].which, "ANOTHERBARS_RINGS_COPY")
-  h.eq(t.popups[1].a1, "Alt-Realm")
+  h.eq(t.popups[1].a1, "Alt")
   h.eq(S.mine().list[1].name, "Mine") -- nothing changed yet
   t.accept()
   h.eq(S.mine().list[1].name, "Herbs")
