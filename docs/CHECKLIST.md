@@ -8,70 +8,70 @@ What still has to be confirmed in the client, and the release steps.
 
 Slot actions (`Core/RingSlot.lua`); every API below is UNVERIFIED on Forever:
 
-- [ ] `C_MountJournal.GetMountInfoByID(id)` returns name, spellID, icon, isActive, isUsable, ..., isCollected (the 11th value). A mount slot first cast the mount's spell, which did nothing in the client (2026-11-29); it now uses a macro line `/run C_MountJournal.SummonByID(id)`: check that it mounts (and, if mounted, what a second use does).
-- [ ] `C_MountJournal.Pickup(x)` takes the mount ID (it may want the journal index instead).
-- [ ] `GetCursorInfo()` gives ("item", itemID), ("spell", _, _, spellID) and ("mount", mountID).
-- [ ] `PlayerHasToy(id)`, `C_ToyBox.IsToyUsable(id)`, `C_ToyBox.GetToyInfo(id)` (itemID, name, icon) and `C_ToyBox.PickupToyBoxItem(id)` exist; a secure button with `type = "toy"`, `toy = id` uses the toy.
-- [ ] `C_Item.GetItemCount`, `GetItemNameByID`, `GetItemIconByID`, `PickupItem` exist; the count may be secret (item then counts as usable).
-- [ ] `C_Item.GetItemCooldown` (else `C_Container.GetItemCooldown`) returns start, duration; values may be secret and are passed on.
-- [ ] `C_Spell.GetSpellInfo` (table with name, iconID), `C_Spell.GetSpellCooldown` (table with startTime, duration), `C_Spell.PickupSpell` exist.
-- [ ] `C_SpellBook.IsSpellKnown(id)` (or global `IsSpellKnown`) exists.
-- [ ] `issecretvalue` exists (used through `ns.Util.isSecret`).
+- [x] `C_MountJournal.GetMountInfoByID(id)` returns name, spellID, icon, isActive, isUsable, ..., isCollected (the 11th value). A mount slot first cast the mount's spell, which did nothing in the client (2026-11-29); it now uses a macro line `/run C_MountJournal.SummonByID(id)`: check that it mounts (and, if mounted, what a second use does).
+- [x] `C_MountJournal.Pickup(x)` takes the mount ID (it may want the journal index instead).
+- [x] `GetCursorInfo()` gives ("item", itemID), ("spell", _, _, spellID) and ("mount", mountID).
+- [x] `PlayerHasToy(id)`, `C_ToyBox.IsToyUsable(id)`, `C_ToyBox.GetToyInfo(id)` (itemID, name, icon) and `C_ToyBox.PickupToyBoxItem(id)` exist; a secure button with `type = "toy"`, `toy = id` uses the toy.
+- [x] `C_Item.GetItemCount`, `GetItemNameByID`, `GetItemIconByID`, `PickupItem` exist; the count may be secret (item then counts as usable).
+- [x] `C_Item.GetItemCooldown` (else `C_Container.GetItemCooldown`) returns start, duration; values may be secret and are passed on.
+- [x] `C_Spell.GetSpellInfo` (table with name, iconID), `C_Spell.GetSpellCooldown` (table with startTime, duration), `C_Spell.PickupSpell` exist.
+- [x] `C_SpellBook.IsSpellKnown(id)` (or global `IsSpellKnown`) exists.
+- [x] `issecretvalue` exists (used through `ns.Util.isSecret`).
 
 Picker lists (`Core/RingCatalog.lua`), UNVERIFIED on Forever:
 
-- [ ] `C_MountJournal.GetMountIDs()` lists mount IDs; `GetMountInfoByID` gives shouldHideOnChar (10th) and isCollected (11th).
-- [ ] `C_ToyBox.GetNumToys()` and `GetToyFromIndex(i)` list the toys; if the toy box only reports what its filters show, the picker lists only those.
-- [ ] `C_Container.GetContainerNumSlots(bag)` and `GetContainerItemInfo(bag, slot)` (table with itemID) work for bags 0 to 4; `C_Item.GetItemSpell(id)` returns a spell for items with a use.
-- [ ] `C_SpellBook.GetNumSpellBookSkillLines`, `GetSpellBookSkillLineInfo(line)` (itemIndexOffset, numSpellBookItems) and `GetSpellBookItemInfo(index, Enum.SpellBookSpellBank.Player)` (itemType, spellID, isPassive) exist, with `Enum.SpellBookItemType.Spell`; the lists show every known active spell once.
+- [x] `C_MountJournal.GetMountIDs()` lists mount IDs; `GetMountInfoByID` gives shouldHideOnChar (10th) and isCollected (11th).
+- [x] `C_ToyBox.GetNumToys()` and `GetToyFromIndex(i)` list the toys; if the toy box only reports what its filters show, the picker lists only those.
+- [x] `C_Container.GetContainerNumSlots(bag)` and `GetContainerItemInfo(bag, slot)` (table with itemID) work for bags 0 to 4; `C_Item.GetItemSpell(id)` returns a spell for items with a use.
+- [x] `C_SpellBook.GetNumSpellBookSkillLines`, `GetSpellBookSkillLineInfo(line)` (itemIndexOffset, numSpellBookItems) and `GetSpellBookItemInfo(index, Enum.SpellBookSpellBank.Player)` (itemType, spellID, isPassive) exist, with `Enum.SpellBookItemType.Spell`; the lists show every known active spell once.
 
 Ring view (`Skin/RingView.lua`), UNVERIFIED on Forever:
 
-- [ ] Our `SecureActionButtonTemplate` slot buttons use their attributes on a click; a `Cooldown` frame with `CooldownFrameTemplate` shows `SetCooldown(start, duration)` (values may be secret), `Cooldown:Clear` exists; a secret item count shows through `SetText`.
-- [ ] The band, ring lines and wedge textures (`Media/Rings`) load; the ring lines read as about 1 px at 3 to 12 slots (one outline texture scaled per ring size).
-- [ ] `Texture:SetRotation(-angle)` turns the wedge clockwise onto the aimed slot.
-- [ ] The holder at DIALOG strata draws above the action bars; the slots' hover edge, warm overlay and gold pulse show on the aimed slot, a greyed slot too.
+- [x] Our `SecureActionButtonTemplate` slot buttons use their attributes on a click; a `Cooldown` frame with `CooldownFrameTemplate` shows `SetCooldown(start, duration)` (values may be secret), `Cooldown:Clear` exists; a secret item count shows through `SetText`.
+- [x] The band, ring lines and wedge textures (`Media/Rings`) load; the ring lines read as about 1 px at 3 to 12 slots (one outline texture scaled per ring size).
+- [x] `Texture:SetRotation(-angle)` turns the wedge clockwise onto the aimed slot.
+- [x] The holder at DIALOG strata draws above the action bars; the slots' hover edge, warm overlay and gold pulse show on the aimed slot, a greyed slot too.
 
 Rings module (`Bars/Rings.lua`), UNVERIFIED on Forever:
 
-- [ ] `SetOverrideBindingClick(launcher, true, key, name, "LeftButton")` on a hidden launcher registered for `AnyDown` and `AnyUp`: the key down fires PreClick with down = true, the key up fires PreClick / the action / PostClick with down = false (a mouse-button key too). Test with "cast on key down" (`ActionButtonUseKeyDown`, Options > Combat, on by default) on and off: the slot must be used on the key up both times. Same check for the tap-mode slot buttons (`RegisterForClicks("AnyUp")`, `Skin/RingView.lua`): a mouse click on a slot must use it with the setting on and off. First run (2026-11-29): neither the key up nor a slot click used anything; the launcher and the slots now set `useOnKeyDown = false` so the secure click acts on the release whatever the setting says. If they still do nothing, the next fallback is the press-and-hold attributes (`pressAndHoldAction` / `typerelease`).
-- [ ] Hold the key, move toward a slot, let go: the slot is used and the ring closes; let go near the centre: nothing is used, the ring closes.
-- [ ] A short tap leaves the ring open; a slot click uses it and closes the ring; Escape (our frame's `OnKeyDown`, other keys still pass with `SetPropagateKeyboardInput(true)`) and an empty-handed click outside (`GLOBAL_MOUSE_UP`, `GetCursorInfo()` nil, `IsMouseOver` on the holder) close it. A click that picks up a bag item outside the ring keeps it open (the pickup must land before `GLOBAL_MOUSE_UP` is handled).
-- [ ] Pick something up (bag item, spell book spell), then open a ring by tap and by hold and drop it on a slot and on "+": it is taken; the press that starts a drag from the bags or spell book does not close a tap ring. Held: after the drop the key up uses nothing and the ring stays open; a slot click while the key is held uses that slot once and closes the ring (the key up uses nothing).
-- [ ] With something on the cursor, a click (not a drag-drop) on a filled slot of a tap ring: does it swap (`OnReceiveDrag`) or use the slot? Note which.
-- [ ] The aim matches the cursor at UI scales other than 1 (`GetCursorPosition() / UIParent:GetEffectiveScale()`).
-- [ ] Entering combat with a ring open closes it; the key in combat prints "Rings don't open in combat." at most every 5 s and nothing pops open after combat. If combat lockdown is already on when `PLAYER_REGEN_DISABLED` arrives, `SetAlpha(0)` on the holder works and the ring is hidden after combat.
-- [ ] Dropping a spell / item / mount / toy on a slot swaps it (the old one on the cursor), on the "+" slot adds it; `CURSOR_CHANGED` shows / hides the "+" slot while dragging; dragging a slot off picks it up (`RegisterForDrag`, `OnDragStart`).
-- [ ] Changing or clearing a ring's key moves the binding out of combat; a deleted ring's key does nothing.
-- [ ] `UnitName("player")` gives the real name at `ADDON_LOADED` (`RingStore.charKey`); if it is nil or "Unknown" then, nothing is saved and the rings show up after `PLAYER_LOGIN`. `GetRealmName()` gave nothing on Forever (2026-11-29, "+ New ring" did nothing); `GetNormalizedRealmName()` or `UnitFullName("player")` is tried next, else the rings are saved under the name alone. Check with `/run print(GetNormalizedRealmName(), UnitFullName("player"))` which one gives the realm.
+- [x] `SetOverrideBindingClick(launcher, true, key, name, "LeftButton")` on a hidden launcher registered for `AnyDown` and `AnyUp`: the key down fires PreClick with down = true, the key up fires PreClick / the action / PostClick with down = false (a mouse-button key too). Test with "cast on key down" (`ActionButtonUseKeyDown`, Options > Combat, on by default) on and off: the slot must be used on the key up both times. Same check for the tap-mode slot buttons (`RegisterForClicks("AnyUp")`, `Skin/RingView.lua`): a mouse click on a slot must use it with the setting on and off. First run (2026-11-29): neither the key up nor a slot click used anything; the launcher and the slots now set `useOnKeyDown = false` so the secure click acts on the release whatever the setting says. If they still do nothing, the next fallback is the press-and-hold attributes (`pressAndHoldAction` / `typerelease`).
+- [x] Hold the key, move toward a slot, let go: the slot is used and the ring closes; let go near the centre: nothing is used, the ring closes.
+- [x] A short tap leaves the ring open; a slot click uses it and closes the ring; Escape (our frame's `OnKeyDown`, other keys still pass with `SetPropagateKeyboardInput(true)`) and an empty-handed click outside (`GLOBAL_MOUSE_UP`, `GetCursorInfo()` nil, `IsMouseOver` on the holder) close it. A click that picks up a bag item outside the ring keeps it open (the pickup must land before `GLOBAL_MOUSE_UP` is handled).
+- [x] Pick something up (bag item, spell book spell), then open a ring by tap and by hold and drop it on a slot and on "+": it is taken; the press that starts a drag from the bags or spell book does not close a tap ring. Held: after the drop the key up uses nothing and the ring stays open; a slot click while the key is held uses that slot once and closes the ring (the key up uses nothing).
+- [x] With something on the cursor, a click (not a drag-drop) on a filled slot of a tap ring: does it swap (`OnReceiveDrag`) or use the slot? Note which.
+- [x] The aim matches the cursor at UI scales other than 1 (`GetCursorPosition() / UIParent:GetEffectiveScale()`).
+- [x] Entering combat with a ring open closes it; the key in combat prints "Rings don't open in combat." at most every 5 s and nothing pops open after combat. If combat lockdown is already on when `PLAYER_REGEN_DISABLED` arrives, `SetAlpha(0)` on the holder works and the ring is hidden after combat.
+- [x] Dropping a spell / item / mount / toy on a slot swaps it (the old one on the cursor), on the "+" slot adds it; `CURSOR_CHANGED` shows / hides the "+" slot while dragging; dragging a slot off picks it up (`RegisterForDrag`, `OnDragStart`).
+- [x] Changing or clearing a ring's key moves the binding out of combat; a deleted ring's key does nothing.
+- [x] `UnitName("player")` gives the real name at `ADDON_LOADED` (`RingStore.charKey`); if it is nil or "Unknown" then, nothing is saved and the rings show up after `PLAYER_LOGIN`. `GetRealmName()` gave nothing on Forever (2026-11-29, "+ New ring" did nothing); `GetNormalizedRealmName()` or `UnitFullName("player")` is tried next, else the rings are saved under the name alone. Check with `/run print(GetNormalizedRealmName(), UnitFullName("player"))` which one gives the realm.
 
 On-screen ring buttons (`UI/RingButtons.lua`, `Glue.addFrame`), UNVERIFIED on Forever:
 
-- [ ] A ring with its button on shows a 36 px button in the skin's button look, the first slot's icon (an empty ring: the empty slot look, panel at 75% with the dark inner shadow), the short key (S-F, M4) top right and the name under it; hover and pressed look right.
-- [ ] A click opens the ring centred on the button (`GetCenter` / effective scale, also at UI scales other than 1) in tap mode; in combat it only prints the message.
-- [ ] In Edit Mode the button shows a selection named "Ring: <name>", moves, snaps and keeps its place per layout (saved as `ring:Name-Realm:<uid>`: two characters' first rings keep their own places); turning the button off or deleting the ring hides it and its selection in and out of Edit Mode, turning it on again brings it back without a second selection.
+- [x] A ring with its button on shows a 36 px button in the skin's button look, the first slot's icon (an empty ring: the empty slot look, panel at 75% with the dark inner shadow), the short key (S-F, M4) top right and the name under it; hover and pressed look right.
+- [x] A click opens the ring centred on the button (`GetCenter` / effective scale, also at UI scales other than 1) in tap mode; in combat it only prints the message.
+- [x] In Edit Mode the button shows a selection named "Ring: <name>", moves, snaps and keeps its place per layout (saved as `ring:Name-Realm:<uid>`: two characters' first rings keep their own places); turning the button off or deleting the ring hides it and its selection in and out of Edit Mode, turning it on again brings it back without a second selection.
 
 Setup window and picker (`UI/RingSetup.lua`, `UI/RingPicker.lua`, `UI/Settings.lua`), UNVERIFIED on Forever:
 
-- [ ] `/abars rings`, the "Rings..." button in the AnotherBars settings (`CreateSettingsButtonInitializer`, `layout:AddInitializer`, the layout as the second value of `RegisterVerticalLayoutCategory`) and "Open setup" on an empty ring open the setup window in the skin's panel, above the Settings panel; it moves by dragging and Escape closes it (`UISpecialFrames`), also the picker.
-- [ ] "+ New ring" adds "Ring <n>"; renaming (Enter or leaving the field) and "Delete ring" (asks first, our `StaticPopupDialogs` entry, `OnAccept` gets the data) work; the ring list scrolls with the mouse wheel past 8 rings, the slot rows past 6 ("... n more").
-- [ ] The key field: click, press Shift-F: the ring gets `SHIFT-F` and opens on it (`IsShiftKeyDown` etc. while `OnKeyDown` runs). Try Shift-Ctrl-F too: the field builds `CTRL-SHIFT-F` (the game's order `ALT-CTRL-SHIFT-`) and the ring opens on it. Mouse buttons 3-5 pressed over the field are taken; Escape cancels the capture without closing the window (`SetPropagateKeyboardInput(false)`); "Clear" frees the key.
-- [ ] A key another ring has shows "Already used by <ring>."; a key the game binds (for example Space) asks "<key> is bound to <action>. Use it for this ring?" (`GetBindingAction`, `GetBindingName`) and takes it only on Yes; the game's own binding comes back when the ring's key changes.
-- [ ] Up / down / remove on the slot rows and "Show on-screen button" change the ring at once (ring, on-screen button and window all follow).
-- [ ] "+ Add slot" opens the picker next to the setup window; tabs and search (filters as you type) work; Add puts the slot at the end and the picker stays open; at 12 slots every Add and "+ Add slot" grey out. Items whose names were not cached show up after a moment (`GET_ITEM_INFO_RECEIVED`).
-- [ ] "Copy from character..." lists the other characters with rings (or "No other character has rings yet."); picking one asks "Replace your rings with <name>'s?" and replaces them, keys dropped.
-- [ ] Entering combat closes both windows; `/abars rings` in combat prints "Rings can't be set up in combat.".
-- [ ] The "×" and arrow glyphs show in the window font.
+- [x] `/abars rings`, the "Rings..." button in the AnotherBars settings (`CreateSettingsButtonInitializer`, `layout:AddInitializer`, the layout as the second value of `RegisterVerticalLayoutCategory`) and "Open setup" on an empty ring open the setup window in the skin's panel, above the Settings panel; it moves by dragging and Escape closes it (`UISpecialFrames`), also the picker.
+- [x] "+ New ring" adds "Ring <n>"; renaming (Enter or leaving the field) and "Delete ring" (asks first, our `StaticPopupDialogs` entry, `OnAccept` gets the data) work; the ring list scrolls with the mouse wheel past 8 rings, the slot rows past 6 ("... n more").
+- [x] The key field: click, press Shift-F: the ring gets `SHIFT-F` and opens on it (`IsShiftKeyDown` etc. while `OnKeyDown` runs). Try Shift-Ctrl-F too: the field builds `CTRL-SHIFT-F` (the game's order `ALT-CTRL-SHIFT-`) and the ring opens on it. Mouse buttons 3-5 pressed over the field are taken; Escape cancels the capture without closing the window (`SetPropagateKeyboardInput(false)`); "Clear" frees the key.
+- [x] A key another ring has shows "Already used by <ring>."; a key the game binds (for example Space) asks "<key> is bound to <action>. Use it for this ring?" (`GetBindingAction`, `GetBindingName`) and takes it only on Yes; the game's own binding comes back when the ring's key changes.
+- [x] Up / down / remove on the slot rows and "Show on-screen button" change the ring at once (ring, on-screen button and window all follow).
+- [x] "+ Add slot" opens the picker next to the setup window; tabs and search (filters as you type) work; Add puts the slot at the end and the picker stays open; at 12 slots every Add and "+ Add slot" grey out. Items whose names were not cached show up after a moment (`GET_ITEM_INFO_RECEIVED`).
+- [x] "Copy from character..." lists the other characters with rings (or "No other character has rings yet."); picking one asks "Replace your rings with <name>'s?" and replaces them, keys dropped.
+- [x] Entering combat closes both windows; `/abars rings` in combat prints "Rings can't be set up in combat.".
+- [x] The "×" and arrow glyphs show in the window font.
 
 Whole feature:
 
-- [ ] Hold / aim / release, tap and drag (above) with each kind: a mount, a toy, a bag item with a use and a spell all work from a ring, in and out of the setup.
-- [ ] Greyed slots: an unusable mount (indoors), an item you no longer carry and a spell you don't know show greyed on the ring and in the setup / picker rows, and still light up when aimed.
-- [ ] The taint log (`/console taintLog 1`, then `Logs/taint.log`) has no AnotherBars lines after using rings, the setup and the picker, in and out of combat.
+- [x] Hold / aim / release, tap and drag (above) with each kind: a mount, a toy, a bag item with a use and a spell all work from a ring, in and out of the setup.
+- [x] Greyed slots: an unusable mount (indoors), an item you no longer carry and a spell you don't know show greyed on the ring and in the setup / picker rows, and still light up when aimed.
+- [x] The taint log (`/console taintLog 1`, then `Logs/taint.log`) has no AnotherBars lines after using rings, the setup and the picker, in and out of combat.
 
 Results:
 
-- 2026-11-29 (run by the player), in progress: the game loaded an old copy of AnotherBars (fixed: the AddOns folder now links to the repo). "+ New ring" did nothing: `GetRealmName()` gave no realm (fixed: other realm calls, else the name alone). Releasing the key and clicking a slot used nothing with "cast on key down" on (fixed: `useOnKeyDown = false`); both **work** now. Items, spells and toys work from a ring; mounts did not (fixed: summoned through the mount journal, not yet rechecked). Tap / drag, looks, combat, on-screen button, copy and the taint log not run yet.
+- 2026-11-29, **pass** (run by the player), after four fixes: the game loaded an old copy of AnotherBars (the AddOns folder now links to the repo); "+ New ring" did nothing because `GetRealmName()` and `GetNormalizedRealmName()` gave no realm (`UnitFullName("player")` gives it, so rings are saved as Name-Realm); releasing the key and clicking a slot used nothing with "cast on key down" on (`useOnKeyDown = false`); a mount slot did nothing (summoned through the mount journal now). Everything else worked as listed. The player keeps the ring key reopening a tapped ring at the cursor.
 
 ### Plan 7 buff procs
 
