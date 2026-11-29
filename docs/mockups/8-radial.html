@@ -137,7 +137,7 @@ function picker(skin) {
   h += field(12, 56, 186, 'Search', 'gry', { lw: 40 });
   const found = [{ i: 0, name: 'Swift Gryphon' }, { i: 2, name: 'Ebon Gryphon' }, { i: 4, name: 'Golden Gryphon' }, { i: 6, name: 'Snowy Gryphon' }, { i: 1, name: 'Armored Gryphon' }, { i: 7, name: 'Gryphon (can\'t fly here)', state: 'unusable' }];
   found.forEach((s, k) => { h += row(skin, 12, 80 + k * 24, W - 24, s, k, { add: true }); });
-  h += K.text(12, H - 24, 'Only what this character can use. You can also drag things onto the ring.', { size: 8, color: C.hint });
+  h += K.text(12, H - 24, 'Only what this character can use. Dragging works too.', { size: 8, color: C.hint });
   return h;
 }
 function hint(skin, cx, cy) {
