@@ -50,10 +50,15 @@ end
 -- UNVERIFIED (check in client): our SecureActionButtonTemplate slot buttons
 -- use the attributes RingSlot.attributes gives on a click; a Cooldown frame
 -- with CooldownFrameTemplate on them.
+-- The secure click acts on the press when `useOnKeyDown` (nil: the "cast on
+-- key down" CVar ActionButtonUseKeyDown) says so, else on the release; with
+-- the CVar on, an up-only button did nothing in the client (2026-11-29), so
+-- the slots always act on the release.
 local function buildSlot(holder, i)
   local b = CreateFrame("Button", "AnotherBarsRingSlot" .. i, holder, "SecureActionButtonTemplate")
   b:SetSize(R().slot, R().slot)
   b:RegisterForClicks("AnyUp")
+  b:SetAttribute("useOnKeyDown", false)
   local function child(template)
     local f = CreateFrame("Frame", nil, b, template)
     f:SetAllPoints(b)

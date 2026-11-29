@@ -158,12 +158,13 @@ local function launcher(uid)
   if b then return b end
   b = CreateFrame("Button", "AnotherBarsRingLauncher" .. uid, UIParent, "SecureActionButtonTemplate")
   b:Hide()
-  -- UNVERIFIED (check in client): with "cast on key down"
-  -- (ActionButtonUseKeyDown, on by default) the secure template may use the
-  -- action only on the down press and skip the up press we set the slot on.
-  -- Fallbacks if so: press-and-hold attributes (pressAndHoldAction /
-  -- typerelease) or a key-down override per button (docs/CHECKLIST.md).
+  -- The secure click acts on the press when `useOnKeyDown` (nil: the "cast
+  -- on key down" CVar ActionButtonUseKeyDown) says so, else on the release.
+  -- With the CVar on, the up press we set the slot on did nothing in the
+  -- client (2026-11-29), so the launcher always acts on the release.
+  -- UNVERIFIED (check in client): useOnKeyDown = false on Forever.
   b:RegisterForClicks("AnyDown", "AnyUp")
+  b:SetAttribute("useOnKeyDown", false)
   b:SetScript("PreClick", function(self, _, down)
     if locked() then
       if down then combatSay() end

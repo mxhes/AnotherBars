@@ -67,6 +67,7 @@ h.test("layout places n slots on the radius and hides the rest", function()
     h.near(x, ex); h.near(y, ey)
     h.eq(b:GetAttribute("type"), "spell")
     h.eq(b:GetAttribute("spell"), k)
+    h.eq(b:GetAttribute("useOnKeyDown"), false, "a click acts on the release")
     h.eq(view.slots[k].icon._texture, "icon" .. k)
   end
   for k = 6, 12 do h.eq(V.slotAt(view, k):IsShown(), false, "slot " .. k) end
