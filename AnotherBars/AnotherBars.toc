@@ -46,6 +46,7 @@ Bars/ActionBar.lua
 Bars/Stance.lua
 Bars/Pet.lua
 Bars/Totem.lua
+Bars/Blizzard.lua
 Bars/Rings.lua
 UI/RingButtons.lua
 EditMode/Panel.lua
