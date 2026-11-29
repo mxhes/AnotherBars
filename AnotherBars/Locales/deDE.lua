@@ -66,4 +66,7 @@ ns.Locale.register("deDE", {
   -- Radial menu (Bars/Rings.lua)
   ["Rings"] = "Ringe",
   ["Rings don't open in combat."] = "Ringe öffnen sich nicht im Kampf.",
+
+  -- Radial menu (UI/RingButtons.lua)
+  ["Ring: %s"] = "Ring: %s",
 })

@@ -80,4 +80,12 @@ function Rings.swapSlot(ring, k, slot)
   return old
 end
 
+-- A binding key in the hotkey corner's short form: SHIFT- S-, CTRL- C-,
+-- ALT- A-, BUTTON4 M4. "" for no key.
+function Rings.shortKey(key)
+  if type(key) ~= "string" then return "" end
+  local s = key:gsub("SHIFT%-", "S-"):gsub("CTRL%-", "C-"):gsub("ALT%-", "A-"):gsub("BUTTON(%d+)", "M%1")
+  return s
+end
+
 ns.Rings = Rings

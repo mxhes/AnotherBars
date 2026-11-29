@@ -112,9 +112,10 @@ function RingsModule.close()
   end
 end
 
--- Opens ring `uid` at the cursor; mode "hold" (key held) or "tap". In combat
--- nothing opens (a queued show would pop the ring open after combat).
-function RingsModule.open(uid, mode)
+-- Opens ring `uid` at the cursor, or centred on `at` = { x, y } (UIParent
+-- units, bottom-left origin) when given; mode "hold" (key held) or "tap".
+-- In combat nothing opens (a queued show would pop the ring open after combat).
+function RingsModule.open(uid, mode, at)
   if locked() then
     combatSay()
     return false
@@ -126,7 +127,12 @@ function RingsModule.open(uid, mode)
   current = { uid = uid, ring = ring, mode = mode == "tap" and "tap" or "hold", since = GetTime(), moved = false }
   relayout()
   view.holder:SetAlpha(1)
-  local x, y = cursor()
+  local x, y
+  if type(at) == "table" and ns.Util.isNumber(at[1]) and ns.Util.isNumber(at[2]) then
+    x, y = at[1], at[2]
+  else
+    x, y = cursor()
+  end
   ns.Skin.RingView.showAt(view, x, y)
   driver:EnableKeyboard(current.mode == "tap")
   driver:Show()
@@ -313,6 +319,12 @@ local function create(spec)
   events:SetScript("OnEvent", onEvent)
   ns.RingStore.onChange(RingsModule.refresh)
   rebuild()
+  -- the on-screen ring buttons (UI/RingButtons.lua) follow the store too
+  local buttons = ns.UI and ns.UI.RingButtons
+  if buttons then
+    ns.RingStore.onChange(buttons.refresh)
+    buttons.refresh()
+  end
 end
 
 -- For tests and checks.

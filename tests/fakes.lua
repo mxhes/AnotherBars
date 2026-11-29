@@ -121,6 +121,11 @@ function methods.GetWidth(self) return self._width end
 function methods.GetHeight(self) return self._height end
 function methods.GetScale(self) return self._scale or 1 end
 function methods.GetEffectiveScale(self) return self._effectiveScale or 1 end
+-- GetCenter from _left / _bottom / _width / _height (nil until all are set).
+function methods.GetCenter(self)
+  if not (self._left and self._bottom and self._width and self._height) then return nil end
+  return self._left + self._width / 2, self._bottom + self._height / 2
+end
 -- IsMouseOver answers _mouseOver (a test sets it).
 function methods.IsMouseOver(self) return self._mouseOver == true end
 -- RegisterForClicks keeps the list in _clicks, RegisterForDrag in _drag.

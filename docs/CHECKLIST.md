@@ -35,6 +35,12 @@ Rings module (`Bars/Rings.lua`), UNVERIFIED on Forever:
 - [ ] Dropping a spell / item / mount / toy on a slot swaps it (the old one on the cursor), on the "+" slot adds it; `CURSOR_CHANGED` shows / hides the "+" slot while dragging; dragging a slot off picks it up (`RegisterForDrag`, `OnDragStart`).
 - [ ] Changing or clearing a ring's key moves the binding out of combat; a deleted ring's key does nothing.
 
+On-screen ring buttons (`UI/RingButtons.lua`, `Glue.addFrame`), UNVERIFIED on Forever:
+
+- [ ] A ring with its button on shows a 36 px button in the skin's button look, the first slot's icon (an empty ring: the ring line in gold), the short key (S-F, M4) top right and the name under it; hover and pressed look right.
+- [ ] A click opens the ring centred on the button (`GetCenter` / effective scale, also at UI scales other than 1) in tap mode; in combat it only prints the message.
+- [ ] In Edit Mode the button shows a selection named "Ring: <name>", moves, snaps and keeps its place per layout; turning the button off or deleting the ring hides it and its selection in and out of Edit Mode, turning it on again brings it back without a second selection.
+
 ### Plan 7 buff procs
 
 Needs a Druid, Mage, Shaman or Warlock with the talent.

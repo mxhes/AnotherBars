@@ -9,6 +9,9 @@ local ADDON, ns = ...
 -- callback. Without LibEditMode the frames are placed
 -- at their saved (last layout seen) or default positions and nothing else
 -- happens. Every reposition goes through Combat.after("pos:" .. id).
+-- Frames that are not modules (the on-screen ring buttons) come in through
+-- addFrame / removeFrame with their own id; they share the positions,
+-- layouts and snapping, but have no settings panel.
 ns.EditMode = ns.EditMode or {}
 local Glue = {}
 
@@ -27,6 +30,9 @@ local CENTER = { point = "CENTER", x = 0, y = 0 }
 local registered = {} -- id -> spec
 local order = {}      -- specs in registration order
 local byFrame = {}    -- frame -> spec
+local known = {}      -- frames already given to the library (it has no remove)
+local pending = {}    -- addFrame specs waiting for registerAll
+local ready = false   -- registerAll has run
 local lem             -- the library once registerAll found it
 local layoutHooked = false
 local editing = false     -- Edit Mode open, from the library's enter / exit
@@ -215,10 +221,16 @@ local function register(spec)
   registered[spec.id] = spec
   order[#order + 1] = spec
   byFrame[spec.frame] = spec
-  if lem then
-    lem:AddFrame(spec.frame, onMove, defaultOf(spec), L[spec.label])
-    lem:AddFrameSettings(spec.frame, ns.EditMode.Panel.build(spec, lem.SettingType))
-    lem:AddFrameSettingsButtons(spec.frame, buttons(spec))
+  if lem and not known[spec.frame] then
+    known[spec.frame] = true
+    if spec.extra then
+      -- not a module: no settings panel, the label is already translated
+      lem:AddFrame(spec.frame, onMove, defaultOf(spec), spec.label)
+    else
+      lem:AddFrame(spec.frame, onMove, defaultOf(spec), L[spec.label])
+      lem:AddFrameSettings(spec.frame, ns.EditMode.Panel.build(spec, lem.SettingType))
+      lem:AddFrameSettingsButtons(spec.frame, buttons(spec))
+    end
   end
   placeForLayout(spec, activeLayout())
   -- UNVERIFIED (check in client): lem:IsInEditMode exists on Forever's copy.
@@ -250,6 +262,10 @@ function Glue.registerAll(lib)
       end
     end
   end
+  ready = true
+  local waiting = pending
+  pending = {}
+  for _, spec in ipairs(waiting) do register(spec) end
   if lem and not layoutHooked then
     layoutHooked = true
     lem:RegisterCallback("layout", onLayout)
@@ -257,6 +273,41 @@ function Glue.registerAll(lib)
     lem:RegisterCallback("delete", onDelete)
     lem:RegisterCallback("enter", onEnter)
     lem:RegisterCallback("exit", onExit)
+  end
+end
+
+-- Adds a frame that is not a module (id e.g. "ring:<uid>", label already
+-- translated, defaultPosition { point, x, y }): placed from the saved or
+-- default position, moved and snapped in Edit Mode like the modules. Before
+-- registerAll it waits; without the library it is only placed. Again for a
+-- known id: nothing.
+function Glue.addFrame(id, frame, label, defaultPosition)
+  if registered[id] or not frame then return end
+  local spec = { id = id, frame = frame, label = label, defaultPosition = defaultPosition, extra = true }
+  if ready then
+    register(spec)
+    return
+  end
+  for i, other in ipairs(pending) do
+    if other.id == id then pending[i] = spec; return end
+  end
+  pending[#pending + 1] = spec
+end
+
+-- Takes an addFrame frame out: its moves are no longer saved, layouts no
+-- longer place it and others no longer snap to it. The library has no
+-- remove, so the caller hides the frame (its Edit Mode selection is a child
+-- and hides with it); addFrame brings it back.
+function Glue.removeFrame(id)
+  for i, spec in ipairs(pending) do
+    if spec.id == id then table.remove(pending, i); break end
+  end
+  local spec = registered[id]
+  if not spec or not spec.extra then return end
+  registered[id] = nil
+  byFrame[spec.frame] = nil
+  for i, other in ipairs(order) do
+    if other == spec then table.remove(order, i); break end
   end
 end
 

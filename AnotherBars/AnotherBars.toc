@@ -46,6 +46,7 @@ Bars/Stance.lua
 Bars/Pet.lua
 Bars/Totem.lua
 Bars/Rings.lua
+UI/RingButtons.lua
 EditMode/Panel.lua
 EditMode/Snap.lua
 EditMode/Glue.lua

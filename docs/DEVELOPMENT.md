@@ -55,7 +55,7 @@ is done by the build.
 | `Core/Layout.lua` | client glue: hook after Blizzard lays out a bar, move its buttons to our padding by changing only the offset on Blizzard's own anchor (main bar: each button's container), out of combat |
 | `EditMode/Panel.lua` | pure: a module's `settings` -> LibEditMode setting rows (from AnotherHUD) |
 | `EditMode/System.lua` | adds each bar module's settings to Blizzard's own bar panel (`AddSystemSettings`) |
-| `EditMode/Snap.lua`, `EditMode/Glue.lua` | our own Edit Mode frames (from AnotherHUD): `AddFrame`, positions per Edit Mode layout, snapping; only modules with a `defaultPosition` and no `system` |
+| `EditMode/Snap.lua`, `EditMode/Glue.lua` | our own Edit Mode frames (from AnotherHUD): `AddFrame`, positions per Edit Mode layout, snapping; only modules with a `defaultPosition` and no `system`, plus frames that are not modules through `Glue.addFrame(id, frame, label, defaultPosition)` / `Glue.removeFrame(id)` (same positions and snapping under their own id, no settings panel; queued until `registerAll`; the library has no remove, so a removed frame is hidden by its owner and only drops out of our tables) |
 | `Core/Reactive.lua` | the reactive spell list per class and the glow rule (usable and not on cooldown) |
 | `Core/Art.lua` | pure: Blizzard's bar art per bar (dot paths and pools) that Hide Blizzard art hides |
 | `Core/Totems.lua` | pure totem bar rules: slot size and offsets, whether a slot is up (a secret flag counts as up), whether the bar shows, Edit Mode samples |
@@ -80,6 +80,7 @@ is done by the build.
 | `Bars/ActionBar.lua`, `Bars/Stance.lua`, `Bars/Pet.lua` | the ten bar modules (Pet adds the autocast badge) |
 | `Bars/Totem.lua` | the totem bar module: holder, inner frame, four slots, `PLAYER_TOTEM_UPDATE`, Edit Mode samples, Blizzard's `TotemFrame` hidden |
 | `Bars/Rings.lua` | the radial menu module (`ns.RingsModule`): one hidden secure launcher per ring (`AnotherBarsRingLauncher<uid>`, reused by uid) bound to the ring's key by an override binding click; key down opens the one ring view at the cursor, a driver frame of ours aims, key up copies the aimed slot's attributes onto the launcher and closes; a tap leaves it open (slot click, Escape, click outside); `PLAYER_REGEN_DISABLED` closes it and the launcher's type is cleared on every close; drops and drags on the slots; bindings rebuilt on store changes out of combat |
+| `UI/RingButtons.lua` | the optional on-screen ring buttons (`ns.UI.RingButtons.refresh()`): one plain 36 px button per ring with `button` on (`AnotherBarsRingButton<uid>`, reused by uid) in the approved button look, first slot icon (ring line for an empty ring), short key (`Rings.shortKey`) and name; a click opens the ring around it in tap mode (`RingsModule.open(uid, "tap", at)`); in Edit Mode as `"ring:<uid>"` (positions in `db.positions[layout]`, account-wide like the modules); refreshed on module create and every store change, out of combat (`rings:buttons`) |
 | `UI/Settings.lua` | the Settings window: Blizzard's Settings panel, skin and bars on / off |
 | `Core/Core.lua` | start-up and the `/abars` slash command |
 | `Boot.lua` | starts the addon on `ADDON_LOADED` |
