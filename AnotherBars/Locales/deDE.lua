@@ -59,6 +59,17 @@ ns.Locale.register("deDE", {
   ["The time left on each totem"] = "Die Restzeit auf jedem Totem",
   ["Size of the time left"] = "Größe der Restzeit",
 
+  -- Micro menu and bag bar (Bars/Blizzard.lua)
+  ["Micro menu"] = "Mikromenü",
+  ["Bag bar"] = "Taschenleiste",
+  ["Hide bar"] = "Leiste ausblenden",
+  ["Opacity"] = "Deckkraft",
+  ["Hides the micro menu outside Edit Mode; key bindings still work"] =
+    "Blendet das Mikromenü außerhalb des Bearbeitungsmodus aus; Tastenbelegungen gehen weiter",
+  ["Hides the bag bar outside Edit Mode; key bindings still work"] =
+    "Blendet die Taschenleiste außerhalb des Bearbeitungsmodus aus; Tastenbelegungen gehen weiter",
+  ["How visible the bar is; 100 is fully visible"] = "Wie sichtbar die Leiste ist; 100 ist voll sichtbar",
+
   -- Radial menu (Skin/RingView.lua)
   ["Drag something here or"] = "Etwas hierher ziehen oder",
   ["Open setup"] = "Einrichtung öffnen",
