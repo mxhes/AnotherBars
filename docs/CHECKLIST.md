@@ -4,6 +4,20 @@ What still has to be confirmed in the client, and the release steps.
 
 ## Open checks
 
+### Micro menu and bag bar
+
+- [ ] UNVERIFIED: `Enum.EditModeSystem.MicroMenu` and `.Bags` exist; clicking the micro menu and the bag bar in Edit Mode shows Hide bar and Opacity below Blizzard's settings (`Bars/Blizzard.lua`).
+- [ ] UNVERIFIED: the frames are `MicroMenuContainer` (or `MicroMenu`) and `BagsBar`; Hide bar hides the whole bar, Opacity 40 makes it see-through.
+- [ ] A hidden bar stays hidden after opening and closing bags, the character pane, the spellbook, a zone change and a `/reload`; it catches no clicks where it was.
+- [ ] B, C, P and the other keys still open bags and panels while the bars are hidden.
+- [ ] In Edit Mode both bars show fully; leaving Edit Mode hides them again or sets the opacity again.
+- [ ] Turning Hide bar off brings the bar back without a `/reload`.
+- [ ] No Lua errors; no `AnotherBars` lines in the taint log after opening Edit Mode and a fight.
+
+Results:
+
+- (not run yet)
+
 ### Smooth glow
 
 - [ ] The proc glow on an action button and the glow on an aimed ring slot are the rounded gold line with soft light outside and inside, no square corners or steps, in Classic, Forge and Slate, at padding 0 and 2 (`Skin/Glow.lua`, `Media/Glow/Halo.tga`).

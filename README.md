@@ -41,6 +41,12 @@ In development. What works so far:
   sample totems: drag it where you want it (its place is kept per Edit Mode
   layout) and click it for its settings: Button shading; Show time left and
   Font size; Opacity out of combat and Full on mouse-over.
+- **Micro menu and bag bar.** Blizzard's own micro menu and bag bar keep
+  their look. Open Edit Mode and click one: below Blizzard's settings you
+  find Hide bar (the bar is gone and can't be clicked; the keys for bags,
+  character, spellbook and so on still work) and Opacity (10-100). In Edit
+  Mode both always show fully, so a hidden bar can be found and turned back
+  on.
 - **Rings.** A ring is a radial menu of up to 12 mounts, toys, items or
   spells around the cursor, each ring on a key of its own.
   - **Opening and aiming:** hold the ring's key; the ring opens around the

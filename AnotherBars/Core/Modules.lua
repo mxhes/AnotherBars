@@ -7,12 +7,14 @@ local ADDON, ns = ...
 --            parent = "<id>", onEditMode = function(spec, active) }
 -- `system = { index = "<Enum.EditModeActionBarSystemIndices key>" }`: a
 -- Blizzard action bar module; EditMode/System adds its settings to that
--- bar's own Edit Mode panel.
+-- bar's own Edit Mode panel. `system = { name = "<Enum.EditModeSystem key>" }`:
+-- another Blizzard system's panel (Micro Menu, Bags), no index.
 -- `parent`: a child module (e.g. a detached cast bar's holder): it is off
 -- when its parent is off, and the Edit Mode checklist does not list it.
 -- `onEditMode(spec, active)`: called by EditMode/Glue for every registered
 -- module when Edit Mode opens (true) / closes (false), and once right after
--- a module registers while Edit Mode is already open.
+-- a module registers while Edit Mode is already open. Modules with a
+-- `system` get it from EditMode/System instead.
 -- `spec.frame` is set by the module's create path once its frame exists;
 -- setEnabled uses it to tell whether a /reload is needed.
 local Modules = {}

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Micro menu and bag bar: Hide bar and Opacity on their Edit Mode panels.
 - Action Bars 1-8, the Stance bar and the Pet bar wear the suite's button look.
 - Gilded skin removed; Gilded settings become Classic.
 - Reactive spells (Overpower, Revenge, Execute, Riposte, Counterattack, Mongoose Bite, Hammer of Wrath) pulse in gold while usable.
