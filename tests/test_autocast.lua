@@ -8,6 +8,7 @@ local function setup()
   local client = fakes.client()
   local ns = h.load(FILES)
   ns.db, ns.chardb = ns.DB.init(nil, nil)
+  ns.DB.profile().skin = "classic" -- these tests check the leather look
   local b = fakes.frame("PetActionButton1")
   b.AutoCastOverlay = fakes.frame()
   local badge = ns.Skin.Autocast.attach(b, fakes.frame())

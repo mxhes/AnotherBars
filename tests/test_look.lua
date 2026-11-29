@@ -4,6 +4,7 @@ local fakes = dofile("tests/fakes.lua")
 local function load()
   local ns = h.load({ "Core/Util.lua", "Core/Theme.lua", "Core/DB.lua", "Core/Look.lua" })
   ns.db, ns.chardb = ns.DB.init(nil, nil)
+  ns.DB.profile().skin = "classic" -- these tests check the leather look
   return ns
 end
 
@@ -56,7 +57,8 @@ end)
 
 h.test("skin comes from the profile, Classic when unknown", function()
   local ns = load()
-  h.eq(ns.Look.skin().id, "classic")
+  ns.DB.profile().skin = "modern"
+  h.eq(ns.Look.skin().id, "modern")
   ns.DB.profile().skin = "slate"
   h.eq(ns.Look.skin().id, "slate")
   ns.DB.profile().skin = "gilded" -- removed skin: a saved one shows as Classic

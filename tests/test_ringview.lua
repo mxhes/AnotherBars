@@ -17,6 +17,7 @@ local function setup(opts)
   end
   local ns = h.load(FILES)
   ns.db, ns.chardb = ns.DB.init(nil, nil)
+  ns.DB.profile().skin = "classic" -- these tests check the leather look
   ns.RingSlot.info = function(slot)
     return { icon = "icon" .. slot.id, name = "Slot " .. slot.id, usable = slot.id ~= 99 }
   end

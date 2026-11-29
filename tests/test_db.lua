@@ -49,3 +49,13 @@ h.test("copy is deep", function()
   c.t.x = 2
   h.eq(src.t.x, 1)
 end)
+
+h.test("a new profile starts Modern; a saved profile keeps its skin", function()
+  local ns = load()
+  local db = ns.DB.init(nil, nil)
+  h.eq(db.profiles.Default.skin, "modern")
+  local old = ns.DB.init({ profiles = { Default = { modules = {}, skin = "classic" } } }, nil)
+  h.eq(old.profiles.Default.skin, "classic")
+  local bare = ns.DB.init({ profiles = { Default = { modules = {} } } }, nil)
+  h.eq(bare.profiles.Default.skin, "classic", "old data without a skin keeps the old default")
+end)

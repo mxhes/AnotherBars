@@ -64,7 +64,7 @@ function Settings.register()
   local types = api.VarType or {}
 
   local skin = api.RegisterProxySetting(category, "ANOTHERBARS_SKIN", types.String or "string", L["Skin"],
-    "classic", function() return ns.Look.skin().id end, function(v) Settings.setSkin(v) end)
+    "modern", function() return ns.Look.skin().id end, function(v) Settings.setSkin(v) end)
   api.CreateDropdown(category, skin, function()
     local c = api.CreateControlTextContainer()
     for _, choice in ipairs(Settings.skinChoices()) do c:Add(choice.value, L[choice.label]) end

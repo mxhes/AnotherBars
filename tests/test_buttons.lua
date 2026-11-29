@@ -40,6 +40,7 @@ local function setup(opts)
   _G.ActionButton_UpdateRangeIndicator = function() end
   local ns = h.load(FILES)
   ns.db, ns.chardb = ns.DB.init(nil, nil)
+  ns.DB.profile().skin = "classic" -- these tests check the leather look
   local function cleanup()
     for k, v in pairs(saved) do _G[k] = v end
     for s = 6, 24 do _G["AnotherBarsCooldown" .. s] = nil end

@@ -20,9 +20,9 @@ h.test("skin choices follow the skin order", function()
     { value = "slate", label = "Slate" } })
 end)
 
-h.test("a new profile uses Classic", function()
+h.test("a new profile uses Modern", function()
   local ns = load()
-  h.eq(ns.DB.profile().skin, "classic")
+  h.eq(ns.DB.profile().skin, "modern")
 end)
 
 h.test("picking a skin stores it and relayouts", function()
