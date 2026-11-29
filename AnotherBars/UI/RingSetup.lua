@@ -53,13 +53,45 @@ local function color(fs, c)
   fs:SetTextColor(c[1], c[2], c[3], c[4] or 1)
 end
 
+-- What W.restyle repaints after a skin switch: texts with their size and
+-- palette color key (nil: the owner colors it), tinted textures with their
+-- key, and the widgets W.paint draws. Weak, so dropped widgets go.
+local texts = setmetatable({}, { __mode = "k" })   -- [fontString] = { size, key }
+local tints = setmetatable({}, { __mode = "k" })   -- [texture] = { key, alpha }
+local widgets = setmetatable({}, { __mode = "k" }) -- [wd] = true
+
+-- The palette key of color table `c` in the active palette (nil if none).
+local function keyOf(c)
+  for k, v in pairs(ns.Look.colors()) do if v == c then return k end end
+  return nil
+end
+
+local function setFont(fs, size, key)
+  fs:SetFont(ns.Look.font(), size, "")
+  texts[fs] = { size = size, key = key }
+  if key then color(fs, ns.Look.colors()[key]) end
+end
+
+local function tintKey(tex, key, alpha)
+  D().tint(tex, ns.Look.colors()[key], alpha)
+  tints[tex] = { key = key, alpha = alpha }
+end
+
 function W.text(parent, size, c)
   local fs = parent:CreateFontString(nil, "OVERLAY")
-  fs:SetFont(ns.Look.font(), size, "")
+  setFont(fs, size, c and keyOf(c) or "ink")
   fs:SetJustifyH("LEFT")
-  color(fs, c or ns.Look.colors().ink)
+  if c and not keyOf(c) then color(fs, c) end
   fs:SetText("")
   return fs
+end
+
+-- Repaints every text, tint and widget in the active skin's font and
+-- palette (Settings.setSkin and every window open).
+function W.restyle()
+  for fs, t in pairs(texts) do setFont(fs, t.size, t.key) end
+  for tex, t in pairs(tints) do tintKey(tex, t.key, t.alpha) end
+  for wd in pairs(widgets) do W.paint(wd) end
 end
 
 -- Places a region at the mockup's offsets (x right, y down from the top left).
@@ -73,6 +105,7 @@ end
 -- edge, gold label; disabled: the disabled text color. An input-style widget
 -- (wd.input) has inputFill and a dimmer edge.
 function W.paint(wd)
+  widgets[wd] = true
   local C, Th = ns.Look.colors(), T()
   local fill, edge
   if wd.input then
@@ -107,7 +140,7 @@ function W.button(parent, w, h, label)
   local wd = { frame = b, enabled = true, selected = false, over = false }
   boxArt(wd, b)
   wd.label = b:CreateFontString(nil, "OVERLAY")
-  wd.label:SetFont(ns.Look.font(), 9, "")
+  setFont(wd.label, 9, nil)
   wd.label:SetPoint("CENTER", b, "CENTER", 0, 0)
   wd.label:SetText(label or "")
   b:SetScript("OnEnter", function() wd.over = true; W.paint(wd) end)
@@ -152,7 +185,7 @@ function W.field(parent, w, letters)
   e:SetSize(w, 16)
   e:SetAutoFocus(false)
   e:SetMaxLetters(letters or 32)
-  e:SetFont(ns.Look.font(), 9, "")
+  setFont(e, 9, nil)
   e:SetTextInsets(4, 4, 0, 0)
   e:SetTextColor(1, 1, 1, 1)
   local wd = { frame = e, input = true, enabled = true }
@@ -177,7 +210,7 @@ function W.check(parent, label)
   boxArt(wd, box)
   wd.mark = D().tile(box, "ARTWORK")
   D().inset(wd.mark, box, 2)
-  D().tint(wd.mark, ns.Look.colors().gold)
+  tintKey(wd.mark, "gold")
   wd.text = W.text(b, 9)
   wd.text:SetPoint("TOPLEFT", b, "TOPLEFT", 16, -3)
   wd.text:SetText(label)
@@ -262,10 +295,11 @@ function W.row(parent, w)
   local row = { frame = f }
   row.fill = D().tile(f, "BACKGROUND")
   D().inset(row.fill, f, 0)
-  D().tint(row.fill, ns.Look.colors().panelTint, 0.6)
+  tintKey(row.fill, "panelTint", 0.6)
   row.icon = W.icon(f, 18)
   W.place(row.icon.frame, f, 2, 2)
   row.name = W.text(f, 9)
+  texts[row.name].key = nil -- W.paintRow colors it (usable or not)
   W.place(row.name, f, 26, 6)
   return row
 end
@@ -318,6 +352,7 @@ function W.layoutWindow(win)
   win.content:SetFrameLevel(level + 2)
   ns.Skin.Base.layout(win, { shading = "Flat" })
   W.placeRule(win.rule, 10, 30, win.w - 20)
+  W.restyle()
 end
 
 -- ---------------------------------------------------------------------------

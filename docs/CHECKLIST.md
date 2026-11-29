@@ -11,7 +11,8 @@ What still has to be confirmed in the client, and the release steps.
 - [ ] Hover lights the edge sky blue with a faint fill; a checked spell (stance, toggled ability) gets the amber edge; a proc and the aimed ring slot glow amber; the aim wedge is amber.
 - [ ] Pet autocast badge: 2 px ring, amber dot; totem slots and the radial menu's ring lines in the Modern look.
 - [ ] Back to Classic: the gold pulse and every other part look exactly as before. An existing profile keeps its skin after the update; a new profile starts Modern.
-- [ ] Setup windows opened before a skin switch keep their old text font until reopened (known; check it is only that).
+- [ ] With the Rings setup (and the picker) open, switching the skin repaints the window at once: Inter, amber title, Polaris hint labels and check mark; back to Classic restores the game font and gold.
+- [ ] Icon corners on Modern buttons (the icon sits 1 px inside the 4 px round corner): no square icon corner poking past the rounded edge, on single buttons and at the outer corners of a padding-0 bar.
 
 ### Micro menu and bag bar
 

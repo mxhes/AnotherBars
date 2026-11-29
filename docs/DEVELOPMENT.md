@@ -251,7 +251,9 @@ from `Theme.colors` or `Theme.fonts.file` directly. Palette keys beyond
 AnotherHUD's: `glow` (proc glow, autocast halo, radial aim wedge) and
 `hoverFill`; hover edges use `buttonEdgeHover`. The cooldown font object is
 made per skin look (`AnotherBarsCooldown<size>` for leather in the game
-font, `AnotherBarsCooldown<size><skin id>` otherwise). New profiles start
+font, `AnotherBarsCooldown<size><skin id>` otherwise). The setup windows' widgets (`RingSetup.widgets`) remember each text's size
+and palette key; `W.restyle` repaints them on every window open and on a
+skin switch. New profiles start
 Modern (`DB.lua`); a saved profile without a skin is from before Modern and
 gets Classic.
 
