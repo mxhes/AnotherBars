@@ -18,16 +18,27 @@ function Look.skin()
   return (type(id) == "string" and T.skins[id]) or T.skins.classic
 end
 
+-- The palette and font file of the active skin (Theme.colorsOf / fontOf).
+function Look.colors()
+  return ns.Theme.colorsOf(Look.skin())
+end
+
+function Look.font()
+  return ns.Theme.fontOf(Look.skin())
+end
+
 -- Whether a bar uses the padding-0 look (one bar frame, APPROVED.md §6).
 function Look.framed(ownPadding, padding)
   return ownPadding == true and padding == 0
 end
 
--- The edge lines of a button: { inset, color } outside in, on panelBorder,
--- or on goldLine while hovered.
+-- The edge lines of a button: { inset, color } outside in, on the active
+-- palette's panelBorder, or on buttonEdgeHover while hovered. Rounded has
+-- none (the backdrop edge draws it).
 function Look.edges(border, hover)
   local T = ns.Theme
-  local base = hover and T.colors.goldLine or T.colors.panelBorder
+  local C = Look.colors()
+  local base = hover and C.buttonEdgeHover or C.panelBorder
   local out = {}
   if border == "round" then
     for i, k in ipairs(ROUND_SHADES) do out[i] = { inset = i - 1, color = T.scaleColor(base, k) } end
@@ -42,6 +53,7 @@ end
 -- How far the icon sits inside the button edge.
 function Look.edgeWidth(border)
   if border == "round" then return #ROUND_SHADES end
+  if border == "rounded" then return 1 end
   return #ns.Theme.edgeRects(border)
 end
 

@@ -16,7 +16,7 @@ end
 h.test("skin choices follow the skin order", function()
   local ns = load()
   h.eq(ns.UI.Settings.skinChoices(), {
-    { value = "classic", label = "Classic" }, { value = "forge", label = "Forge" },
+    { value = "modern", label = "Modern" }, { value = "classic", label = "Classic" }, { value = "forge", label = "Forge" },
     { value = "slate", label = "Slate" } })
 end)
 
