@@ -210,8 +210,11 @@ the client goes through `Util.plain(v)` (nil for a secret) before a branch;
 on nil the hook changes nothing, so Blizzard's own tint stays.
 
 **Radial menu.** Rings live in `ns.db.rings["Name-Realm"]`
-(`Core/RingStore.lua`; while the client doesn't know the name or realm yet,
-`charKey()` is nil and `mine()` an unsaved empty table); every change fires
+(`Core/RingStore.lua`; the realm comes from `GetRealmName`, else
+`GetNormalizedRealmName`, else `UnitFullName`, and with none of them the key
+is the name alone (Forever's `GetRealmName()` gave nothing in the client);
+while the client doesn't know the name yet, `charKey()` is nil and `mine()`
+an unsaved empty table); every change fires
 `RingStore.onChange` (each listener under `pcall`, errors to
 `geterrorhandler()`), and edits
 made on a ring's own tables (slot lists, the button flag: drags in

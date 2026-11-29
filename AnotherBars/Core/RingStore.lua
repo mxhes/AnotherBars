@@ -26,13 +26,35 @@ local function known(s)
   return type(s) == "string" and s ~= "" and s ~= "Unknown" and s ~= rawget(_G, "UNKNOWNOBJECT")
 end
 
--- "Name-Realm", or nil while the client doesn't know the name yet.
--- UNVERIFIED (check in client): UnitName("player") and GetRealmName() give
--- the real name and realm at ADDON_LOADED (else nil or "Unknown" until
--- PLAYER_LOGIN; Bars/Rings.lua reads the store again then).
+-- The realm name, or nil. Forever's GetRealmName() gave nothing in the
+-- client (2026-11-29), so the other realm calls are tried after it.
+-- UNVERIFIED (check in client): GetNormalizedRealmName / UnitFullName on
+-- Forever.
+local function realmName()
+  local getRealm = rawget(_G, "GetRealmName")
+  local realm = getRealm and getRealm()
+  if known(realm) then return realm end
+  local getNormalized = rawget(_G, "GetNormalizedRealmName")
+  realm = getNormalized and getNormalized()
+  if known(realm) then return realm end
+  local fullName = rawget(_G, "UnitFullName")
+  if fullName then
+    local _, r = fullName("player")
+    if known(r) then return r end
+  end
+  return nil
+end
+
+-- "Name-Realm"; just "Name" when no realm call gives a realm; nil while the
+-- client doesn't know the name yet.
+-- UNVERIFIED (check in client): UnitName("player") gives the real name at
+-- ADDON_LOADED (else nil or "Unknown" until PLAYER_LOGIN; Bars/Rings.lua
+-- reads the store again then).
 function RingStore.charKey()
-  local name, realm = UnitName("player"), GetRealmName()
-  if not (known(name) and known(realm)) then return nil end
+  local name = UnitName("player")
+  if not known(name) then return nil end
+  local realm = realmName()
+  if not realm then return name end
   return name .. "-" .. realm
 end
 

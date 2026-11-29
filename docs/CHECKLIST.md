@@ -43,7 +43,7 @@ Rings module (`Bars/Rings.lua`), UNVERIFIED on Forever:
 - [ ] Entering combat with a ring open closes it; the key in combat prints "Rings don't open in combat." at most every 5 s and nothing pops open after combat. If combat lockdown is already on when `PLAYER_REGEN_DISABLED` arrives, `SetAlpha(0)` on the holder works and the ring is hidden after combat.
 - [ ] Dropping a spell / item / mount / toy on a slot swaps it (the old one on the cursor), on the "+" slot adds it; `CURSOR_CHANGED` shows / hides the "+" slot while dragging; dragging a slot off picks it up (`RegisterForDrag`, `OnDragStart`).
 - [ ] Changing or clearing a ring's key moves the binding out of combat; a deleted ring's key does nothing.
-- [ ] `UnitName("player")` and `GetRealmName()` give the real name and realm at `ADDON_LOADED` (`RingStore.charKey`); if they are nil or "Unknown" then, nothing is saved and the rings show up after `PLAYER_LOGIN`.
+- [ ] `UnitName("player")` gives the real name at `ADDON_LOADED` (`RingStore.charKey`); if it is nil or "Unknown" then, nothing is saved and the rings show up after `PLAYER_LOGIN`. `GetRealmName()` gave nothing on Forever (2026-11-29, "+ New ring" did nothing); `GetNormalizedRealmName()` or `UnitFullName("player")` is tried next, else the rings are saved under the name alone. Check with `/run print(GetNormalizedRealmName(), UnitFullName("player"))` which one gives the realm.
 
 On-screen ring buttons (`UI/RingButtons.lua`, `Glue.addFrame`), UNVERIFIED on Forever:
 

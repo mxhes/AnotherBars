@@ -139,7 +139,7 @@ h.test("a listener that throws does not stop the next one", function()
 end)
 
 h.test("no character name yet: nothing is saved", function()
-  for _, case in ipairs({ { nil, "Realm" }, { "Ann", nil }, { "Unknown", "Realm" }, { "Ann", "" } }) do
+  for _, case in ipairs({ { nil, "Realm" }, { "Unknown", "Realm" }, { "", "Realm" } }) do
     local S, ns = store(case[1], case[2])
     fakes.withGlobals({ UnitName = function() return case[1] end, GetRealmName = function() return case[2] end },
       function()
@@ -149,5 +149,29 @@ h.test("no character name yet: nothing is saved", function()
         h.eq(S.get(1), nil)
       end)
     h.eq(next(ns.db.rings), nil)
+  end
+end)
+
+-- Forever gave an empty realm (2026-11-29, in the client): the other realm
+-- calls are tried, then the name alone is the key.
+h.test("no realm: other realm calls, then the name alone", function()
+  for _, realm in ipairs({ fakes.NIL, "" }) do
+    local S = store("Ann", nil)
+    fakes.withGlobals({ UnitName = function() return "Ann" end, GetRealmName = function() return realm ~= fakes.NIL and realm or nil end,
+      GetNormalizedRealmName = function() return "NormRealm" end }, function()
+      h.eq(S.charKey(), "Ann-NormRealm")
+    end)
+    fakes.withGlobals({ UnitName = function() return "Ann" end, GetRealmName = function() return "" end,
+      GetNormalizedRealmName = fakes.NIL, UnitFullName = function() return "Ann", "FullRealm" end }, function()
+      h.eq(S.charKey(), "Ann-FullRealm")
+    end)
+    local S2, ns2 = store("Ann", "")
+    fakes.withGlobals({ UnitName = function() return "Ann" end, GetRealmName = function() return "" end,
+      GetNormalizedRealmName = function() return "" end, UnitFullName = function() return "Ann", nil end }, function()
+      h.eq(S2.charKey(), "Ann")
+      local a = S2.new("A")
+      h.eq(S2.get(a.uid).name, "A")
+    end)
+    h.eq(#ns2.db.rings["Ann"].list, 1)
   end
 end)
