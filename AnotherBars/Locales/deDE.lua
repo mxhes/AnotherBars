@@ -62,4 +62,8 @@ ns.Locale.register("deDE", {
   -- Radial menu (Skin/RingView.lua)
   ["Drag something here or"] = "Etwas hierher ziehen oder",
   ["Open setup"] = "Einrichtung öffnen",
+
+  -- Radial menu (Bars/Rings.lua)
+  ["Rings"] = "Ringe",
+  ["Rings don't open in combat."] = "Ringe öffnen sich nicht im Kampf.",
 })

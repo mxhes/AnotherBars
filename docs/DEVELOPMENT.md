@@ -79,6 +79,7 @@ is done by the build.
 | `Bars/Common.lua` | one module per bar: Look / Text settings, create skins its buttons; `Common.layout` runs art, padding and bar frame |
 | `Bars/ActionBar.lua`, `Bars/Stance.lua`, `Bars/Pet.lua` | the ten bar modules (Pet adds the autocast badge) |
 | `Bars/Totem.lua` | the totem bar module: holder, inner frame, four slots, `PLAYER_TOTEM_UPDATE`, Edit Mode samples, Blizzard's `TotemFrame` hidden |
+| `Bars/Rings.lua` | the radial menu module (`ns.RingsModule`): one hidden secure launcher per ring (`AnotherBarsRingLauncher<uid>`, reused by uid) bound to the ring's key by an override binding click; key down opens the one ring view at the cursor, a driver frame of ours aims, key up copies the aimed slot's attributes onto the launcher and closes; a tap leaves it open (slot click, Escape, click outside); `PLAYER_REGEN_DISABLED` closes it and the launcher's type is cleared on every close; drops and drags on the slots; bindings rebuilt on store changes out of combat |
 | `UI/Settings.lua` | the Settings window: Blizzard's Settings panel, skin and bars on / off |
 | `Core/Core.lua` | start-up and the `/abars` slash command |
 | `Boot.lua` | starts the addon on `ADDON_LOADED` |

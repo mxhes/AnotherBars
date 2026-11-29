@@ -25,6 +25,16 @@ Ring view (`Skin/RingView.lua`), UNVERIFIED on Forever:
 - [ ] `Texture:SetRotation(-angle)` turns the wedge clockwise onto the aimed slot.
 - [ ] The holder at DIALOG strata draws above the action bars; the slots' hover edge, warm overlay and gold pulse show on the aimed slot, a greyed slot too.
 
+Rings module (`Bars/Rings.lua`), UNVERIFIED on Forever:
+
+- [ ] `SetOverrideBindingClick(launcher, true, key, name, "LeftButton")` on a hidden launcher registered for `AnyDown` and `AnyUp`: the key down fires PreClick with down = true, the key up fires PreClick / the action / PostClick with down = false (a mouse-button key too).
+- [ ] Hold the key, move toward a slot, let go: the slot is used and the ring closes; let go near the centre: nothing is used, the ring closes.
+- [ ] A short tap leaves the ring open; a slot click uses it and closes the ring; Escape (our frame's `OnKeyDown`, other keys still pass with `SetPropagateKeyboardInput(true)`) and a click outside (`GLOBAL_MOUSE_DOWN`, `IsMouseOver` on the holder) close it.
+- [ ] The aim matches the cursor at UI scales other than 1 (`GetCursorPosition() / UIParent:GetEffectiveScale()`).
+- [ ] Entering combat with a ring open closes it; the key in combat prints "Rings don't open in combat." at most every 5 s and nothing pops open after combat. If combat lockdown is already on when `PLAYER_REGEN_DISABLED` arrives, `SetAlpha(0)` on the holder works and the ring is hidden after combat.
+- [ ] Dropping a spell / item / mount / toy on a slot swaps it (the old one on the cursor), on the "+" slot adds it; `CURSOR_CHANGED` shows / hides the "+" slot while dragging; dragging a slot off picks it up (`RegisterForDrag`, `OnDragStart`).
+- [ ] Changing or clearing a ring's key moves the binding out of combat; a deleted ring's key does nothing.
+
 ### Plan 7 buff procs
 
 Needs a Druid, Mage, Shaman or Warlock with the talent.
