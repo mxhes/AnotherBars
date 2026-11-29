@@ -4,6 +4,16 @@ What still has to be confirmed in the client, and the release steps.
 
 ## Open checks
 
+### Smooth glow
+
+- [ ] The proc glow on an action button and the glow on an aimed ring slot are the rounded gold line with soft light outside and inside, no square corners or steps, in Classic, Forge and Slate, at padding 0 and 2 (`Skin/Glow.lua`, `Media/Glow/Halo.tga`).
+- [ ] UNVERIFIED: `SetTexCoord` on the nine parts shows the right part of the picture in each corner and edge (no seams, no gap in the middle edges); it fits 32, 36 and 40 px buttons.
+- [ ] It breathes in brightness (55% to 100%, about 1 s) and does not change size.
+
+Results:
+
+- (not run yet)
+
 ### Radial menu
 
 Slot actions (`Core/RingSlot.lua`); every API below is UNVERIFIED on Forever:

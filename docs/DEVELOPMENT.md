@@ -69,7 +69,7 @@ is done by the build.
 | `Skin/Draw.lua` | drawing helpers for our own frames: tinted tiles, line rects, gradient strips, the gold cooldown font shared by action buttons and ring slots |
 | `Skin/Base.lua` | the base of the button look, shared by action buttons and totem slots: panel fill (Classic round edge), skin edge lines, shading |
 | `Skin/Button.lua` | the approved button look on a Blizzard button (our back / front / text frames, states from hooks) |
-| `Skin/Glow.lua` | the gold pulse proc glow |
+| `Skin/Glow.lua`, `Media/Glow/Halo.tga` | the gold pulse proc glow (also the aimed ring slot): one rounded picture in nine parts (four corners `slice` px, four stretched edges, no middle) tinted `goldLine`, an Alpha animation only (no size change). Texture drawn by `tools/render_glow.py` (`python tools/render_glow.py`) |
 | `Skin/Procs.lua` | which buttons glow: the client's proc events matched to each button's spell (or macro spell) |
 | `Skin/Art.lua` | hides / shows the listed art by alpha 0, keeping each region's own alpha in our table |
 | `Skin/BarFrame.lua` | padding 0: one skin panel of ours around the bar and 1 px dividers between the icons |

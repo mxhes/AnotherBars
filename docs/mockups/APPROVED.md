@@ -50,6 +50,7 @@ Shared rules (all mockups):
 - Proc glow: **1, Gold pulse**: a halo 5 px outside the button (2 px
   `goldLine` line, 10 px outer glow at 75%, 8 px inner glow at 60%) that
   breathes between 55% and 100% opacity and 100-106% size, 1.1 s per cycle.
+  Drawn smooth since 2026-11-29 (§9: one rounded picture, brightness only).
 
 ## 5. Totem bar (`5-resources.html`, totem part)
 
@@ -125,3 +126,15 @@ Shared rules (all mockups):
   (ring list left, chosen ring right with name, key, button toggle and slot
   rows with up / down / remove; picker with Mounts / Toys / Items / Spells
   tabs, search box, rows with an Add button).
+
+## 9. Smooth glow (`9-glow.html`)
+
+- Approved 2026-11-29: **1, the gold pulse drawn smooth**. Replaces the
+  drawing of the §4 proc glow (the look stays the gold pulse); used on the
+  action bars and on the aimed slot of a radial menu ring (§8).
+- One pre-drawn picture with rounded corners: a 2 px `goldLine` line 3-5 px
+  outside the button, a soft glow outside it (75%, fading to 0 at 15 px out)
+  and inside it (60%, gone about 10 px in). Cut into nine parts so it fits
+  any button size; the middle stays empty.
+- Breathes in brightness only, 55% to 100%, 1.1 s per cycle; no size change
+  (the old 100-106% size pulse is dropped: it made the edges shimmer).

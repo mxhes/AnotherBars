@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>AnotherBars mockup 9: Glow</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+@keyframes breathe { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@keyframes pulse { 0%, 100% { opacity: .55; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); } }
+.breathe { animation: breathe 1.1s ease-in-out infinite; }
+.pulse { animation: pulse 1.1s ease-in-out infinite; }
+.cur { position: absolute; width: 0; height: 0; border-left: 7px solid #fff; border-top: 4px solid transparent; border-bottom: 4px solid transparent; transform: rotate(-60deg); filter: drop-shadow(1px 1px 0 #000); }
+</style></head>
+<body>
+<h1>Mockup 9: Glow on the bars and the rings</h1>
+<p class="lead">The gold glow around a proc on the action bars and around the aimed slot of a ring. In the game it is drawn today from four straight gradient strips (square, overlapping corners) that also grow and shrink while they pulse, which makes the edges step and shimmer. Each option below would be one smooth, pre-drawn glow picture with rounded corners that only breathes in brightness (no size change), so it stays sharp. Each row: three action buttons with the glow, then a ring with the top slot aimed.</p>
+<div id="skins"></div>
+<div id="cells"></div>
+
+<div class="pick" id="pick">
+  <b>Approved (2026-11-29):</b> 1, the gold pulse drawn smooth (Claude's pick), on the action bars and the aimed ring slot.
+</div>
+
+<script src="kit.js"></script>
+<script src="buttons.js"></script>
+<script>
+const S = 32;
+const g = () => C.goldLine;
+
+// The glow under a button of size s at (x, y), corner radius r.
+function glow(kind, x, y, s, r) {
+  const at = (pad, extra) => `left:${x - pad}px;top:${y - pad}px;width:${s + 2 * pad}px;height:${s + 2 * pad}px;${extra}`;
+  if (kind === 'today') {
+    // four straight strips: hard square corners where they overlap, a hard 2 px line
+    const o = 15, w = s + 2 * o, L = css(g()), F = css(g(), .75), T = 'transparent';
+    const strip = (st) => `<i class="abs pulse" style="${st}"></i>`;
+    return `<div class="abs" style="left:${x - o}px;top:${y - o}px;width:${w}px;height:${w}px;image-rendering:pixelated">` +
+      strip(`left:0;top:0;width:${w}px;height:10px;background:linear-gradient(to top, ${F}, ${T})`) +
+      strip(`left:0;bottom:0;width:${w}px;height:10px;background:linear-gradient(to bottom, ${F}, ${T})`) +
+      strip(`left:0;top:0;width:10px;height:${w}px;background:linear-gradient(to left, ${F}, ${T})`) +
+      strip(`right:0;top:0;width:10px;height:${w}px;background:linear-gradient(to right, ${F}, ${T})`) +
+      strip(`left:10px;top:10px;width:${w - 20}px;height:${w - 20}px;box-shadow:inset 0 0 0 2px ${L}`) + `</div>`;
+  }
+  if (kind === 'halo') {
+    // 1: the approved gold pulse, smooth: rounded 2 px line, soft outer and inner light
+    return `<i class="abs breathe" style="${at(5, `border-radius:${r + 5}px;box-shadow:0 0 0 2px ${css(g())}, 0 0 10px 4px ${css(g(), .75)}, inset 0 0 8px 2px ${css(g(), .6)}`)}"></i>`;
+  }
+  if (kind === 'bloom') {
+    // 2: no line, a wide soft bloom
+    return `<i class="abs breathe" style="${at(2, `border-radius:${r + 6}px;box-shadow:0 0 14px 7px ${css(g(), .8)}, 0 0 4px 2px ${css(g(), .9)}`)}"></i>`;
+  }
+  // 3: edge light: a thin gold edge on the button and a faint close haze
+  return `<i class="abs breathe" style="${at(1, `border-radius:${r + 1}px;box-shadow:0 0 0 1px ${css(C.gold)}, 0 0 6px 2px ${css(g(), .6)}, inset 0 0 10px 3px ${css(g(), .55)}`)}"></i>`;
+}
+
+const radiusOf = n => Math.max(66, Math.round((S + 20) * n / (2 * Math.PI)));
+const pos = (n, k, r, cx, cy) => { const a = -Math.PI / 2 + k * 2 * Math.PI / n; return [cx + r * Math.cos(a), cy + r * Math.sin(a), a]; };
+
+function ring(skin, kind, cx, cy) {
+  const n = 4, r = radiusOf(n), aim = 0;
+  const icons = [{ i: 0, name: 'Black Wolf' }, { i: 3 }, { i: 5 }, { i: 1 }];
+  const lr = K.ring(skin, cx, cy, 2 * r + 2);
+  let h = `<i class="portrait" style="left:${cx - r}px;top:${cy - r}px;width:${2 * r}px;height:${2 * r}px;background:radial-gradient(circle, ${css(C.panel, 0)} 45%, ${css(C.panel, .7)} 78%, ${css(C.panel, 0)} 100%)"></i>` + lr.html;
+  const a = 0, w = 360 / n / 2, rad = r + 4;
+  h += `<i class="portrait" style="left:${cx - rad}px;top:${cy - rad}px;width:${2 * rad}px;height:${2 * rad}px;background:conic-gradient(from ${a - w}deg, ${css(C.goldLine, .5)} 0 ${2 * w}deg, transparent ${2 * w}deg);-webkit-mask:radial-gradient(circle, transparent 0 19px, rgba(0,0,0,.9) 20px, rgba(0,0,0,.25) 100%);mask:radial-gradient(circle, transparent 0 19px, rgba(0,0,0,.9) 20px, rgba(0,0,0,.25) 100%)"></i>`;
+  icons.forEach((s, k) => {
+    const [x, y] = pos(n, k, r, cx, cy);
+    if (k === aim) h += glow(kind, x - S / 2, y - S / 2, S, 3);
+    h += button(skin, x - S / 2, y - S / 2, S, Object.assign({ key: '' }, s, k === aim ? { state: 'hover' } : {}));
+  });
+  const d = 34, rr = K.ring(skin, cx, cy, d), inner = d - 2 * rr.width;
+  h += `<i class="portrait" style="left:${cx - inner / 2}px;top:${cy - inner / 2}px;width:${inner}px;height:${inner}px;background:${css(C.panel, .95)}"></i>` + rr.html +
+    K.text(cx, cy - 6, 'Ring 1', { align: 'center', size: 8, color: C.gold }) + K.text(cx, cy + 22, 'Black Wolf', { align: 'center', size: 10 });
+  const [, , ang] = pos(n, aim, 1, 0, 0);
+  h += `<i class="cur" style="left:${cx + 30 * Math.cos(ang)}px;top:${cy + 30 * Math.sin(ang)}px"></i>`;
+  return h;
+}
+
+function bar(skin, kind) {
+  return [0, 1, 2].map(k => {
+    const x = 22 + k * 60, y = 84;
+    return glow(kind, x, y, 40, 3) + button(skin, x, y, 40, { i: [5, 1, 3][k], key: ['E', 'Q', 'F'][k], studs: true });
+  }).join('');
+}
+const row = kind => s => bar(s, kind) + ring(s, kind, 330, 104);
+
+K.page({ zoom: 1.5, variants: [
+  { title: '0. Today in the game (for comparison)', note: 'Four straight strips with square corners and a hard line; it grows and shrinks a little while pulsing, so the edges step. This is what looks pixelated.',
+    w: 440, h: 200, render: row('today') },
+  { title: '1. Gold pulse, drawn smooth (Claude\'s pick)', note: 'The approved gold pulse as it was meant to look: a rounded 2 px gold line, a soft glow outside and inside. One smooth picture; it breathes in brightness only (55-100%, 1.1 s), no size change.',
+    w: 440, h: 200, render: row('halo') },
+  { title: '2. Soft bloom', note: 'No line: a wider, softer gold light around the button. Reads as warm light rather than a frame; covers a bit more of the neighbours.',
+    w: 440, h: 200, render: row('bloom') },
+  { title: '3. Edge light', note: 'A thin gold edge right on the button with light inside and a faint haze close around it. The smallest footprint, quietest of the three.',
+    w: 440, h: 200, render: row('edge') },
+]});
+</script>
+</body></html>
