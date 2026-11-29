@@ -110,3 +110,15 @@ h.test("delete fires onChange", function()
     h.eq(n, 5)
   end)
 end)
+
+h.test("changed fires onChange for edits made on a ring's slots", function()
+  local S, _, who = store("Ann", "Realm")
+  who(function()
+    local a = S.new("A")
+    local n = 0
+    S.onChange(function() n = n + 1 end)
+    a.slots[1] = { kind = "spell", id = 1 }
+    S.changed(a.uid)
+    h.eq(n, 1)
+  end)
+end)

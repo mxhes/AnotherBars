@@ -67,14 +67,20 @@ end
 function RingStore.setKey(uid, key)
   local ring = RingStore.get(uid)
   if not ring then return false end
-  if key ~= nil then
-    for _, other in ipairs(RingStore.mine().list) do
-      if other.uid ~= uid and other.key == key then return false, other end
-    end
-  end
+  local other = RingStore.takenBy(key, uid)
+  if other then return false, other end
   ring.key = key
   fire()
   return true
+end
+
+-- The ring of this character other than `uid` that has `key`, or nil.
+function RingStore.takenBy(key, uid)
+  if key == nil then return nil end
+  for _, other in ipairs(RingStore.mine().list) do
+    if other.uid ~= uid and other.key == key then return other end
+  end
+  return nil
 end
 
 -- The other characters that have rings, sorted.
@@ -100,6 +106,12 @@ function RingStore.copyFrom(charKey)
     for _, ring in ipairs(list) do ring.key = nil end
   end
   RingStore.mine().list = list
+  fire()
+end
+
+-- For edits made on a ring's own tables (slots, the button flag): tells
+-- every onChange listener that ring `uid` changed.
+function RingStore.changed(uid)
   fire()
 end
 

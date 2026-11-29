@@ -48,6 +48,28 @@ On-screen ring buttons (`UI/RingButtons.lua`, `Glue.addFrame`), UNVERIFIED on Fo
 - [ ] A click opens the ring centred on the button (`GetCenter` / effective scale, also at UI scales other than 1) in tap mode; in combat it only prints the message.
 - [ ] In Edit Mode the button shows a selection named "Ring: <name>", moves, snaps and keeps its place per layout; turning the button off or deleting the ring hides it and its selection in and out of Edit Mode, turning it on again brings it back without a second selection.
 
+Setup window and picker (`UI/RingSetup.lua`, `UI/RingPicker.lua`, `UI/Settings.lua`), UNVERIFIED on Forever:
+
+- [ ] `/abars rings`, the "Rings..." button in the AnotherBars settings (`CreateSettingsButtonInitializer`, `layout:AddInitializer`, the layout as the second value of `RegisterVerticalLayoutCategory`) and "Open setup" on an empty ring open the setup window in the skin's panel, above the Settings panel; it moves by dragging and Escape closes it (`UISpecialFrames`), also the picker.
+- [ ] "+ New ring" adds "Ring <n>"; renaming (Enter or leaving the field) and "Delete ring" (asks first, our `StaticPopupDialogs` entry, `OnAccept` gets the data) work; the ring list scrolls with the mouse wheel past 8 rings, the slot rows past 6 ("... n more").
+- [ ] The key field: click, press Shift-F: the ring gets `SHIFT-F` and opens on it (`IsShiftKeyDown` etc. while `OnKeyDown` runs). Try Shift-Ctrl-F too: the field builds `SHIFT-CTRL-F` (the order the plan asks for); check the ring opens on it, as the game's own order is `ALT-CTRL-SHIFT-` and may be the only one bindings accept. Mouse buttons 3-5 pressed over the field are taken; Escape cancels the capture without closing the window (`SetPropagateKeyboardInput(false)`); "Clear" frees the key.
+- [ ] A key another ring has shows "Already used by <ring>."; a key the game binds (for example Space) asks "<key> is bound to <action>. Use it for this ring?" (`GetBindingAction`, `GetBindingName`) and takes it only on Yes; the game's own binding comes back when the ring's key changes.
+- [ ] Up / down / remove on the slot rows and "Show on-screen button" change the ring at once (ring, on-screen button and window all follow).
+- [ ] "+ Add slot" opens the picker next to the setup window; tabs and search (filters as you type) work; Add puts the slot at the end and the picker stays open; at 12 slots every Add and "+ Add slot" grey out. Items whose names were not cached show up after a moment (`GET_ITEM_INFO_RECEIVED`).
+- [ ] "Copy from character..." lists the other characters with rings (or "No other character has rings yet."); picking one asks "Replace your rings with <name>'s?" and replaces them, keys dropped.
+- [ ] Entering combat closes both windows; `/abars rings` in combat prints "Rings can't be set up in combat.".
+- [ ] The "×" and arrow glyphs show in the window font.
+
+Whole feature:
+
+- [ ] Hold / aim / release, tap and drag (above) with each kind: a mount, a toy, a bag item with a use and a spell all work from a ring, in and out of the setup.
+- [ ] Greyed slots: an unusable mount (indoors), an item you no longer carry and a spell you don't know show greyed on the ring and in the setup / picker rows, and still light up when aimed.
+- [ ] The taint log (`/console taintLog 1`, then `Logs/taint.log`) has no AnotherBars lines after using rings, the setup and the picker, in and out of combat.
+
+Results:
+
+- (not run yet)
+
 ### Plan 7 buff procs
 
 Needs a Druid, Mage, Shaman or Warlock with the talent.

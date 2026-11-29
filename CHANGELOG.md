@@ -13,3 +13,4 @@
 - Totem bar: icon, time left and a drain bar per totem; right-click destroys it; invisible without totems; Edit Mode frame with its own settings.
 - Hide Blizzard art per bar: end caps, background and dividers.
 - New Settings window (`/abars`): skin for all bars and which bars wear the look.
+- Rings: radial menus of mounts, toys, items and spells on their own keys (hold and aim, or tap), filled by drag or in a setup window (`/abars rings`) with a picker, an optional on-screen button and copy from another character.

@@ -53,5 +53,7 @@ EditMode/Snap.lua
 EditMode/Glue.lua
 EditMode/System.lua
 UI/Settings.lua
+UI/RingSetup.lua
+UI/RingPicker.lua
 Core/Core.lua
 Boot.lua

@@ -249,6 +249,13 @@ local function canEdit()
   return current ~= nil and not locked()
 end
 
+-- A slot edit on the open ring: the store tells every listener (the setup
+-- window, the on-screen buttons and our own rebuild, which lays the ring out
+-- again).
+local function edited()
+  ns.RingStore.changed(current.ring.uid)
+end
+
 -- A drop on slot k swaps: the dropped thing goes in, the old one on the cursor.
 local function dropOn(k)
   if not canEdit() then return end
@@ -257,15 +264,19 @@ local function dropOn(k)
   ClearCursor()
   local old = ns.Rings.swapSlot(current.ring, k, slot)
   if old then ns.RingSlot.pickup(old) end
-  relayout()
+  edited()
 end
 
 local function dropOnPlus()
   if not canEdit() then return end
   local slot = ns.RingSlot.fromCursor()
   if not slot then return end
-  if ns.Rings.addSlot(current.ring, slot) then ClearCursor() end
-  relayout()
+  if ns.Rings.addSlot(current.ring, slot) then
+    ClearCursor()
+    edited()
+  else
+    relayout()
+  end
 end
 
 -- Dragging a slot off the ring puts it on the cursor and removes it.
@@ -275,7 +286,7 @@ local function dragOff(k)
   if not slot then return end
   ns.RingSlot.pickup(slot)
   ns.Rings.removeSlot(current.ring, k)
-  relayout()
+  edited()
 end
 
 -- UNVERIFIED (check in client): CURSOR_CHANGED fires when a drag starts and

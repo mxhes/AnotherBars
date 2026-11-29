@@ -280,3 +280,23 @@ h.test("bindings follow store changes out of combat", function()
   h.eq(t.input.bindings.J.owner, b1)
   t.cleanup()
 end)
+
+h.test("drag edits fire the store change", function()
+  local t = setup({ { name = "Travel", key = "F", n = 2 } })
+  local n = 0
+  t.ns.RingStore.onChange(function() n = n + 1 end)
+  local V = t.ns.Skin.RingView
+  t.press(1, true); t.press(1, false)
+  t.cursor = { kind = "item", id = 50 }
+  local s1 = V.slotAt(t.view, 1)
+  s1._scripts.OnReceiveDrag(s1)
+  h.eq(n, 1)
+  t.view.plus.button._scripts.OnReceiveDrag(t.view.plus.button)
+  h.eq(n, 2)
+  t.cursor = nil
+  local s2 = V.slotAt(t.view, 2)
+  s2._scripts.OnDragStart(s2)
+  h.eq(n, 3)
+  h.eq(t.view.n, 2)
+  t.cleanup()
+end)

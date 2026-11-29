@@ -31,6 +31,11 @@ Core.commands.fade = function()
   for _, line in ipairs(ns.Skin.Fade.report()) do ns.Util.say(line) end
 end
 
+-- /abars rings: the radial menu's setup window.
+Core.commands.rings = function()
+  if ns.UI and ns.UI.RingSetup then ns.UI.RingSetup.open() end
+end
+
 function Core.init()
   AnotherBarsDB, AnotherBarsCharDB = ns.DB.init(AnotherBarsDB, AnotherBarsCharDB)
   ns.db, ns.chardb = AnotherBarsDB, AnotherBarsCharDB
