@@ -21,6 +21,7 @@ Core/Reactive.lua
 Core/DB.lua
 Core/RingStore.lua
 Core/RingSlot.lua
+Core/RingCatalog.lua
 Core/Modules.lua
 Core/Combat.lua
 Core/Options.lua

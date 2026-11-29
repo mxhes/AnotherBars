@@ -62,6 +62,7 @@ is done by the build.
 | `Core/Rings.lua` | pure radial menu rules: ring radius, slot positions and wedge angles, aiming with the cursor, keeping the ring on screen, adding / removing / moving / swapping slots |
 | `Core/RingStore.lua` | saved radial menu rings per character (`ns.db.rings["Name-Realm"]`): new, delete, rename, key (one ring per key), copy from another character, change callbacks |
 | `Core/RingSlot.lua` | radial menu slot actions: secure button attributes per kind (mount / toy / item / spell), slot from the cursor, pickup, info (icon, name, usable, count, cooldown); a missing API gives an unusable slot with the question mark icon |
+| `Core/RingCatalog.lua` | radial menu picker lists: `list(tab)` for mounts / toys / items (bag items with a use) / spells (known, not passive) as rows { slot, name, icon, usable } sorted by name (name, icon, usable from `RingSlot.info`), `filter(list, text)` case-insensitive substring; a missing API gives an empty list |
 | `Core/Fade.lua` | pure fading rule: the alpha a bar wants (combat, Edit Mode, mouse-over, opacity) and the step toward it |
 | `Core/Look.lua` | pure look rules: skin of the profile, edge lines, shading, icon tints, text sizes |
 | `Skin/Blizzard.lua` | every Blizzard button region and hook name, in one place (missing names do nothing) |

@@ -18,6 +18,13 @@ Slot actions (`Core/RingSlot.lua`); every API below is UNVERIFIED on Forever:
 - [ ] `C_SpellBook.IsSpellKnown(id)` (or global `IsSpellKnown`) exists.
 - [ ] `issecretvalue` exists (used through `ns.Util.isSecret`).
 
+Picker lists (`Core/RingCatalog.lua`), UNVERIFIED on Forever:
+
+- [ ] `C_MountJournal.GetMountIDs()` lists mount IDs; `GetMountInfoByID` gives shouldHideOnChar (10th) and isCollected (11th).
+- [ ] `C_ToyBox.GetNumToys()` and `GetToyFromIndex(i)` list the toys; if the toy box only reports what its filters show, the picker lists only those.
+- [ ] `C_Container.GetContainerNumSlots(bag)` and `GetContainerItemInfo(bag, slot)` (table with itemID) work for bags 0 to 4; `C_Item.GetItemSpell(id)` returns a spell for items with a use.
+- [ ] `C_SpellBook.GetNumSpellBookSkillLines`, `GetSpellBookSkillLineInfo(line)` (itemIndexOffset, numSpellBookItems) and `GetSpellBookItemInfo(index, Enum.SpellBookSpellBank.Player)` (itemType, spellID, isPassive) exist, with `Enum.SpellBookItemType.Spell`; the lists show every known active spell once.
+
 Ring view (`Skin/RingView.lua`), UNVERIFIED on Forever:
 
 - [ ] Our `SecureActionButtonTemplate` slot buttons use their attributes on a click; a `Cooldown` frame with `CooldownFrameTemplate` shows `SetCooldown(start, duration)` (values may be secret), `Cooldown:Clear` exists; a secret item count shows through `SetText`.
