@@ -19,6 +19,7 @@ Core/Totems.lua
 Core/Rings.lua
 Core/Reactive.lua
 Core/DB.lua
+Core/RingStore.lua
 Core/Modules.lua
 Core/Combat.lua
 Core/Options.lua

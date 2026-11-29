@@ -1,0 +1,112 @@
+local h = ...
+local fakes = dofile("tests/fakes.lua")
+
+local function store(char, realm, db)
+  local ns = h.load({ "Core/Util.lua", "Core/Theme.lua", "Core/Rings.lua", "Core/RingStore.lua" })
+  ns.db = db or { rings = {} }
+  local function who(fn)
+    fakes.withGlobals({ UnitName = function() return char end, GetRealmName = function() return realm end }, fn)
+  end
+  return ns.RingStore, ns, who
+end
+
+h.test("rings are kept per character", function()
+  local S, ns, who = store("Ann", "Realm")
+  local a
+  who(function() a = S.new("Ann ring") end)
+  who(function() h.eq(S.get(a.uid).name, "Ann ring") end)
+  fakes.withGlobals({ UnitName = function() return "Bob" end, GetRealmName = function() return "Realm" end }, function()
+    h.eq(S.get(a.uid), nil)
+    h.eq(#S.mine().list, 0)
+    local b = S.new("Bob ring")
+    h.eq(b.uid, 1)
+  end)
+  h.eq(#ns.db.rings["Ann-Realm"].list, 1)
+  h.eq(#ns.db.rings["Bob-Realm"].list, 1)
+end)
+
+h.test("new rings get the next uid and defaults", function()
+  local S, _, who = store("Ann", "Realm")
+  who(function()
+    local a = S.new("A")
+    local b = S.new("B")
+    h.eq(b.uid, a.uid + 1)
+    h.eq(b.button, false)
+    h.eq(#b.slots, 0)
+    S.delete(a.uid)
+    h.eq(S.new("C").uid, b.uid + 1)
+    S.rename(b.uid, "B2")
+    h.eq(S.get(b.uid).name, "B2")
+  end)
+end)
+
+h.test("a key on two rings is refused", function()
+  local S, _, who = store("Ann", "Realm")
+  who(function()
+    local a, b = S.new("A"), S.new("B")
+    h.eq(S.setKey(a.uid, "SHIFT-F"), true)
+    local ok, by = S.setKey(b.uid, "SHIFT-F")
+    h.eq(ok, false)
+    h.eq(by, a)
+    h.eq(a.key, "SHIFT-F")
+    h.eq(b.key, nil)
+    h.eq(S.setKey(a.uid, "SHIFT-F"), true)
+    h.eq(S.setKey(a.uid, nil), true)
+    h.eq(a.key, nil)
+  end)
+end)
+
+h.test("copy replaces this character's rings and drops the keys", function()
+  local S, ns, who = store("Ann", "Realm")
+  who(function()
+    local a = S.new("A")
+    S.setKey(a.uid, "F1")
+    a.slots[1] = { id = 5 }
+  end)
+  fakes.withGlobals({ UnitName = function() return "Bob" end, GetRealmName = function() return "Realm" end }, function()
+    S.new("old")
+    S.copyFrom("Ann-Realm")
+    local list = S.mine().list
+    h.eq(#list, 1)
+    h.eq(list[1].name, "A")
+    h.eq(list[1].key, nil)
+    h.eq(list[1].slots[1].id, 5)
+    list[1].slots[1].id = 9
+  end)
+  h.eq(ns.db.rings["Ann-Realm"].list[1].slots[1].id, 5)
+  h.eq(ns.db.rings["Ann-Realm"].list[1].key, "F1")
+end)
+
+h.test("others lists only characters with rings, sorted, without me", function()
+  local S, _, who = store("Ann", "Realm", { rings = {
+    ["Zed-Realm"] = { list = { { uid = 1 } } },
+    ["Cy-Realm"] = { list = { { uid = 1 } } },
+    ["Empty-Realm"] = { list = {} },
+    ["Ann-Realm"] = { list = { { uid = 1 } } },
+  } })
+  who(function()
+    local o = S.others()
+    h.eq(#o, 2)
+    h.eq(o[1], "Cy-Realm")
+    h.eq(o[2], "Zed-Realm")
+  end)
+end)
+
+h.test("delete fires onChange", function()
+  local S, _, who = store("Ann", "Realm")
+  who(function()
+    local n = 0
+    S.onChange(function() n = n + 1 end)
+    local a = S.new("A")
+    h.eq(n, 1)
+    S.rename(a.uid, "B")
+    h.eq(n, 2)
+    S.setKey(a.uid, "F2")
+    h.eq(n, 3)
+    S.delete(a.uid)
+    h.eq(n, 4)
+    h.eq(S.get(a.uid), nil)
+    S.copyFrom("Nobody-Realm")
+    h.eq(n, 5)
+  end)
+end)
