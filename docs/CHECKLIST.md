@@ -71,7 +71,7 @@ Whole feature:
 
 Results:
 
-- (not run yet)
+- 2026-11-29 (run by the player), in progress: the game loaded an old copy of AnotherBars (fixed: the AddOns folder now links to the repo). "+ New ring" did nothing: `GetRealmName()` gave no realm (fixed: other realm calls, else the name alone). Releasing the key and clicking a slot used nothing with "cast on key down" on (fixed: `useOnKeyDown = false`); both **work** now. Tap / drag, looks, combat, on-screen button, copy and the taint log not run yet.
 
 ### Plan 7 buff procs
 
