@@ -44,7 +44,7 @@ Rings module (`Bars/Rings.lua`), UNVERIFIED on Forever:
 - [x] Dropping a spell / item / mount / toy on a slot swaps it (the old one on the cursor), on the "+" slot adds it; `CURSOR_CHANGED` shows / hides the "+" slot while dragging; dragging a slot off picks it up (`RegisterForDrag`, `OnDragStart`).
 - [x] Changing or clearing a ring's key moves the binding out of combat; a deleted ring's key does nothing.
 - [x] The character name is known at `ADDON_LOADED` (`RingStore.charKey`); if it is nil or "Unknown" then, nothing is saved and the rings show up after `PLAYER_LOGIN`. Forever has no realms (`GetRealmName()` and `GetNormalizedRealmName()` give nothing; "+ New ring" did nothing at first); `UnitFullName("player")` printed "Wren Bashford", the full character name (forename and surname).
-- [ ] Rings are saved under the full character name ("Wren Bashford"), and the rings made during the first check (saved as "Wren-Bashford" or "Wren") are still there after the update. Rings shown with "Show on-screen button" lose their Edit Mode place once (the id now has the full name).
+- [x] Rings are saved under the full character name ("Wren Bashford"), and the rings made during the first check (saved as "Wren-Bashford" or "Wren") are still there after the update. Rings shown with "Show on-screen button" lose their Edit Mode place once (the id now has the full name).
 
 On-screen ring buttons (`UI/RingButtons.lua`, `Glue.addFrame`), UNVERIFIED on Forever:
 
@@ -72,7 +72,7 @@ Whole feature:
 
 Results:
 
-- 2026-11-29, **pass** (run by the player), after four fixes: the game loaded an old copy of AnotherBars (the AddOns folder now links to the repo); "+ New ring" did nothing because `GetRealmName()` and `GetNormalizedRealmName()` gave no realm (rings are now saved under the full character name: Forever has no realms); releasing the key and clicking a slot used nothing with "cast on key down" on (`useOnKeyDown = false`); a mount slot did nothing (summoned through the mount journal now). Everything else worked as listed. The player keeps the ring key reopening a tapped ring at the cursor.
+- 2026-11-29, **pass** (run by the player), after four fixes: the game loaded an old copy of AnotherBars (the AddOns folder now links to the repo); "+ New ring" did nothing because `GetRealmName()` and `GetNormalizedRealmName()` gave no realm (rings are now saved under the full character name: Forever has no realms); releasing the key and clicking a slot used nothing with "cast on key down" on (`useOnKeyDown = false`); a mount slot did nothing (summoned through the mount journal now). Everything else worked as listed. The player keeps the ring key reopening a tapped ring at the cursor. Rechecked after the switch to full character names: the earlier rings were still there and the copy list offered the full name, **pass**.
 
 ### Plan 7 buff procs
 
