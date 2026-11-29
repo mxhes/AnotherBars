@@ -3,6 +3,7 @@ local ADDON, ns = ...
 -- Saved state. Account (AnotherBarsDB):
 --   profiles[name] = { skin = "classic", modules = { [moduleId] = { ...settings } } }
 --   positions[layoutName][moduleId] = { point, x, y }   (Edit Mode layouts)
+--   rings["Wren Bashford"] = { list = { ring, ... } }   (radial menu, RingStore)
 --   lastLayout = layoutName   (last Edit Mode layout seen; positions are
 --                              taken from it when LibEditMode is missing)
 -- Character (AnotherBarsCharDB):
@@ -17,6 +18,7 @@ DB.defaults = {
   version = 1,
   profiles = {},
   positions = {},
+  rings = {},   -- radial menu rings per character (Core/RingStore.lua)
 }
 
 DB.charDefaults = {
@@ -36,6 +38,7 @@ function DB.init(saved, charSaved)
   if type(chardb.profile) ~= "string" or chardb.profile == "" then
     chardb.profile = DB.DEFAULT_PROFILE
   end
+  if type(db.rings) ~= "table" then db.rings = {} end
   if type(db.profiles[DB.DEFAULT_PROFILE]) ~= "table" then
     db.profiles[DB.DEFAULT_PROFILE] = newProfile()
   end

@@ -96,6 +96,9 @@ function methods.SetBackdrop(self, b) self._backdrop = b end
 function methods.SetAlphaFromBoolean(self, b, yes, no) self._alphaFrom = { b, yes, no } end
 function methods.SetTimerDuration(self, d, interp, dir) self._timer = { d, interp, dir } end
 function methods.SetTexture(self, file) self._texture = file end
+function methods.SetFrameStrata(self, s) self._strata = s end
+function methods.SetRotation(self, r) self._rotation = r end
+function methods.SetDesaturated(self, d) self._desaturated = d end
 function methods.SetTextureSliceMargins(self, l, t, r, b) self._slice = { l, t, r, b } end
 function methods.SetSize(self, w, h) self._width, self._height = w, h end
 -- SetVertexColor / SetTextColor keep { r, g, b, a } (a as given, may be nil).
@@ -117,6 +120,17 @@ end
 function methods.GetWidth(self) return self._width end
 function methods.GetHeight(self) return self._height end
 function methods.GetScale(self) return self._scale or 1 end
+function methods.GetEffectiveScale(self) return self._effectiveScale or 1 end
+-- GetCenter from _left / _bottom / _width / _height (nil until all are set).
+function methods.GetCenter(self)
+  if not (self._left and self._bottom and self._width and self._height) then return nil end
+  return self._left + self._width / 2, self._bottom + self._height / 2
+end
+-- IsMouseOver answers _mouseOver (a test sets it).
+function methods.IsMouseOver(self) return self._mouseOver == true end
+-- RegisterForClicks keeps the list in _clicks, RegisterForDrag in _drag.
+function methods.RegisterForClicks(self, ...) self._clicks = { ... } end
+function methods.RegisterForDrag(self, ...) self._drag = { ... } end
 
 function fakes.frame(name)
   local f = { calls = {}, _scripts = {}, _events = {}, _attrs = {}, _shown = true, _name = name }
@@ -332,6 +346,40 @@ function fakes.units(map)
   end
   function handle.restore()
     for _, k in ipairs(UNIT_GLOBALS) do _G[k] = previous[k] end
+  end
+  return handle
+end
+
+local INPUT_GLOBALS = { "GetCursorPosition", "GetTime", "SetOverrideBindingClick", "ClearOverrideBindings",
+  "ClearCursor" }
+
+-- Installs the cursor, the clock and override bindings. Handle:
+--   setCursor(x, y)   what GetCursorPosition answers (screen pixels)
+--   setTime(t)        what GetTime answers (starts at 100)
+--   bindings[key] = { owner, priority, name, button } (SetOverrideBindingClick;
+--                     ClearOverrideBindings(owner) drops that owner's keys)
+--   cleared           how often ClearCursor ran
+--   restore()
+function fakes.input()
+  local handle = { bindings = {}, cleared = 0 }
+  local previous = {}
+  for _, k in ipairs(INPUT_GLOBALS) do previous[k] = rawget(_G, k) end
+  local cx, cy, now = 0, 0, 100
+  _G.GetCursorPosition = function() return cx, cy end
+  _G.GetTime = function() return now end
+  _G.SetOverrideBindingClick = function(owner, priority, key, name, button)
+    handle.bindings[key] = { owner = owner, priority = priority, name = name, button = button }
+  end
+  _G.ClearOverrideBindings = function(owner)
+    for key, b in pairs(handle.bindings) do
+      if b.owner == owner then handle.bindings[key] = nil end
+    end
+  end
+  _G.ClearCursor = function() handle.cleared = handle.cleared + 1 end
+  function handle.setCursor(x, y) cx, cy = x, y end
+  function handle.setTime(t) now = t end
+  function handle.restore()
+    for _, k in ipairs(INPUT_GLOBALS) do _G[k] = previous[k] end
   end
   return handle
 end

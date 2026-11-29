@@ -25,7 +25,24 @@ Theme.textures = {
   disc = "Interface\\AddOns\\AnotherBars\\Media\\Shapes\\Disc",
   -- The placeholder icon of Edit Mode samples.
   sampleIcon = "Interface\\Icons\\INV_Misc_QuestionMark",
+  -- Radial menu slots whose thing is unknown or whose API is missing (INV_Misc_QuestionMark).
+  unknownIcon = 134400,
+  -- Radial menu (tools/render_rings.py): the soft band under the ring line
+  -- (tinted panelTint) and a thin white circle outline (the ring lines).
+  ringBand = "Interface\\AddOns\\AnotherBars\\Media\\Rings\\Band",
+  ringLine = "Interface\\AddOns\\AnotherBars\\Media\\Rings\\Line",
+  -- The proc glow (tools/render_glow.py), tinted goldLine, in nine parts.
+  glow = "Interface\\AddOns\\AnotherBars\\Media\\Glow\\Halo",
 }
+
+-- The radial menu's aim wedge for n slots (360/n degrees pointing up,
+-- tools/render_rings.py), tinted goldLine and turned with SetRotation.
+function Theme.ringWedge(n)
+  n = math.floor(tonumber(n) or 1)
+  if n < 1 then n = 1 end
+  if n > 12 then n = 12 end
+  return "Interface\\AddOns\\AnotherBars\\Media\\Rings\\Wedge" .. n
+end
 
 Theme.fonts = {
   title = "GameFontNormal",
@@ -110,8 +127,10 @@ Theme.button = {
   -- the padding-0 bar frame's round edge: 5 px corners (APPROVED.md §6)
   barRoundEdgeSize = 10,
   iconCrop = 0.08,
-  glow = { out = 5, line = 2, outer = 10, outerAlpha = 0.75, inner = 8, innerAlpha = 0.6,
-    alphaLow = 0.55, alphaHigh = 1, scaleHigh = 1.06, period = 1.1 },
+  -- the proc glow (APPROVED.md §9): its frame is the button plus out + outer
+  -- px per side; the picture's corners (texMargin of it) are `slice` px
+  glow = { out = 5, outer = 10, slice = 24, texMargin = 0.375,
+    alphaLow = 0.55, alphaHigh = 1, period = 1.1 },
   badge = { size = 11, dot = 4, alphaLow = 0.7, alphaHigh = 1, period = 1.4 },
 }
 
@@ -282,5 +301,14 @@ function Theme.readableOn(color, fill, dim)
   if dim then return dark and DARK_DIM or LIGHT_DIM end
   return dark and DARK or LIGHT
 end
+
+-- The radial menu (docs/mockups/APPROVED.md §8). Sizes in px, tapTime in s.
+Theme.rings = {
+  slot = 32, gap = 20, minRadius = 66, hub = 34, deadZone = 20, tapTime = 0.25,
+  maxSlots = 12, buttonSize = 36, hubFont = 8, nameFont = 10, buttonFont = 9,
+  -- Where the ring line sits in the band texture (a share of its radius,
+  -- tools/render_rings.py BAND_LINE).
+  bandLine = 0.78,
+}
 
 ns.Theme = Theme

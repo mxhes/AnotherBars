@@ -27,6 +27,7 @@ function Settings.setSkin(id)
     ns.Skin.Button.relayoutAll()
     ns.Skin.Autocast.relayoutAll()
     if ns.Skin.TotemSlot then ns.Skin.TotemSlot.relayoutAll() end
+    if ns.UI.RingButtons then ns.UI.RingButtons.relayoutAll() end
   end)
   -- the edge width sets the padding-0 step
   if ns.BarModules and ns.BarModules.Common then ns.BarModules.Common.layoutAll() end
@@ -52,11 +53,14 @@ end
 
 -- UNVERIFIED (check in client): Settings.RegisterVerticalLayoutCategory,
 -- RegisterProxySetting, CreateDropdown, CreateControlTextContainer,
--- CreateCheckbox, RegisterAddOnCategory on Forever.
+-- CreateCheckbox, RegisterAddOnCategory on Forever; the layout as the second
+-- value of RegisterVerticalLayoutCategory, CreateSettingsButtonInitializer
+-- (name, button text, click, tooltip, search tags) and layout:AddInitializer.
 function Settings.register()
   local api = rawget(_G, "Settings")
   if type(api) ~= "table" or type(api.RegisterVerticalLayoutCategory) ~= "function" then return end
-  category = api.RegisterVerticalLayoutCategory("AnotherBars")
+  local layout
+  category, layout = api.RegisterVerticalLayoutCategory("AnotherBars")
   local types = api.VarType or {}
 
   local skin = api.RegisterProxySetting(category, "ANOTHERBARS_SKIN", types.String or "string", L["Skin"],
@@ -75,6 +79,14 @@ function Settings.register()
         function(v) if Settings.toggle(id, v) then ns.Util.say(L["Type /reload to apply"]) end end)
       api.CreateCheckbox(category, setting, L["Turns this bar's look on or off"])
     end
+  end
+
+  -- "Rings...": the radial menu's setup window (UI/RingSetup.lua)
+  local button = rawget(_G, "CreateSettingsButtonInitializer")
+  if type(button) == "function" and type(layout) == "table" and type(layout.AddInitializer) == "function" then
+    layout:AddInitializer(button(L["Rings"], L["Rings..."], function()
+      if ns.UI.RingSetup then ns.UI.RingSetup.open() end
+    end, L["Opens the radial menu setup"], true))
   end
   api.RegisterAddOnCategory(category)
 end

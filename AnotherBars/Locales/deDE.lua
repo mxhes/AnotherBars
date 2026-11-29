@@ -58,4 +58,55 @@ ns.Locale.register("deDE", {
   ["Show time left"] = "Restzeit zeigen",
   ["The time left on each totem"] = "Die Restzeit auf jedem Totem",
   ["Size of the time left"] = "Größe der Restzeit",
+
+  -- Radial menu (Skin/RingView.lua)
+  ["Drag something here or"] = "Etwas hierher ziehen oder",
+  ["Open setup"] = "Einrichtung öffnen",
+
+  -- Radial menu (Bars/Rings.lua)
+  ["Rings"] = "Ringe",
+  ["Rings don't open in combat."] = "Ringe öffnen sich nicht im Kampf.",
+
+  -- Radial menu (UI/RingButtons.lua)
+  ["Ring: %s"] = "Ring: %s",
+
+  -- Radial menu (UI/RingSetup.lua)
+  ["AnotherBars: Rings"] = "AnotherBars: Ringe",
+  ["+ New ring"] = "+ Neuer Ring",
+  ["Ring %d"] = "Ring %d",
+  ["Copy from character..."] = "Kopieren von...",
+  ["Rings are this character's."] = "Ringe gehören diesem Charakter.",
+  ["No other character has rings yet."] = "Noch kein anderer Charakter hat Ringe.",
+  ["Replace your rings with %s's?"] = "Deine Ringe durch die von %s ersetzen?",
+  ["Name"] = "Name",
+  ["Key"] = "Taste",
+  ["Clear"] = "Löschen",
+  ["Press a key"] = "Taste drücken",
+  ["Mouse %s"] = "Maus %s",
+  ["Already used by %s."] = "Schon von %s belegt.",
+  ["%s is bound to %s. Use it for this ring?"] = "%s ist mit %s belegt. Für diesen Ring nehmen?",
+  ["Show on-screen button (move it in Edit Mode)"] = "Knopf zeigen (im Bearbeitungsmodus verschieben)",
+  ["Slots (%d of %d)"] = "Plätze (%d von %d)",
+  ["... %d more"] = "... %d weitere",
+  ["+ Add slot"] = "+ Platz hinzufügen",
+  ["Delete ring"] = "Ring löschen",
+  ["Delete the ring \"%s\"?"] = "Den Ring \"%s\" löschen?",
+  ["Yes"] = "Ja",
+  ["No"] = "Nein",
+  ["Rings can't be set up in combat."] = "Ringe lassen sich im Kampf nicht einrichten.",
+
+  -- Radial menu (UI/RingPicker.lua)
+  ["Add to \"%s\""] = "Zu \"%s\" hinzufügen",
+  ["Mounts"] = "Reittiere",
+  ["Toys"] = "Spielzeug",
+  ["Items"] = "Items",
+  ["Spells"] = "Zauber",
+  ["Search"] = "Suche",
+  ["Add"] = "Hinzu",
+  ["Nothing found."] = "Nichts gefunden.",
+  ["Only what this character can use. Dragging works too."] = "Nur was dieser Charakter nutzen kann. Ziehen geht auch.",
+
+  -- Radial menu (UI/Settings.lua)
+  ["Rings..."] = "Ringe...",
+  ["Opens the radial menu setup"] = "Öffnet die Einrichtung des Ringmenüs",
 })

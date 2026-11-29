@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>AnotherBars mockup 8: Radial menu</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+@keyframes pulse { 0%, 100% { opacity: .55; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); } }
+.pulse { animation: pulse 1.1s ease-in-out infinite; }
+.cur { position: absolute; width: 0; height: 0; border-left: 7px solid #fff; border-top: 4px solid transparent; border-bottom: 4px solid transparent; transform: rotate(-60deg); filter: drop-shadow(1px 1px 0 #000); }
+.ui { position: absolute; box-sizing: border-box; font-family: "Friz Quadrata TT", "Palatino Linotype", Georgia, serif; font-size: 9px; color: #fff; white-space: nowrap; overflow: hidden; }
+</style></head>
+<body>
+<h1>Mockup 8: Radial menu</h1>
+<p class="lead">A ring opens around the cursor while its key is held; the slot in the direction of the mouse lights up and is used when the key is let go. Slots are the approved action button look (mockup 4) at 32 px. Three ring looks to pick from first (1-3, shown with 8 slots, the slot at the upper right aimed at); then, in the look Claude suggests, the states, a ring growing from 3 to 12 slots, the on-screen button and the setup menu. Pick a look; the rest follows it.</p>
+<div id="skins"></div>
+<div id="cells"></div>
+
+<div class="pick" id="pick">
+  <b>Approved (2026-11-29):</b> 1, slots on a ring line (Claude's pick), with the states, growing ring, empty ring, on-screen buttons and setup menu as shown.
+</div>
+
+<script src="kit.js"></script>
+<script src="buttons.js"></script>
+<script>
+const S = 32;
+const SLOTS = [
+  { i: 0, name: 'Swift Gryphon' }, { i: 1, name: 'Hearthstone', state: 'cd', cd: '12m' },
+  { i: 2, name: 'Brown Horse' }, { i: 3, name: 'Healing Potion', count: 7 },
+  { i: 4, name: 'Toy Train Set' }, { i: 5, name: 'Mana Biscuit', count: 20 },
+  { i: 6, name: 'Teleport: City' }, { i: 7, name: 'Sea Turtle', state: 'unusable' },
+  { i: 0, name: 'Fishing' }, { i: 1, name: 'Snowball', count: 3 }, { i: 2, name: 'Riding Crane' }, { i: 3, name: 'Bandage', count: 12 },
+];
+const radius = n => Math.max(66, Math.round((S + 20) * n / (2 * Math.PI)));
+const pos = (n, k, r, cx, cy) => { const a = -Math.PI / 2 + k * 2 * Math.PI / n; return [cx + r * Math.cos(a), cy + r * Math.sin(a), a]; };
+
+// Centre badge: the skin's ring lines around a panel disc, ring name inside.
+function hub(skin, cx, cy, label, d = 34) {
+  const r = K.ring(skin, cx, cy, d);
+  const inner = d - 2 * r.width;
+  return `<i class="portrait" style="left:${cx - inner / 2}px;top:${cy - inner / 2}px;width:${inner}px;height:${inner}px;background:${css(C.panel, .95)}"></i>` + r.html +
+    K.text(cx, cy - 6, label, { align: 'center', size: 8, color: C.gold });
+}
+// The aimed slot's name, under the hub.
+const aimName = (cx, cy, name) => K.text(cx, cy + 22, name, { align: 'center', size: 10 });
+
+// look: 'line' | 'disc' | 'bare'. opts: {n, aim, slots, plus, drag, cursor}
+function ring(skin, look, cx, cy, o = {}) {
+  const n = o.n || 8, t = n + (o.plus ? 1 : 0), r = radius(t), list = (o.slots || SLOTS).slice(0, n);
+  let back = '', front = '';
+  if (look === 'line') {
+    const lr = K.ring(skin, cx, cy, 2 * r + 2);
+    back += `<i class="portrait" style="left:${cx - r}px;top:${cy - r}px;width:${2 * r}px;height:${2 * r}px;background:radial-gradient(circle, ${css(C.panel, .0)} 45%, ${css(C.panel, .7)} 78%, ${css(C.panel, .0)} 100%)"></i>` + lr.html;
+  } else if (look === 'disc') {
+    const outer = 2 * r + S + 14, rr = K.ring(skin, cx, cy, outer);
+    back += `<i class="portrait" style="left:${cx - outer / 2}px;top:${cy - outer / 2}px;width:${outer}px;height:${outer}px;background:radial-gradient(circle, transparent 0 ${r - S / 2 - 8}px, ${css(C.panel, .92)} ${r - S / 2 - 7}px)"></i>` + rr.html +
+      K.ring(skin, cx, cy, 2 * (r - S / 2 - 7)).html;
+  }
+  if (o.aim != null && look !== 'bare') {
+    // a soft gold wedge toward the aimed slot
+    const a = (o.aim * 360 / n), w = 360 / n / 2;
+    const rad = look === 'disc' ? r + S / 2 + 6 : r + 4;
+    back += `<i class="portrait" style="left:${cx - rad}px;top:${cy - rad}px;width:${2 * rad}px;height:${2 * rad}px;background:conic-gradient(from ${a - w}deg, ${css(C.goldLine, .5)} 0 ${2 * w}deg, transparent ${2 * w}deg);-webkit-mask:radial-gradient(circle, transparent 0 19px, rgba(0,0,0,.9) 20px, rgba(0,0,0,.25) 100%);mask:radial-gradient(circle, transparent 0 19px, rgba(0,0,0,.9) 20px, rgba(0,0,0,.25) 100%)"></i>`;
+  }
+  if (o.aim != null && look === 'bare') {
+    const [x, y, ang] = pos(n, o.aim, r, cx, cy);
+    const len = r - S / 2 - 18;
+    front += `<i class="abs" style="left:${cx}px;top:${cy - 1}px;width:${len}px;height:2px;background:linear-gradient(to right, ${css(C.goldLine, .1)}, ${css(C.goldLine)});transform-origin:0 50%;transform:translateX(18px) rotate(0);transform:rotate(${ang}rad) translateX(18px);box-shadow:0 0 4px ${css(C.goldLine, .7)}"></i>`;
+  }
+  list.forEach((s, k) => {
+    const [x, y] = pos(t, k, r, cx, cy);
+    const aimed = o.aim === k;
+    const st = Object.assign({ key: '' }, s, aimed && !s.state ? { state: 'hover' } : {}, aimed ? { glow: 'pulse' } : {});
+    if (aimed && s.state) st.glow = 'pulse';
+    front += button(skin, x - S / 2, y - S / 2, S, st);
+  });
+  if (o.plus) {
+    const [x, y] = pos(t, n, r, cx, cy);
+    front += button(skin, x - S / 2, y - S / 2, S, { state: 'empty' }) + K.text(x, y - 10, '+', { align: 'center', size: 16, color: C.gold });
+  }
+  let mid = '';
+  if (o.hub !== false) mid = hub(skin, cx, cy, o.label || 'Travel');
+  if (o.aim != null) mid += aimName(cx, cy, list[o.aim].name);
+  const cur = o.cursor ? `<i class="cur" style="left:${o.cursor[0]}px;top:${o.cursor[1]}px"></i>` : '';
+  const drag = o.drag ? `<div class="abs" style="left:${o.drag[0]}px;top:${o.drag[1]}px;opacity:.85">${button(skin, 0, 0, 26, { i: 5 })}</div>` : '';
+  return back + front + mid + drag + cur;
+}
+const aimCursor = (n, k, cx, cy, d = 30) => { const [, , a] = pos(n, k, 1, 0, 0); return [cx + d * Math.cos(a), cy + d * Math.sin(a)]; };
+
+// --- small window widgets for the setup menu ---
+function btn(x, y, w, label, o = {}) {
+  const sel = o.sel ? `box-shadow:inset 0 0 0 1px ${css(C.goldLine)};` : `box-shadow:inset 0 0 0 1px ${css(C.border)};`;
+  return `<div class="ui" style="left:${x}px;top:${y}px;width:${w}px;height:${o.h || 16}px;line-height:${o.h || 16}px;text-align:center;background:${css(o.sel ? sc(C.buttonFill, 2.2) : C.buttonFill)};${sel}color:${o.sel ? css(C.gold) : '#fff'}">${label}</div>`;
+}
+function field(x, y, w, label, val, o = {}) {
+  return K.text(x, y + 3, label, { size: 9, color: C.hint }) +
+    `<div class="ui" style="left:${x + (o.lw || 52)}px;top:${y}px;width:${w}px;height:16px;line-height:16px;padding-left:4px;background:${css(C.inputFill)};box-shadow:inset 0 0 0 1px ${css(sc(C.border, .7))};color:${o.dim ? css(C.hint) : '#fff'}">${val}</div>`;
+}
+function check(x, y, label, on) {
+  return `<div class="ui" style="left:${x}px;top:${y + 2}px;width:11px;height:11px;background:${css(C.inputFill)};box-shadow:inset 0 0 0 1px ${css(C.border)}">${on ? `<i class="abs" style="left:2px;top:2px;width:7px;height:7px;background:${css(C.gold)}"></i>` : ''}</div>` + K.text(x + 16, y + 3, label, { size: 9 });
+}
+function row(skin, x, y, w, s, k, o = {}) {
+  return `<div class="ui" style="left:${x}px;top:${y}px;width:${w}px;height:22px;background:${css(o.sel ? sc(C.panel, 1.8) : C.panel, .6)};${o.sel ? `box-shadow:inset 0 0 0 1px ${css(C.goldLine, .7)}` : ''}"></div>` +
+    button(skin, x + 2, y + 2, 18, { i: s.i, state: s.state === 'unusable' ? 'unusable' : '' }) +
+    K.text(x + 26, y + 6, s.name, { size: 9, color: s.state === 'unusable' ? C.hint : null }) +
+    (o.tools ? btn(x + w - 58, y + 3, 16, '▲', { h: 16 }) + btn(x + w - 40, y + 3, 16, '▼', { h: 16 }) + btn(x + w - 22, y + 3, 16, '✕', { h: 16 }) : '') +
+    (o.add ? btn(x + w - 40, y + 3, 36, 'Add', { h: 16 }) : '');
+}
+function title(x, y, str) { return K.text(x, y, str, { size: 12, color: C.gold }); }
+
+function setup(skin) {
+  const W = 430, H = 300;
+  let h = K.panel(skin, { w: W, h: H, x: 0, y: 0, alpha: .96 });
+  h += title(12, 10, 'AnotherBars: Rings') + btn(W - 24, 8, 16, '✕');
+  h += K.rule(skin, 10, 30, W - 20);
+  // left: ring list
+  h += K.text(12, 38, 'Rings', { size: 9, color: C.hint });
+  h += btn(12, 52, 110, 'Travel', { sel: true }) + btn(12, 72, 110, 'Toys') + btn(12, 92, 110, 'Potions & food');
+  h += btn(12, 118, 110, '+ New ring');
+  h += btn(12, H - 46, 110, 'Copy from character...');
+  h += K.text(12, H - 24, 'Rings are this character\'s.', { size: 8, color: C.hint });
+  h += K.rule(skin, 132, 38, H - 48, true);
+  // right: chosen ring
+  const x0 = 144;
+  h += field(x0, 40, 140, 'Name', 'Travel');
+  h += field(x0, 62, 80, 'Key', 'Shift-F');
+  h += btn(x0 + 140, 62, 50, 'Clear');
+  h += check(x0, 84, 'Show on-screen button (move it in Edit Mode)', false);
+  h += K.text(x0, 106, 'Slots (8 of 12)', { size: 9, color: C.hint });
+  SLOTS.slice(0, 6).forEach((s, k) => { h += row(skin, x0, 120 + k * 24, W - x0 - 14, s, k, { tools: true, sel: k === 1 }); });
+  h += K.text(x0, 266, '... 2 more', { size: 8, color: C.hint });
+  h += btn(x0, 278, 90, '+ Add slot') + btn(x0 + 96, 278, 90, 'Delete ring');
+  return h;
+}
+function picker(skin) {
+  const W = 260, H = 300;
+  let h = K.panel(skin, { w: W, h: H, x: 0, y: 0, alpha: .96 });
+  h += title(12, 10, 'Add to "Travel"') + btn(W - 24, 8, 16, '✕');
+  h += btn(12, 32, 56, 'Mounts', { sel: true }) + btn(72, 32, 50, 'Toys') + btn(126, 32, 50, 'Items') + btn(180, 32, 50, 'Spells');
+  h += field(12, 56, 186, 'Search', 'gry', { lw: 40 });
+  const found = [{ i: 0, name: 'Swift Gryphon' }, { i: 2, name: 'Ebon Gryphon' }, { i: 4, name: 'Golden Gryphon' }, { i: 6, name: 'Snowy Gryphon' }, { i: 1, name: 'Armored Gryphon' }, { i: 7, name: 'Gryphon (can\'t fly here)', state: 'unusable' }];
+  found.forEach((s, k) => { h += row(skin, 12, 80 + k * 24, W - 24, s, k, { add: true }); });
+  h += K.text(12, H - 24, 'Only what this character can use. Dragging works too.', { size: 8, color: C.hint });
+  return h;
+}
+function hint(skin, cx, cy) {
+  return hub(skin, cx, cy, 'Toys') + K.panel(skin, { x: cx - 92, y: cy + 26, w: 184, h: 46, alpha: .95 }) +
+    K.text(cx, cy + 34, 'Drag something here or', { align: 'center', size: 9 }) + `<div class="abs" style="left:${cx - 45}px;top:${cy + 48}px">${btn(0, 0, 90, 'Open setup')}</div>`;
+}
+function onScreen(skin) {
+  // the optional ring button: approved button look, the ring's first slot icon, ring name under it
+  let h = button(skin, 20, 20, 36, { i: 0, key: 'S-F' }) + K.text(38, 60, 'Travel', { align: 'center', size: 9 });
+  h += button(skin, 90, 20, 36, { i: 4, key: '' }) + K.text(108, 60, 'Toys', { align: 'center', size: 9 });
+  return h;
+}
+
+K.page({ zoom: 1.5, variants: [
+  { title: '1. Slots on a ring line (Claude\'s pick)', note: 'The slots sit on one circle drawn in the skin\'s ring lines over a faint dark band; a soft gold wedge points from the centre to the aimed slot, which shows the approved hover edge and gold pulse. The centre badge names the ring; the aimed slot\'s name is under it. Light: you still see the world through the middle.',
+    w: 260, h: 250, render: s => ring(s, 'line', 130, 120, { aim: 1, cursor: aimCursor(8, 1, 130, 120) }) },
+  { title: '2. Disc', note: 'A full skinned donut panel behind the slots (outer and inner ring lines); the gold wedge fills the aimed part of the donut. Reads most like a menu, covers the most of the screen.',
+    w: 260, h: 250, render: s => ring(s, 'disc', 130, 120, { aim: 1, cursor: aimCursor(8, 1, 130, 120) }) },
+  { title: '3. Bare buttons', note: 'Only the buttons, no ring or band; a gold line runs from the centre toward the aimed slot. The least art, but the ring shape is only implied.',
+    w: 260, h: 250, render: s => ring(s, 'bare', 130, 120, { aim: 1, cursor: aimCursor(8, 1, 130, 120) }) },
+  { title: 'States (look 1)', note: 'Left: nothing aimed yet (mouse in the dead zone at the centre). Middle: a greyed slot aimed (Sea Turtle, can\'t be used here: it lights up but using it does nothing). Right: dragging an item onto the ring, the "+" slot shows at the next place.',
+    w: 760, h: 250, render: s => ring(s, 'line', 125, 120, { cursor: [128, 118] }) +
+      ring(s, 'line', 380, 120, { aim: 7, cursor: aimCursor(8, 7, 380, 120) }) +
+      ring(s, 'line', 635, 120, { n: 5, plus: true, label: 'Toys', drag: [650, 30], cursor: [664, 38] }) },
+  { title: 'Growing ring (look 1): 3, 6 and 12 slots', note: 'The circle widens as slots are added so the slots never touch; 12 is the most.',
+    w: 760, h: 270, render: s => ring(s, 'line', 110, 130, { n: 3, aim: 0 }) + ring(s, 'line', 320, 130, { n: 6, aim: 2 }) + ring(s, 'line', 600, 130, { n: 12, aim: 4 }) },
+  { title: 'Empty ring and on-screen buttons', note: 'An empty ring shows only its badge and a hint with a button to the setup menu. On-screen ring buttons (off by default, one per ring, moved in Edit Mode): the approved button look with the ring\'s first slot as icon, its key in the corner and the ring name under it.',
+    w: 420, h: 150, render: s => hint(s, 110, 50) + `<div class="abs" style="left:250px;top:30px">${onScreen(s)}</div>` },
+  { title: 'Setup menu and picker', note: 'Left: the setup menu (rings on the left, the chosen ring on the right: name, key, the on-screen button toggle, its slots with up / down / remove). Right: "+ Add slot" opens the picker with Mounts / Toys / Items / Spells tabs and a search box. Both in the skin\'s panel; the window look follows the skin like the rest of the suite.',
+    w: 720, h: 310, render: s => `<div class="abs" style="left:5px;top:5px">${setup(s)}</div><div class="abs" style="left:450px;top:5px">${picker(s)}</div>` },
+]});
+</script>
+</body></html>

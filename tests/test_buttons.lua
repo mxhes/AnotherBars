@@ -341,6 +341,23 @@ h.test("framed overlays stay inside the icon", function()
   cleanup()
 end)
 
+-- The approved smooth gold pulse (APPROVED.md §9): one pre-drawn picture in
+-- nine parts (no middle), breathing in brightness only.
+h.test("the glow is the smooth halo picture in eight parts, no size change", function()
+  local ns, _, cleanup = setup()
+  local b = button("ActionButton1")
+  ns.Skin.Button.skin(b, OPTS)
+  local glow = ns.Skin.Button.state(b).glow
+  h.eq(#glow.parts, 8)
+  for _, t in ipairs(glow.parts) do
+    h.eq(t._texture, ns.Theme.textures.glow)
+    h.eq(t._color, { ns.Theme.colors.goldLine[1], ns.Theme.colors.goldLine[2], ns.Theme.colors.goldLine[3], 1 })
+  end
+  h.eq(glow.scale, nil)
+  h.eq(ns.Theme.button.glow.scaleHigh, nil)
+  cleanup()
+end)
+
 h.test("framed glow sits around the icon", function()
   local ns, _, cleanup = setup()
   ns.DB.profile().skin = "slate"

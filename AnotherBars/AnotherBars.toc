@@ -16,8 +16,12 @@ Core/Theme.lua
 Core/Look.lua
 Core/Fade.lua
 Core/Totems.lua
+Core/Rings.lua
 Core/Reactive.lua
 Core/DB.lua
+Core/RingStore.lua
+Core/RingSlot.lua
+Core/RingCatalog.lua
 Core/Modules.lua
 Core/Combat.lua
 Core/Options.lua
@@ -32,6 +36,7 @@ Skin/Base.lua
 Skin/Button.lua
 Skin/Autocast.lua
 Skin/TotemSlot.lua
+Skin/RingView.lua
 Skin/Art.lua
 Skin/BarFrame.lua
 Skin/Fade.lua
@@ -41,10 +46,14 @@ Bars/ActionBar.lua
 Bars/Stance.lua
 Bars/Pet.lua
 Bars/Totem.lua
+Bars/Rings.lua
+UI/RingButtons.lua
 EditMode/Panel.lua
 EditMode/Snap.lua
 EditMode/Glue.lua
 EditMode/System.lua
 UI/Settings.lua
+UI/RingSetup.lua
+UI/RingPicker.lua
 Core/Core.lua
 Boot.lua

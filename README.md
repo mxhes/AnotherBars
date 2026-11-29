@@ -41,9 +41,42 @@ In development. What works so far:
   sample totems: drag it where you want it (its place is kept per Edit Mode
   layout) and click it for its settings: Button shading; Show time left and
   Font size; Opacity out of combat and Full on mouse-over.
+- **Rings.** A ring is a radial menu of up to 12 mounts, toys, items or
+  spells around the cursor, each ring on a key of its own.
+  - **Opening and aiming:** hold the ring's key; the ring opens around the
+    cursor. Move the mouse toward a slot (it lights up and its name shows
+    in the middle) and let go of the key: that slot is used and the ring
+    closes. Let go near the middle and nothing is used.
+  - **Tap:** a short tap of the key leaves the ring open. Click a slot to
+    use it; Escape or a click outside closes the ring.
+  - **Filling:** drag a spell, item, mount or toy from your spell book,
+    bags, mount journal or toy box onto an open ring: on a slot it swaps
+    (the old one goes on the cursor), on the "+" slot it is added. Drag a
+    slot off the ring to take it out. Filling while you hold the key uses
+    nothing when you let go: the ring stays open as after a tap. Slots you
+    can't use right now are greyed.
+  - **Setup** (`/abars rings`, the "Rings..." button in the settings, or
+    "Open setup" on an empty ring): your rings on the left ("+ New ring"),
+    the chosen ring on the right: its name, its key (click the key field
+    and press a key, with Shift, Ctrl or Alt if you like, or mouse button
+    3, 4 or 5 over the field; Escape cancels, "Clear" takes the key off),
+    "Show on-screen button", its slots with up / down / remove, "+ Add
+    slot" and "Delete ring" (asks first). A key that another ring has is
+    refused; a key the game already uses for something asks first.
+    "+ Add slot" opens a list with tabs Mounts, Toys, Items and Spells and
+    a search box; Add puts the slot at the end and the list stays open.
+  - **On-screen button:** a ring can also have a button on screen (off by
+    default) showing its first slot, key and name; click it to open the
+    ring. Move it in Edit Mode.
+  - **Copy:** rings belong to the character. "Copy from character..." lists
+    your other characters with rings; picking one replaces this
+    character's rings with a copy (after asking). Keys are not copied.
+  - **Combat:** rings don't open in combat (a short message says so), an
+    open ring closes when combat starts, and so do the setup windows.
 - **Settings** (`/abars`, or the Settings button in Edit Mode): the skin
-  for all bars (Classic, Forge, Slate) and which bars wear the
-  look. Turning a bar off brings Blizzard's look back after a `/reload`.
+  for all bars (Classic, Forge, Slate), which bars wear the look and the
+  "Rings..." button. Turning a bar off brings Blizzard's look back after a
+  `/reload`.
 - `/abars version` prints the version.
 
 The design is in `docs/superpowers/specs/`.

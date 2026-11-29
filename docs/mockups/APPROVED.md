@@ -50,6 +50,7 @@ Shared rules (all mockups):
 - Proc glow: **1, Gold pulse**: a halo 5 px outside the button (2 px
   `goldLine` line, 10 px outer glow at 75%, 8 px inner glow at 60%) that
   breathes between 55% and 100% opacity and 100-106% size, 1.1 s per cycle.
+  Drawn smooth since 2026-11-29 (§9: one rounded picture, brightness only).
 
 ## 5. Totem bar (`5-resources.html`, totem part)
 
@@ -97,3 +98,43 @@ Shared rules (all mockups):
 - The pet bar uses the approved button look (§4) at Blizzard's pet button
   size; toggled commands / stances (Attack, Defensive, ...) use the approved
   active state.
+
+## 8. Radial menu (`8-radial.html`)
+
+- Ring look: **1, slots on a ring line** (Claude's pick). Slots are the
+  approved action button (§4) at 32 px, spread evenly on one circle (first
+  slot at the top, clockwise). The circle is the skin's ring lines (as the
+  portrait ring) over a faint dark band (`panelTint`, fading in and out
+  around the line, ~70% at its strongest).
+- Radius grows with the slot count: at least 66 px, else (slot size + 20) x
+  slots / 2 pi, so slots never touch; 12 slots at most.
+- Centre badge: a 34 px disc (`panelTint`) in the skin's ring lines with
+  the ring name in `gold` 8 pt; the aimed slot's name under it, white 10 pt.
+- Aimed slot: a soft `goldLine` wedge (50% at the centre side, fading
+  outward, cut out around the badge) from the centre toward the slot; the
+  slot shows the approved hover state plus the gold pulse glow (§4). A
+  greyed slot (unusable) is drawn as the unusable tint and still lights up
+  when aimed.
+- Dead zone: nothing aimed, no wedge, no name.
+- Dragging onto a ring: a "+" slot (empty slot look, gold "+") takes the
+  next place and the ring spreads to make room.
+- Empty ring: the badge plus a small panel "Drag something here or" with an
+  "Open setup" button.
+- On-screen ring button: the approved button at 36 px, the ring's first
+  slot as icon, the key in the hotkey corner, the ring name under it (9 pt).
+- Setup menu and picker: our own windows in the skin's panel, as drawn
+  (ring list left, chosen ring right with name, key, button toggle and slot
+  rows with up / down / remove; picker with Mounts / Toys / Items / Spells
+  tabs, search box, rows with an Add button).
+
+## 9. Smooth glow (`9-glow.html`)
+
+- Approved 2026-11-29: **1, the gold pulse drawn smooth**. Replaces the
+  drawing of the §4 proc glow (the look stays the gold pulse); used on the
+  action bars and on the aimed slot of a radial menu ring (§8).
+- One pre-drawn picture with rounded corners: a 2 px `goldLine` line 3-5 px
+  outside the button, a soft glow outside it (75%, fading to 0 at 15 px out)
+  and inside it (60%, gone about 10 px in). Cut into nine parts so it fits
+  any button size; the middle stays empty.
+- Breathes in brightness only, 55% to 100%, 1.1 s per cycle; no size change
+  (the old 100-106% size pulse is dropped: it made the edges shimmer).

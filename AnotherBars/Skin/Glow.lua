@@ -1,48 +1,71 @@
 local ADDON, ns = ...
 
--- The approved proc glow (APPROVED.md §4, gold pulse): a halo 5 px outside
--- the button: a 2 px goldLine line with a 10 px outer and an 8 px inner soft
--- glow, breathing between 55% and 100% opacity and 100-106% size, 1.1 s per
--- cycle. Our own frame on top of the button; Blizzard's spell alert is set to
--- alpha 0 while ours shows.
+-- The approved proc glow (APPROVED.md §9, the gold pulse of §4 drawn
+-- smooth): one pre-drawn picture (Theme.textures.glow, tools/render_glow.py)
+-- with a rounded 2 px goldLine line 3-5 px outside the button, a soft glow
+-- outside and inside it. Cut into nine parts so it fits any button size: the
+-- four corners stay as drawn, the edges stretch, the middle is left out. It
+-- breathes in brightness only (55% to 100%, 1.1 s per cycle); no size change,
+-- so the edges stay sharp. Also the aimed slot of a radial menu ring. Our own
+-- frame on top of the button; Blizzard's spell alert is set to alpha 0 while
+-- ours shows.
 ns.Skin = ns.Skin or {}
 local Glow = {}
 Glow.__index = Glow
 
+-- UNVERIFIED (check in client): SetTexCoord on our textures; a TGA with
+-- alpha tinted by SetVertexColor; an Alpha animation with BOUNCE.
 function Glow.attach(button, level)
   local T, D = ns.Theme, ns.Skin.Draw
   local g = T.button.glow
   local frame = CreateFrame("Frame", nil, button)
   frame:SetFrameLevel(level or 1)
-  local c = T.colors.goldLine
-  local outer = D.strips(frame, "BACKGROUND")
-  D.placeStrips(outer, frame, 0, g.outer, c, g.outerAlpha, false)
-  local line = D.rect(frame, "BORDER")
-  D.placeRect(line, frame, g.outer, g.line)
-  D.tintAll(line, c)
-  local inner = D.strips(frame, "BACKGROUND", 1)
-  D.placeStrips(inner, frame, g.outer + g.line, g.inner, c, g.innerAlpha, true)
+  local m, n = g.texMargin, 1 - g.texMargin
+  local parts = {}
+  -- one part: texture coordinates left, right, top, bottom
+  local function part(l, r, t, b)
+    local tex = frame:CreateTexture(nil, "ARTWORK")
+    tex:SetTexture(T.textures.glow)
+    D.tint(tex, T.colors.goldLine, 1)
+    tex:SetTexCoord(l, r, t, b)
+    parts[#parts + 1] = tex
+    return tex
+  end
+  local function corner(point, l, r, t, b)
+    local tex = part(l, r, t, b)
+    tex:SetSize(g.slice, g.slice)
+    tex:SetPoint(point, frame, point, 0, 0)
+    return tex
+  end
+  local tl = corner("TOPLEFT", 0, m, 0, m)
+  local tr = corner("TOPRIGHT", n, 1, 0, m)
+  local bl = corner("BOTTOMLEFT", 0, m, n, 1)
+  local br = corner("BOTTOMRIGHT", n, 1, n, 1)
+  -- the edges between the corners (the middle stays empty)
+  local function edge(a, b, l, r, t, bt)
+    local tex = part(l, r, t, bt)
+    tex:SetPoint("TOPLEFT", a[1], a[2], 0, 0)
+    tex:SetPoint("BOTTOMRIGHT", b[1], b[2], 0, 0)
+  end
+  edge({ tl, "TOPRIGHT" }, { tr, "BOTTOMLEFT" }, m, n, 0, m)
+  edge({ bl, "TOPRIGHT" }, { br, "BOTTOMLEFT" }, m, n, n, 1)
+  edge({ tl, "BOTTOMLEFT" }, { bl, "TOPRIGHT" }, 0, m, m, n)
+  edge({ tr, "BOTTOMLEFT" }, { br, "TOPRIGHT" }, n, 1, m, n)
 
-  -- UNVERIFIED (check in client): Alpha / Scale animations with BOUNCE.
   local group = frame:CreateAnimationGroup()
   group:SetLooping("BOUNCE")
   local alpha = group:CreateAnimation("Alpha")
   alpha:SetFromAlpha(g.alphaLow)
   alpha:SetToAlpha(g.alphaHigh)
   alpha:SetDuration(g.period / 2)
-  local scale = group:CreateAnimation("Scale")
-  scale:SetScaleFrom(1, 1)
-  scale:SetScaleTo(g.scaleHigh, g.scaleHigh)
-  scale:SetOrigin("CENTER", 0, 0)
-  scale:SetDuration(g.period / 2)
   frame:Hide()
-  local glow = setmetatable({ frame = frame, group = group, button = button }, Glow)
+  local glow = setmetatable({ frame = frame, group = group, button = button, parts = parts }, Glow)
   Glow.place(glow, 0)
   return glow
 end
 
 -- Places the glow around the button shrunk by `inset` px on every side (at
--- padding 0 the icon's edge, so the glow sits 5 px out from the icon).
+-- padding 0 the icon's edge, so the line sits 3-5 px out from the icon).
 function Glow.place(glow, inset)
   local g = ns.Theme.button.glow
   local pad = g.out + g.outer - (inset or 0)

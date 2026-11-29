@@ -28,5 +28,9 @@ globals = {
 read_globals = {
   "InCombatLockdown", "CreateFrame", "geterrorhandler", "hooksecurefunc",
   "LibStub", "Enum", "C_AddOns", "CreateColor", "GetTime",
-  "CreateFont", "UIParent", "EditModeManagerFrame", "GetTotemInfo",
+  "CreateFont", "UnitName", "GetRealmName", "UIParent", "EditModeManagerFrame", "GetTotemInfo",
+  "C_MountJournal", "C_ToyBox", "C_Item", "C_Container", "C_Spell", "C_SpellBook",
+  "GetCursorInfo", "PlayerHasToy", "IsSpellKnown", "issecretvalue",
+  "SetOverrideBindingClick", "ClearOverrideBindings", "GetCursorPosition", "ClearCursor",
+  "GetBindingAction", "GetBindingName", "StaticPopup_Show",
 }
