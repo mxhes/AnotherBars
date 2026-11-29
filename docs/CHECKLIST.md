@@ -6,17 +6,17 @@ What still has to be confirmed in the client, and the release steps.
 
 ### Micro menu and bag bar
 
-- [ ] UNVERIFIED: `Enum.EditModeSystem.MicroMenu` and `.Bags` exist; clicking the micro menu and the bag bar in Edit Mode shows Hide bar and Opacity below Blizzard's settings (`Bars/Blizzard.lua`).
-- [ ] UNVERIFIED: the frames are `MicroMenuContainer` (or `MicroMenu`) and `BagsBar`; Hide bar hides the whole bar, Opacity 40 makes it see-through.
-- [ ] A hidden bar stays hidden after opening and closing bags, the character pane, the spellbook, a zone change and a `/reload`; it catches no clicks where it was.
-- [ ] B, C, P and the other keys still open bags and panels while the bars are hidden.
-- [ ] In Edit Mode both bars show fully; leaving Edit Mode hides them again or sets the opacity again.
-- [ ] Turning Hide bar off brings the bar back without a `/reload`.
-- [ ] No Lua errors; no `AnotherBars` lines in the taint log after opening Edit Mode and a fight.
+- [x] `Enum.EditModeSystem.MicroMenu` and `.Bags` exist; clicking the micro menu and the bag bar in Edit Mode shows Hide bar and Opacity below Blizzard's settings (`Bars/Blizzard.lua`).
+- [x] the frames are `MicroMenuContainer` (or `MicroMenu`) and `BagsBar`; Hide bar hides the whole bar, Opacity 40 makes it see-through.
+- [x] A hidden bar stays hidden after opening and closing bags, the character pane, the spellbook, a zone change and a `/reload`; it catches no clicks where it was.
+- [x] B, C, P and the other keys still open bags and panels while the bars are hidden.
+- [x] In Edit Mode both bars show fully; leaving Edit Mode hides them again or sets the opacity again.
+- [x] Turning Hide bar off brings the bar back without a `/reload`.
+- [x] No Lua errors; no `AnotherBars` lines in the taint log after opening Edit Mode and a fight.
 
 Results:
 
-- (not run yet)
+- 2026-11-29: **pass** (all checks, confirmed by the player).
 
 ### Smooth glow
 
