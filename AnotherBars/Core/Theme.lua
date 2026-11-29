@@ -49,8 +49,6 @@ end
 
 -- Font files: the game font (Classic, Forge, Slate) and Inter (Modern,
 -- copied from AnotherLedger with its license). Read a skin's with Theme.fontOf.
--- UNVERIFIED (check in client): FontString:SetFont and Font:SetFont with the
--- addon's Inter .ttf draw (works in AnotherLedger and AnotherHUD).
 Theme.fontFiles = {
   game = "Fonts\\FRIZQT__.TTF",
   inter = "Interface\\AddOns\\AnotherBars\\Media\\Fonts\\Inter-Regular.ttf",
