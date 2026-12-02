@@ -147,3 +147,30 @@ Shared rules (all mockups):
   any button size; the middle stays empty.
 - Breathes in brightness only, 55% to 100%, 1.1 s per cycle; no size change
   (the old 100-106% size pulse is dropped: it made the edges shimmer).
+
+## 10. Blizzard skin (`10-blizzard.html`)
+
+- Approved 2026-12-02 (also published as a private page for the player).
+  A fifth skin, **Blizzard**, shared by name, palette and fonts with
+  AnotherHUD and AnotherLedger.
+- **Buttons: Blizzard's own art as it is.** On the action, stance and pet
+  bars we stop hiding and restyling anything: Blizzard's icon frame, icon
+  mask, empty slot, hover, pressed, checked, flash, cooldown (swipe, edge,
+  numbers), range / mana / usable tints, hotkey / count / macro fonts and
+  the pet autocast overlay stay as Blizzard draws them.
+- **Padding 0: Blizzard frames touch.** No bar frame of ours; each button
+  keeps its own Blizzard frame and the buttons sit edge to edge.
+- **Proc glow: Blizzard's own proc animation** (the loop flipbook), played
+  by us from the reactive / buff lists. If its atlas is missing on Forever:
+  the §9 smooth pulse tinted Blizzard yellow `ffd100`.
+- **Totem bar:** the same Blizzard button art on our slots, the time left
+  under the icon in Blizzard's small white font, **no drain bar**.
+- Radial menu: slots in the Blizzard button art; ring lines, band and
+  wedge stay our pictures, tinted in the shared palette (bronze `8c6b3e`,
+  gold `e6c35c`). The setup windows in Blizzard templates get their own
+  mockup later.
+- Shared palette (AnotherHUD's "blizzard" table): panelTint `1a1612`
+  (0.92), panelBorder `8c6b3e`, goldLine `c9a24a`, gold `e6c35c`,
+  Blizzard yellow `ffd100`, ink `ffffff`, hint `9a948a`, buttonFill
+  `8a2b12`, selected `1f3c6e`, inputFill `0e0c0a`. Fonts: `Fonts\FRIZQT__.TTF`
+  for texts, `Fonts\ARIALN.TTF` for numbers.
