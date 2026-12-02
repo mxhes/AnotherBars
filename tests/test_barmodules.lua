@@ -310,3 +310,25 @@ h.test("create and a setting apply the bar's fade", function()
   h.eq(got, { { "bar2", { fadeAlpha = 100, fadeMouseover = true } }, { "bar2", { fadeAlpha = 50, fadeMouseover = true } } })
   client.restore()
 end)
+
+h.test("Blizzard padding 0 packs edge to edge without a bar frame", function()
+  local ns = load()
+  ns.DB.profile().skin = "blizzard"
+  local packed, framed = {}, {}
+  ns.Layout.repack = function(id, spacing) packed[#packed + 1] = spacing end
+  ns.Layout.reset = function() end
+  ns.Skin.BarFrame.apply = function(id, on) framed[#framed + 1] = on end
+  ns.Skin.Art.apply = function() end
+  ns.Options.set("bar2", "ownPadding", true)
+  ns.Options.set("bar2", "padding", 0)
+  ns.BarModules.Common.layout("bar2")
+  h.eq(packed[#packed], 0); h.eq(framed[#framed], false)
+  ns.Options.set("bar2", "padding", 3)
+  ns.BarModules.Common.layout("bar2")
+  h.eq(packed[#packed], 3)
+  -- other skins still overlap the edges at padding 0 and draw the frame
+  ns.DB.profile().skin = "slate"
+  ns.Options.set("bar2", "padding", 0)
+  ns.BarModules.Common.layout("bar2")
+  h.eq(packed[#packed], 1 - 2 * ns.Look.edgeWidth("thin")); h.eq(framed[#framed], true)
+end)
