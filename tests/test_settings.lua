@@ -17,7 +17,7 @@ h.test("skin choices follow the skin order", function()
   local ns = load()
   h.eq(ns.UI.Settings.skinChoices(), {
     { value = "modern", label = "Modern" }, { value = "classic", label = "Classic" }, { value = "forge", label = "Forge" },
-    { value = "slate", label = "Slate" } })
+    { value = "slate", label = "Slate" }, { value = "blizzard", label = "Blizzard" } })
 end)
 
 h.test("a new profile uses Modern", function()

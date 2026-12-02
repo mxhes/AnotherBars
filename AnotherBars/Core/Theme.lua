@@ -53,6 +53,20 @@ Theme.fontFiles = {
   game = "Fonts\\FRIZQT__.TTF",
   inter = "Interface\\AddOns\\AnotherBars\\Media\\Fonts\\Inter-Regular.ttf",
   interSemiBold = "Interface\\AddOns\\AnotherBars\\Media\\Fonts\\Inter-SemiBold.ttf",
+  -- Blizzard's number font (Arial Narrow).
+  number = "Fonts\\ARIALN.TTF",
+}
+
+-- Blizzard's action button art (APPROVED.md §10): the Blizzard skin draws
+-- our own slots (totem bar, radial menu) and the proc glow with these.
+-- UNVERIFIED (check in client): every name on Forever.
+Theme.atlas = {
+  frame = "UI-HUD-ActionBar-IconFrame",
+  mask = "UI-HUD-ActionBar-IconFrame-Mask",
+  slot = "UI-HUD-ActionBar-IconFrame-Slot",
+  hover = "UI-HUD-ActionBar-IconFrame-Mouseover",
+  down = "UI-HUD-ActionBar-IconFrame-Down",
+  procLoop = "UI-HUD-ActionBar-Proc-Loop-Flipbook",
 }
 
 Theme.fonts = {
@@ -149,6 +163,10 @@ Theme.button = {
   glow = { out = 5, outer = 10, slice = 24, texMargin = 0.375,
     alphaLow = 0.55, alphaHigh = 1, period = 1.1 },
   badge = { size = 11, dot = 4, alphaLow = 0.7, alphaHigh = 1, period = 1.4 },
+  -- Blizzard skin: Blizzard's proc loop flipbook, its frame grid, one cycle
+  -- in s, and its size as a factor of the button (centered on it).
+  -- UNVERIFIED (check in client): rows / columns / frames and the scale.
+  procFlipbook = { rows = 6, columns = 5, frames = 30, duration = 1, scale = 1.4 },
 }
 
 -- The ring line shades (outside in) of the round border (AnotherHUD).
@@ -195,7 +213,7 @@ end
 
 -- The choices of each part, in option order.
 Theme.skinParts = {
-  border = { "rounded", "round", "bevel", "thin" },
+  border = { "rounded", "round", "bevel", "thin", "native" },
   buttons = { "bronze", "raised", "flat" },
   lines = { "gold", "groove", "plain" },
 }
@@ -209,17 +227,28 @@ local POLARIS = {
   buttonEdgeHover = "80d1ff", inputFill = "161b2a", tipTitle = "e6ba66", tipLabel = "ccbd9e",
   glow = "e6ba66", hoverFill = "80d1ff",
 }
-local function polaris()
+-- The Blizzard palette (APPROVED.md §10, shared with AnotherHUD and
+-- AnotherLedger): dark charcoal panel, bronze edge, gold trim and titles,
+-- Blizzard yellow for hover and the proc glow.
+local BLIZZARD = {
+  panelTint = "1a1612", panelBorder = "8c6b3e", goldLine = "c9a24a", divider = "c9a24a", gold = "e6c35c",
+  tipTitle = "ffd100", buttonEdgeHover = "ffd100", glow = "ffd100", hint = "9a948a", buttonFill = "8a2b12",
+  buttonEdge = "8c6b3e", inputFill = "0e0c0a", hoverFill = "ffd100",
+}
+-- Leather plus the overrides of `hexes` (alpha kept, except `alphas`).
+local function derive(hexes, alphas)
   local out = {}
   for k, c in pairs(Theme.colors) do
     local copy = { c[1], c[2], c[3], c[4] }
-    local hex = POLARIS[k]
+    local hex = hexes[k]
     if hex then copy[1], copy[2], copy[3] = Theme.hexToRGB(hex) end
+    if alphas and alphas[k] then copy[4] = alphas[k] end
     out[k] = copy
   end
   return out
 end
-Theme.palettes = { leather = Theme.colors, polaris = polaris() }
+Theme.palettes = { leather = Theme.colors, polaris = derive(POLARIS),
+  blizzard = derive(BLIZZARD, { panelTint = 0.92 }) }
 
 -- Skins by id; Theme.skinOrder is the order of the choice list. Modern is
 -- the default of new profiles, Classic the fallback for unknown saved ids.
@@ -234,8 +263,12 @@ Theme.skins = {
     lines = "groove", listBox = true, palette = "leather", font = Theme.fontFiles.game },
   slate = { id = "slate", label = "Slate", border = "thin", buttons = "flat",
     lines = "plain", listBox = false, palette = "leather", font = Theme.fontFiles.game },
+  -- Blizzard (APPROVED.md §10): native = Blizzard's own button art stays as
+  -- it is (Look.native); our own slots borrow it (Theme.atlas).
+  blizzard = { id = "blizzard", label = "Blizzard", native = true, border = "native", ringShades = { 0.35, 1, 1 },
+    buttons = "flat", lines = "plain", listBox = false, palette = "blizzard", font = Theme.fontFiles.game },
 }
-Theme.skinOrder = { "modern", "classic", "forge", "slate" }
+Theme.skinOrder = { "modern", "classic", "forge", "slate", "blizzard" }
 
 -- The palette of a skin (a Theme.skins entry); leather for nil or unknown.
 function Theme.colorsOf(skin)

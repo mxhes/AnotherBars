@@ -4,10 +4,10 @@ local function load()
   return h.load({ "Core/Util.lua", "Core/Theme.lua" })
 end
 
-h.test("theme has the four skins, Modern first, no Gilded", function()
+h.test("theme has the five skins, Modern first, no Gilded", function()
   local Theme = load().Theme
   h.eq(Theme.skins.gilded, nil)
-  h.eq(Theme.skinOrder, { "modern", "classic", "forge", "slate" })
+  h.eq(Theme.skinOrder, { "modern", "classic", "forge", "slate", "blizzard" })
   for _, id in ipairs(Theme.skinOrder) do
     h.eq(type(Theme.skins[id]), "table", id)
     h.eq(Theme.skins[id].id, id)
@@ -154,4 +154,27 @@ h.test("Polaris texts are readable on its panel", function()
     local c = P[k]
     h.eq(T.contrast(c[1], c[2], c[3], P.panelTint[1], P.panelTint[2], P.panelTint[3]) >= T.MIN_TEXT_CONTRAST, true, k)
   end
+end)
+
+h.test("the Blizzard skin and palette", function()
+  local T = load().Theme
+  local s = T.skins.blizzard
+  h.eq(s.label, "Blizzard"); h.eq(s.native, true); h.eq(s.palette, "blizzard")
+  h.eq(s.font, T.fontFiles.game)
+  h.eq(T.skinOrder[#T.skinOrder], "blizzard")
+  local C = T.colorsOf(s)
+  h.eq(T.colorToHex(C.panelTint), "1a1612"); h.eq(C.panelTint[4], 0.92)
+  h.eq(T.colorToHex(C.panelBorder), "8c6b3e"); h.eq(T.colorToHex(C.gold), "e6c35c")
+  h.eq(T.colorToHex(C.goldLine), "c9a24a"); h.eq(T.colorToHex(C.glow), "ffd100")
+  h.eq(T.colorToHex(C.hint), "9a948a"); h.eq(T.colorToHex(C.buttonFill), "8a2b12")
+  h.eq(T.colorToHex(C.inputFill), "0e0c0a"); h.eq(T.colorToHex(C.tipTitle), "ffd100")
+  h.eq(T.colorToHex(C.buttonEdgeHover), "ffd100")
+  h.eq(C.hoverFill[4], T.colors.hoverFill[4])
+  h.eq(T.colorToHex(T.colors.panelTint), "261a0f") -- leather untouched
+  h.eq(T.fontFiles.number, "Fonts\\ARIALN.TTF")
+  h.eq(T.atlas, { frame = "UI-HUD-ActionBar-IconFrame", mask = "UI-HUD-ActionBar-IconFrame-Mask",
+    slot = "UI-HUD-ActionBar-IconFrame-Slot", hover = "UI-HUD-ActionBar-IconFrame-Mouseover",
+    down = "UI-HUD-ActionBar-IconFrame-Down", procLoop = "UI-HUD-ActionBar-Proc-Loop-Flipbook" })
+  h.eq(T.button.procFlipbook, { rows = 6, columns = 5, frames = 30, duration = 1, scale = 1.4 })
+  h.eq(T.ringShades(s), { 0.35, 1, 1 })
 end)
