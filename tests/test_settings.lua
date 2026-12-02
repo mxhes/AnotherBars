@@ -88,3 +88,20 @@ h.test("a skin change re-runs the bars' layout", function()
   ns.UI.Settings.setSkin("slate")
   h.eq(n, 1)
 end)
+
+h.test("crossing into or out of Blizzard asks for a reload", function()
+  local ns = load()
+  local n = 0
+  ns.Skin.Button.relayoutAll = function() n = n + 1 end
+  ns.Skin.Autocast.relayoutAll = function() end
+  local ok, reload = ns.UI.Settings.setSkin("slate")
+  h.eq(ok, true); h.eq(reload, false); h.eq(n, 1)
+  ok, reload = ns.UI.Settings.setSkin("blizzard")
+  h.eq(ok, true); h.eq(reload, true); h.eq(n, 1)
+  h.eq(ns.DB.profile().skin, "blizzard")
+  -- until the reload the bars keep the look they were drawn in
+  h.eq(ns.Look.skin().id, "slate"); h.eq(ns.Look.native(), false)
+  ok, reload = ns.UI.Settings.setSkin("modern")
+  h.eq(ok, true); h.eq(reload, false)
+  h.eq(ns.DB.profile().skin, "modern"); h.eq(ns.Look.skin().id, "modern")
+end)

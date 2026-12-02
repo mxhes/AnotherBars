@@ -104,3 +104,14 @@ h.test("hover edges light in buttonEdgeHover of the skin", function()
   ns.DB.profile().skin = "slate"
   h.eq(Look.edges("thin", true)[2].color, T.scaleColor(T.colors.buttonEdgeHover, 1))
 end)
+
+h.test("native skin: no frame, no edge", function()
+  local ns = load()
+  ns.DB.profile().skin = "blizzard"
+  h.eq(ns.Look.native(), true)
+  h.eq(ns.Look.edgeWidth("native"), 0)
+  h.eq(ns.Look.framed(true, 0), false)
+  ns.DB.profile().skin = "classic"
+  h.eq(ns.Look.native(), false)
+  h.eq(ns.Look.framed(true, 0), true)
+end)
