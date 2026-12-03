@@ -105,3 +105,12 @@ h.test("crossing into or out of Blizzard asks for a reload", function()
   h.eq(ok, true); h.eq(reload, false)
   h.eq(ns.DB.profile().skin, "modern"); h.eq(ns.Look.skin().id, "modern")
 end)
+
+h.test("final: the Skin dropdown shows the saved pick while the old one is pinned", function()
+  local ns = load()
+  ns.Skin.Button.relayoutAll = function() end
+  ns.Skin.Autocast.relayoutAll = function() end
+  ns.UI.Settings.setSkin("blizzard")
+  h.eq(ns.Look.skin().id, "modern")
+  h.eq(ns.UI.Settings.chosenSkin(), "blizzard")
+end)

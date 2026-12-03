@@ -487,3 +487,17 @@ h.test("proc in Blizzard: the flipbook when the atlas exists, else the yellow pu
     cleanup()
   end)
 end)
+
+h.test("final: a flipbook that fails to build falls back to the pulse", function()
+  fakes.withGlobals({ C_Texture = { GetAtlasInfo = function(a) return { file = a } end } }, function()
+    local ns, _, cleanup = setup()
+    ns.DB.profile().skin = "blizzard"
+    ns.Skin.ProcFlipbook.attach = function() error("no FlipBook here") end
+    local b = button("ActionButton1")
+    ns.Skin.Button.skin(b, OPTS)
+    local st = ns.Skin.Button.state(b)
+    h.eq(st.native, true)
+    h.eq(st.glow.kind ~= "flipbook", true)
+    cleanup()
+  end)
+end)

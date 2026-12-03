@@ -43,6 +43,14 @@ function Settings.setSkin(id)
   return true, false
 end
 
+-- The skin the player picked (the profile's), even while the bars stay
+-- drawn in the old one until a /reload (Look.pin).
+function Settings.chosenSkin()
+  local id = ns.DB.profile().skin
+  if type(id) == "string" and ns.Theme.skins[id] then return id end
+  return ns.Look.skin().id
+end
+
 -- Turns a bar's look on (skinned now) or off. Returns true when the change
 -- needs a /reload (the skin can't be taken off live).
 function Settings.toggle(id, on)
@@ -73,7 +81,7 @@ function Settings.register()
   local types = api.VarType or {}
 
   local skin = api.RegisterProxySetting(category, "ANOTHERBARS_SKIN", types.String or "string", L["Skin"],
-    "modern", function() return ns.Look.skin().id end, function(v)
+    "modern", function() return Settings.chosenSkin() end, function(v)
       local _, reload = Settings.setSkin(v)
       if reload then ns.Util.say(L["Type /reload to apply"]) end
     end)

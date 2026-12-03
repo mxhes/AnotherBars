@@ -155,13 +155,10 @@ h.test("Blizzard totem slot: icon frame atlas, no drain bar, time under the icon
   local A = ns.Theme.atlas
   local S = ns.Skin.TotemSlot
   local st = S.create(holder, inner, 1)
-  local hl, pushed
-  st.button.SetHighlightAtlas = function(_, a) hl = a end
-  st.button.SetPushedAtlas = function(_, a) pushed = a end
   S.layout(st, {})
   h.eq(st.frameArt._atlas, A.frame); h.eq(st.frameArt._shown, true)
   h.eq(st.icon._masks[1]._atlas, A.mask)
-  h.eq(hl, A.hover); h.eq(pushed, A.down)
+  h.eq(st.hoverArt._atlas, A.hover); h.eq(st.downArt._atlas, A.down)
   h.eq(st.time._fontObject, "GameFontHighlightSmall")
   local p = st.time._points[1]
   h.eq({ p[1], p[2], p[3], p[4], p[5] }, { "TOP", st.button, "BOTTOM", 0, -ns.Totems.TIME_GAP })
@@ -173,5 +170,23 @@ h.test("Blizzard totem slot: icon frame atlas, no drain bar, time under the icon
   h.eq(st.drain._shown, false)
   S.layout(st, { timeText = false })
   h.eq(st.time._alpha, 0)
+  cleanup()
+end)
+
+h.test("final: Blizzard totem hover and pressed art sit above the icon", function()
+  local ns, holder, inner, _, cleanup = setup()
+  ns.DB.profile().skin = "blizzard"
+  local A = ns.Theme.atlas
+  local S = ns.Skin.TotemSlot
+  local st = S.create(holder, inner, 1)
+  S.layout(st, {})
+  S.layout(st, {}) -- a second layout hooks nothing twice
+  h.eq(st.hoverArt._atlas, A.hover); h.eq(st.downArt._atlas, A.down)
+  h.eq(st.hoverArt._shown, false); h.eq(st.downArt._shown, false)
+  local b = st.button
+  b:GetScript("OnEnter")(b); h.eq(st.hoverArt._shown, true)
+  b:GetScript("OnMouseDown")(b); h.eq(st.downArt._shown, true)
+  b:GetScript("OnMouseUp")(b); h.eq(st.downArt._shown, false)
+  b:GetScript("OnLeave")(b); h.eq(st.hoverArt._shown, false)
   cleanup()
 end)

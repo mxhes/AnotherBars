@@ -147,7 +147,7 @@ end
 -- Blizzard skin (APPROVED.md §10): Blizzard's icon frame, mask, empty
 -- slot, hover and pressed art; the time under the icon in Blizzard's small
 -- white font; no drain bar.
--- UNVERIFIED (check in client): SetHighlightAtlas / SetPushedAtlas on our
+-- UNVERIFIED (check in client): HookScript OnEnter / OnMouseDown on our
 -- secure button, the GameFontHighlightSmall font object.
 function TotemSlot.layoutNative(st, opts)
   local A, Dr, Tot = T().atlas, D(), ns.Totems
@@ -157,8 +157,19 @@ function TotemSlot.layoutNative(st, opts)
   st.emptyFill:SetVertexColor(1, 1, 1, 1)
   Dr.inset(st.emptyFill, st.emptyFrame, 0)
   Dr.showAll(st.emptyEdge, false)
-  if b.SetHighlightAtlas then b:SetHighlightAtlas(A.hover) end
-  if b.SetPushedAtlas then b:SetPushedAtlas(A.down) end
+  -- hover and pressed art on our front frame (above the icon), driven by
+  -- the button's mouse scripts; hooked once
+  if not st.hoverArt then
+    st.hoverArt = st.front:CreateTexture(nil, "OVERLAY", nil, 2)
+    st.downArt = st.front:CreateTexture(nil, "OVERLAY", nil, 1)
+    st.hoverArt:Hide(); st.downArt:Hide()
+    b:HookScript("OnEnter", function() st.hoverArt:Show() end)
+    b:HookScript("OnLeave", function() st.hoverArt:Hide(); st.downArt:Hide() end)
+    b:HookScript("OnMouseDown", function() st.downArt:Show() end)
+    b:HookScript("OnMouseUp", function() st.downArt:Hide() end)
+  end
+  st.hoverArt:SetAtlas(A.hover); st.hoverArt:SetAllPoints(st.front)
+  st.downArt:SetAtlas(A.down); st.downArt:SetAllPoints(st.front)
   st.time:SetFontObject("GameFontHighlightSmall")
   st.time:SetTextColor(1, 1, 1, 1)
   st.time:ClearAllPoints()

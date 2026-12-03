@@ -69,7 +69,11 @@ end
 -- smooth pulse in the skin's glow color.
 function Glow.attachFor(button, level)
   local F = ns.Skin.ProcFlipbook
-  if ns.Look.native() and F and F.available() then return F.attach(button, level) end
+  if ns.Look.native() and F and F.available() then
+    -- a client without the FlipBook animation: the pulse instead
+    local ok, glow = pcall(F.attach, button, level)
+    if ok and glow then return glow end
+  end
   return Glow.attach(button, level)
 end
 
