@@ -4,6 +4,7 @@
 ## Version: @project-version@
 ## Author: Maximilian Henjes
 ## X-Website: https://github.com/mxhes/AnotherBars
+## X-Curse-Project-ID: 1821066
 ## SavedVariables: AnotherBarsDB
 ## SavedVariablesPerCharacter: AnotherBarsCharDB
 ## OptionalDeps: LibStub, CallbackHandler-1.0, LibEditMode
