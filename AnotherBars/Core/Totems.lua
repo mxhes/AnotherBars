@@ -15,10 +15,16 @@ function Totems.offset(i)
   return (i - 1) * (Totems.SIZE + Totems.GAP)
 end
 
--- The holder's width and height: the slots and the drain bars under them.
-function Totems.holderSize()
+-- Blizzard skin: the time text under a slot (gap and line height, px).
+Totems.TIME_GAP = 1
+Totems.TIME_HEIGHT = 12
+
+-- The holder's width and height: the slots and the drain bars under them;
+-- `native` (Blizzard skin): the time text under them instead.
+function Totems.holderSize(native)
   local n = Totems.SLOTS
-  return n * Totems.SIZE + (n - 1) * Totems.GAP, Totems.SIZE + Totems.DRAIN_GAP + Totems.DRAIN
+  local under = native and (Totems.TIME_GAP + Totems.TIME_HEIGHT) or (Totems.DRAIN_GAP + Totems.DRAIN)
+  return n * Totems.SIZE + (n - 1) * Totems.GAP, Totems.SIZE + under
 end
 
 -- Whether a slot holds a totem. A secret flag counts as up: it can't be

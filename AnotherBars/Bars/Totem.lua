@@ -90,7 +90,7 @@ local function create(spec)
   end
   local Tot = ns.Totems
   holder = CreateFrame("Frame", "AnotherBarsTotemBar", UIParent)
-  holder:SetSize(Tot.holderSize())
+  holder:SetSize(Tot.holderSize(ns.Look.native()))
   inner = CreateFrame("Frame", nil, holder)
   inner:SetAllPoints(holder)
   local o = slotOpts()

@@ -148,3 +148,30 @@ h.test("Modern: the time text in Inter and amber", function()
   h.eq(ns.Theme.colorToHex(st.time._textColor), "e6ba66")
   cleanup()
 end)
+
+h.test("Blizzard totem slot: icon frame atlas, no drain bar, time under the icon", function()
+  local ns, holder, inner, _, cleanup = setup()
+  ns.DB.profile().skin = "blizzard"
+  local A = ns.Theme.atlas
+  local S = ns.Skin.TotemSlot
+  local st = S.create(holder, inner, 1)
+  local hl, pushed
+  st.button.SetHighlightAtlas = function(_, a) hl = a end
+  st.button.SetPushedAtlas = function(_, a) pushed = a end
+  S.layout(st, {})
+  h.eq(st.frameArt._atlas, A.frame); h.eq(st.frameArt._shown, true)
+  h.eq(st.icon._masks[1]._atlas, A.mask)
+  h.eq(hl, A.hover); h.eq(pushed, A.down)
+  h.eq(st.time._fontObject, "GameFontHighlightSmall")
+  local p = st.time._points[1]
+  h.eq({ p[1], p[2], p[3], p[4], p[5] }, { "TOP", st.button, "BOTTOM", 0, -ns.Totems.TIME_GAP })
+  S.clear(st)
+  h.eq(st.emptyFill._atlas, A.slot); h.eq(st.emptyFill._shown, true)
+  S.set(st, "icon-file", fakes.secret())
+  h.eq(st.drain._shown, false)
+  S.sample(st, { icon = "x", text = "1:00", fill = 0.5 })
+  h.eq(st.drain._shown, false)
+  S.layout(st, { timeText = false })
+  h.eq(st.time._alpha, 0)
+  cleanup()
+end)
