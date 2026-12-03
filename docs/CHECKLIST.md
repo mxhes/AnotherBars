@@ -4,6 +4,19 @@ What still has to be confirmed in the client, and the release steps.
 
 ## Open checks
 
+### Other addons (pre-release)
+
+One session with all of these on, next to AnotherHUD and AnotherLedger: Polestar, Mastercraft, OpenMap, TradeSkillMaster, Details!, Plater, Spoken, Deadly Boss Mods, BetterBags, Questie. Then each line.
+
+- [ ] Action Bars 1-8, Stance, Pet and totem bars in combat: casts, keybinds, cooldowns, range tints and procs work as with the other addons off.
+- [ ] BetterBags opened and closed in combat (bag key and bag bar): no "action blocked" message, bars keep working.
+- [ ] Bag bar Hide bar and Opacity with BetterBags: a hidden bag bar stays hidden after opening and closing BetterBags; B and the bag keys still open BetterBags; Opacity 40 still applies.
+- [ ] Mastercraft fishing mode: when it hides the UI, the bars hide with it or stay usable; leaving it brings them back as set (fading, padding, skin); no Lua error.
+- [ ] A Deadly Boss Mods boss fight with Plater nameplates: bars, radial menu and the proc glow work; DBM's timer bars don't cover the bars at their default spots.
+- [ ] After the session: BugSack empty, and no `AnotherBars` lines in `Logs\taint.log` (written on logout / `/reload`).
+
+Results:
+
 ### Blizzard skin
 
 Checked in the client 2026-12-03, all but the totem bar (needs a Shaman).
