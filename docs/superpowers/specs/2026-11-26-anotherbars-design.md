@@ -5,7 +5,7 @@ Date: 2026-11-26. Status: approved by the player on 2026-11-26.
 ## Intent
 
 The player runs their own UI suite on WoW Forever: **AnotherLedger**
-(`D:\GitRepos\LootLedger`), **AnotherHUD** (`D:\GitRepos\AnotherHUD`: unit
+(`D:\GitRepos\AnotherLedger`), **AnotherHUD** (`D:\GitRepos\AnotherHUD`: unit
 frames, class resource bar, XP / Reputation; it does not touch action bars),
 **AnotherBars** (this addon) and a minimap addon later. AnotherBars is the
 action bar part. The goal of the first release: the player's old UI addon
