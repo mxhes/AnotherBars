@@ -83,3 +83,17 @@ h.test("Modern: a 2 px ring in Polaris, amber dot", function()
   h.eq(ns.Theme.colorToHex(badge.halo._color), "e6ba66")
   client.restore()
 end)
+
+h.test("Blizzard: no badge, Blizzard's autocast art keeps its alpha", function()
+  local client = fakes.client()
+  local ns = h.load(FILES)
+  ns.db, ns.chardb = ns.DB.init(nil, nil)
+  ns.DB.profile().skin = "blizzard"
+  local b = fakes.frame("PetActionButton1")
+  b.AutoCastOverlay = fakes.frame()
+  h.eq(ns.Skin.Autocast.attach(b, fakes.frame()), nil)
+  h.eq(b.AutoCastOverlay._alpha, nil)
+  ns.Skin.Autocast.set(b, true, true) -- no badge: nothing happens
+  ns.Skin.Autocast.relayoutAll()
+  client.restore()
+end)
