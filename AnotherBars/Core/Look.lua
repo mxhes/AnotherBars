@@ -11,11 +11,26 @@ local ROUND_SHADES = { 0.35, 1, 1 }
 local SHADING = { Bronze = "bronze", Raised = "raised", Flat = "flat" }
 
 -- The skin of the active profile; Classic when missing or unknown.
+-- The skin the bars stay drawn in until a /reload (a switch into or out of
+-- a native skin: UI/Settings.lua); nil = the profile's.
+local pinned
+
 function Look.skin()
   local T = ns.Theme
+  if pinned and T.skins[pinned] then return T.skins[pinned] end
   local profile = ns.DB and ns.db and ns.DB.profile()
   local id = profile and profile.skin
   return (type(id) == "string" and T.skins[id]) or T.skins.classic
+end
+
+-- Keeps Look.skin() on skin `id` for this session (nil: follow the profile).
+function Look.pin(id)
+  pinned = id
+end
+
+-- Whether the active skin keeps Blizzard's own button art (Blizzard).
+function Look.native()
+  return Look.skin().native == true
 end
 
 -- The palette and font file of the active skin (Theme.colorsOf / fontOf).
@@ -28,8 +43,9 @@ function Look.font()
 end
 
 -- Whether a bar uses the padding-0 look (one bar frame, APPROVED.md §6).
+-- Never in a native skin: its buttons touch, each in Blizzard's own frame.
 function Look.framed(ownPadding, padding)
-  return ownPadding == true and padding == 0
+  return ownPadding == true and padding == 0 and not Look.native()
 end
 
 -- The edge lines of a button: { inset, color } outside in, on the active

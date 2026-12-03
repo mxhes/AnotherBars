@@ -225,3 +225,22 @@ h.test("a skin switch repaints the wedge, slot glow and texts", function()
   h.eq(view.name._font[1], ns.Theme.fontFiles.inter)
   cleanup()
 end)
+
+h.test("Blizzard ring slot: icon frame and hover atlases, Blizzard's cooldown", function()
+  local ns, _, cleanup = setup()
+  ns.DB.profile().skin = "blizzard"
+  local A = ns.Theme.atlas
+  local V = ns.Skin.RingView
+  local view = V.create(UIParent)
+  local st = view.slots[1]
+  local cdCalls = {}
+  st.cooldown.SetCountdownFont = function() cdCalls[#cdCalls + 1] = "font" end
+  st.cooldown.SetSwipeColor = function() cdCalls[#cdCalls + 1] = "swipe" end
+  V.layout(view, ringOf(1), {})
+  h.eq(st.frameArt._atlas, A.frame)
+  h.eq(st.hoverFill._atlas, A.hover)
+  h.eq(st.icon._masks[1]._atlas, A.mask)
+  h.eq(st.count._fontObject, "NumberFontNormal")
+  h.eq(cdCalls, {})
+  cleanup()
+end)

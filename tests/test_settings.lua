@@ -17,7 +17,7 @@ h.test("skin choices follow the skin order", function()
   local ns = load()
   h.eq(ns.UI.Settings.skinChoices(), {
     { value = "modern", label = "Modern" }, { value = "classic", label = "Classic" }, { value = "forge", label = "Forge" },
-    { value = "slate", label = "Slate" } })
+    { value = "slate", label = "Slate" }, { value = "blizzard", label = "Blizzard" } })
 end)
 
 h.test("a new profile uses Modern", function()
@@ -87,4 +87,30 @@ h.test("a skin change re-runs the bars' layout", function()
   ns.BarModules.Common.layoutAll = function() n = n + 1 end
   ns.UI.Settings.setSkin("slate")
   h.eq(n, 1)
+end)
+
+h.test("crossing into or out of Blizzard asks for a reload", function()
+  local ns = load()
+  local n = 0
+  ns.Skin.Button.relayoutAll = function() n = n + 1 end
+  ns.Skin.Autocast.relayoutAll = function() end
+  local ok, reload = ns.UI.Settings.setSkin("slate")
+  h.eq(ok, true); h.eq(reload, false); h.eq(n, 1)
+  ok, reload = ns.UI.Settings.setSkin("blizzard")
+  h.eq(ok, true); h.eq(reload, true); h.eq(n, 1)
+  h.eq(ns.DB.profile().skin, "blizzard")
+  -- until the reload the bars keep the look they were drawn in
+  h.eq(ns.Look.skin().id, "slate"); h.eq(ns.Look.native(), false)
+  ok, reload = ns.UI.Settings.setSkin("modern")
+  h.eq(ok, true); h.eq(reload, false)
+  h.eq(ns.DB.profile().skin, "modern"); h.eq(ns.Look.skin().id, "modern")
+end)
+
+h.test("final: the Skin dropdown shows the saved pick while the old one is pinned", function()
+  local ns = load()
+  ns.Skin.Button.relayoutAll = function() end
+  ns.Skin.Autocast.relayoutAll = function() end
+  ns.UI.Settings.setSkin("blizzard")
+  h.eq(ns.Look.skin().id, "modern")
+  h.eq(ns.UI.Settings.chosenSkin(), "blizzard")
 end)

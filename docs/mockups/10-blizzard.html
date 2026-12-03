@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blizzard Skin Mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Roboto+Condensed:wght@500;700&family=Marcellus&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a design review sheet from the game's own UI: calm, exact, labelled.
+   IDEA: the stock Blizzard action bar on a dark game-world desk, beside today's Modern skin.
+   PICTURE: two full bar stacks (bars 1-2, stance, pet, totem) and a state strip, drawn at game size.
+   COLOUR and TYPE: WoW Forever charcoal-brown, bronze trim, Blizzard yellow titles; Friz-like serif for labels, Arial Narrow for numbers.
+   LAYOUT: title, the two stacks side by side (stacked on phones), state strip, then the asset table. */
+:root{color-scheme:dark;--bg:#100d0b;--panel:#15120f;--inset:#1e1a16;--bronze:#8c6a3a;--trim:#c9a24a;--gold:#e6c35c;--yellow:#ffd100;--ink:#f2ede4;--dim:#9d9d9d;--sel:#1f3c6e;--red:#8a2b12;
+  --fz:'Friz Quadrata TT','Friz Quadrata',Marcellus,Georgia,serif;--an:'Arial Narrow','Roboto Condensed',sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--fz);overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(4vw,16px);max-width:1320px;margin:0 auto}
+h1{font-size:clamp(30px,4vw,46px);line-height:1.05;margin:0 0 10px;color:var(--gold);font-weight:400;text-wrap:balance}
+h2{font-size:24px;color:var(--gold);font-weight:400;margin:0 0 12px}
+p{max-width:72ch;margin:0 0 10px}.dim{color:var(--dim)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px}
+@media(max-width:1280px){.cols{grid-template-columns:minmax(0,1fr)}}
+.scene{border:1px solid #3a2e20;border-radius:6px;background:radial-gradient(120% 80% at 50% 0%,#3b3024 0%,#211b15 55%,#120f0c 100%);padding:18px 14px 20px;box-shadow:inset 0 0 0 1px #000,0 6px 20px #0008}
+.scene h3{margin:0 0 4px;font-weight:400;font-size:20px;color:var(--gold)}
+.scene .sub{font-size:13px;color:var(--dim);margin-bottom:14px}
+.lbl{font-size:13px;color:var(--dim);margin:12px 0 5px}
+.row{display:flex;gap:4px;flex-wrap:nowrap}.row.wrap{flex-wrap:wrap}
+.fit{overflow-x:auto;padding:8px 8px 10px;margin:-8px}
+.main{display:flex;align-items:flex-end;gap:6px}
+.cap{flex:none;width:44px;height:58px;border:1px dashed #8c6a3a99;border-radius:8px 8px 2px 2px;color:#c9a24acc;font:11px/1.15 var(--fz);display:grid;place-items:center;text-align:center;padding:2px}
+/* buttons */
+.b{position:relative;flex:none;cursor:pointer}
+.b .ic{position:absolute;inset:0;background-size:cover}
+.b .t{position:absolute;color:#fff;white-space:nowrap;pointer-events:none;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000}
+/* Modern (current default) */
+.m{border-radius:4px;background:#1c2234;box-shadow:inset 0 0 0 1px #3a4566,0 1px 2px #0009}
+.m .ic{inset:1px;border-radius:3px}
+.m .t{font-family:Inter,sans-serif}
+.m:hover,.m.hover{box-shadow:inset 0 0 0 1px #80d1ff,0 1px 2px #0009}
+.m:hover::after,.m.hover::after{content:"";position:absolute;inset:1px;background:#80d1ff29;border-radius:3px}
+.m:active .ic,.m.pressed .ic{filter:brightness(.7)}
+.m.active::after{content:"";position:absolute;inset:1px;border-radius:3px;box-shadow:inset 0 0 0 2px #e6ba66,inset 0 0 6px 1px #e6ba6699}
+.m.empty .ic{background:#1c2234bf!important;box-shadow:inset 0 0 6px #000c}
+.m .cd{color:#e6ba66}
+.m.proc::before{content:"";position:absolute;inset:-5px;border-radius:8px;box-shadow:0 0 0 2px #e6ba66,0 0 10px 4px #e6ba66bf,inset 0 0 8px 2px #e6ba6699;animation:pulse 1.1s ease-in-out infinite alternate}
+@keyframes pulse{from{opacity:.55}to{opacity:1}}
+.badge{position:absolute;left:2px;top:2px;width:11px;height:11px;border-radius:50%;background:#1c2234;box-shadow:0 0 0 2px #3a4566;z-index:3}
+.badge.on::after{content:"";position:absolute;left:3.5px;top:3.5px;width:4px;height:4px;border-radius:50%;background:#e6ba66;box-shadow:0 0 4px #e6ba66;animation:pulse 1.4s ease-in-out infinite alternate}
+/* Blizzard: retail IconFrame look (drawn by Blizzard in game; approximated here) */
+.z{border-radius:5px;background:#0b0a09}
+.z .ic{inset:1px;border-radius:5px}
+.z::after{content:"";position:absolute;inset:0;border-radius:5px;pointer-events:none;
+  box-shadow:0 0 0 1px #000d,inset 0 0 0 1px #0a0908,inset 0 0 0 2.5px #4a443b,inset 0 0 0 3px #1b1814,inset 0 1px 0 3px #6c6455,inset 0 0 5px 3px #0007}
+.z .t{font-family:var(--an);font-weight:500}
+.z .t.mac{font-family:var(--fz);font-weight:400}
+.z:hover::after,.z.hover::after{box-shadow:0 0 0 1px #000d,inset 0 0 0 2px #ffe9a6,inset 0 0 6px 3px #ffd10066}
+.z:active .ic,.z.pressed .ic{inset:3px;filter:brightness(.78)}
+.z:active::after,.z.pressed::after{box-shadow:0 0 0 1px #000d,inset 0 0 0 3px #15120f,inset 0 0 0 4px #5b5346,inset 0 0 8px 4px #000a}
+.z.active::after{box-shadow:0 0 0 1px #000d,inset 0 0 0 2px #ffd100,inset 0 0 7px 3px #ffd10080}
+.z.empty .ic{background:radial-gradient(#1a1714,#0b0a09)!important;box-shadow:inset 0 0 8px #000}
+.z .cd{color:#fff;font-family:var(--fz)}
+.z.proc::before{content:"";position:absolute;inset:-7px;border-radius:10px;padding:4px;
+  background:conic-gradient(from var(--a,0deg),#fff6c8,#ffd100 12%,#b8860b00 22%,#ffd100 35%,#fff6c8 48%,#ffd100 60%,#b8860b00 72%,#ffd100 85%,#fff6c8);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;filter:drop-shadow(0 0 4px #ffd100);animation:spin 1.6s linear infinite}
+.z.auto::before{content:"";position:absolute;inset:-2px;border-radius:7px;padding:2px;z-index:3;
+  background:repeating-conic-gradient(from var(--a,0deg),#ffe27a 0 6deg,transparent 6deg 14deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;filter:drop-shadow(0 0 2px #ffd100);animation:spin 3s linear infinite}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes spin{to{--a:360deg}}
+.swipe{position:absolute;inset:1px;border-radius:4px}
+.range .ic::after,.mana .ic::after{content:"";position:absolute;inset:0;mix-blend-mode:multiply;border-radius:inherit}
+.range .ic::after{background:#cc1a1a}.mana .ic::after{background:#8080ff}
+.unusable .ic{filter:grayscale(1) brightness(.45)}
+.totem{display:flex;gap:4px}
+.tslot{display:flex;flex-direction:column;align-items:center;gap:3px}
+.drain{height:3px;border-radius:1px;background:#0007;overflow:hidden}
+.drain i{display:block;height:100%}
+.tt{font-size:11px}
+/* states */
+.states{display:grid;grid-template-columns:110px repeat(10,minmax(54px,1fr));gap:10px 6px;align-items:center;margin-top:14px;min-width:720px}
+.states .h{font-size:12px;color:var(--dim);text-align:center;line-height:1.2}
+.states .k{font-size:15px;color:var(--gold)}
+.states .c{display:grid;place-items:center;padding:6px 0}
+.note{font-size:13px;color:var(--dim);margin-top:10px}
+/* table */
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}
+th{color:var(--gold);font-weight:400;text-align:left;border-bottom:1px solid var(--bronze);padding:8px 8px}
+td{border-bottom:1px solid #2b241c;padding:8px;vertical-align:top}
+td code{font:13px/1.4 Consolas,monospace;color:#e8dcc0;overflow-wrap:anywhere}
+tr.grp td{color:var(--gold);background:var(--inset);font-size:14px}
+.tag{display:inline-block;font:12px/1.4 Inter,sans-serif;padding:1px 7px;border-radius:9px;white-space:nowrap}
+.ok{background:#1f3c6e;color:#cfe0ff}.uv{background:#4a3a14;color:#ffd979}.no{background:#5a1e10;color:#ffc2b0}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:14px;margin-top:8px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--dim)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="band">
+  <h1>AnotherBars: the Blizzard skin, mockup</h1>
+  <p>Left: <b>Modern</b>, today's default. Right: <b>Blizzard</b>. On Forever the stock bars already wear retail's own button art (your screenshot with the gryphons), so the Blizzard skin keeps Blizzard's own frame, highlight, pressed, checked, cooldown, tints, fonts, proc and autocast art instead of covering it. Our padding, fading, totem bar and radial menu stay.</p>
+  <p><b style="color:var(--gold);font-weight:400">Decided:</b> Blizzard's button art as is; shared palette with AnotherHUD and AnotherLedger; padding 0 = Blizzard frames touch; proc = Blizzard's own animation (yellow pulse if missing); totem bar without the drain bar.</p>
+  <p class="dim" style="font-size:14px">The Blizzard side is drawn by hand to show the idea; in game Blizzard's own textures are used, so it will look exactly like your stock bars. Hover and click the buttons to see hover and pressed. Icons are placeholders.</p>
+
+  <div class="cols">
+    <section class="scene"><h3>Modern (current default)</h3><div class="sub">Polaris colours, Inter, rounded 1 px edge</div><div id="modern"></div></section>
+    <section class="scene"><h3>Blizzard (new)</h3><div class="sub">Blizzard's own button art, Friz Quadrata and Arial Narrow</div><div id="blizz"></div></section>
+  </div>
+</div>
+
+<div class="band" style="padding-top:0">
+  <h2>Button states, side by side</h2>
+  <div class="fit"><div class="states" id="states"></div></div>
+  <p class="note">Blizzard proc: Blizzard's own gold flipbook. Forever never sends the proc signal, so AnotherBars would play Blizzard's picture itself from its own spell list (as the gold pulse does today).</p>
+</div>
+
+<div class="band" style="padding-top:0">
+  <h2>What each part uses</h2>
+  <div class="legend"><span><span class="tag ok">Blizzard</span> Blizzard already draws it on Forever, we stop hiding it</span><span><span class="tag uv">check in client</span> Blizzard asset, name not confirmed on Forever</span><span><span class="tag no">no Blizzard asset</span> our own fallback</span></div>
+  <table class="stack"><thead><tr><th>Element</th><th>Blizzard asset</th><th>Status</th></tr></thead><tbody id="tbl"></tbody></table>
+</div>
+
+<script>
+{
+const icons=[[28,'45% 40%'],[200,'50% 30%'],[0,'40% 45%'],[280,'55% 40%'],[120,'45% 55%'],[45,'50% 50%'],[180,'35% 35%'],[330,'60% 45%'],[90,'50% 40%'],[250,'40% 60%'],[15,'55% 50%'],[160,'45% 45%']];
+const ib=i=>{const[h,a]=icons[i%icons.length];return`radial-gradient(circle at ${a},hsl(${h},90%,85%) 0 8%,hsl(${h},80%,55%) 30%,hsl(${h+20},70%,28%) 65%,hsl(${h+30},60%,10%) 100%)`};
+// o: {i,s,key,count,macro,st:[...classes],cd,cdv,badge}
+function btn(skin,o){
+  const s=o.s||40,cls=(o.st||[]).join(' '),z=skin==='z';
+  const fk=Math.round(s*(z?0.3:0.25)),fc=Math.round(s*(z?0.34:0.3)),fm=Math.round(s*0.24);
+  let h=`<i class="ic" style="background:${ib(o.i||0)}"></i>`;
+  if(o.cd){const d=Math.round((o.cdv||.6)*360);h+=`<i class="swipe" style="background:conic-gradient(rgba(0,0,0,${z?.8:.72}) 0 ${d}deg,transparent ${d}deg)${z?`;box-shadow:inset 0 0 0 0 #fff`:''}"></i>`;
+    if(z)h+=`<i class="swipe" style="background:conic-gradient(transparent 0 ${d-2}deg,#fff6 ${d-2}deg ${d}deg,transparent ${d}deg)"></i>`;
+    h+=`<span class="t cd" style="left:50%;top:50%;transform:translate(-50%,-52%);font-size:${Math.round(s*.38)}px">${o.cd}</span>`}
+  const kc=(o.st||[]).includes('range')?(z?'#ff2020':'#ff3a2a'):(z?'#d1d1d1':'#fff');
+  if(o.key)h+=`<span class="t" style="right:${z?4:3}px;top:${z?2:1}px;font-size:${fk}px;color:${kc}">${o.key}</span>`;
+  if(o.count)h+=`<span class="t" style="right:${z?4:3}px;bottom:${z?1:0}px;font-size:${fc}px">${o.count}</span>`;
+  if(o.macro)h+=`<span class="t ${z?'mac':''}" style="left:2px;right:2px;bottom:${z?3:1}px;text-align:center;font-size:${fm}px;overflow:hidden;color:${z?'#fff':'#eddfb8'}">${o.macro}</span>`;
+  if(o.badge&&!z)h+=`<i class="badge ${o.badge==='on'?'on':''}"></i>`;
+  if(o.badge==='on'&&z)o.st=(o.st||[]).concat('auto');
+  return`<div class="b ${skin} ${(o.st||[]).join(' ')}" style="width:${s}px;height:${s}px" title="${o.tip||''}">${h}</div>`;
+}
+const keys=['1','2','3','4','5','Q','E','F','R','T','s-1','s-2'];
+const bar1=[{},{st:['empty']},{cd:'4',cdv:.4},{},{st:['proc']},{},{st:['range']},{},{count:'3'},{st:['unusable']},{macro:'Mount'},{st:['active']}];
+const bar2=[{},{st:['mana']},{},{macro:'Heal'},{cd:'12',cdv:.75},{},{count:'20'},{},{st:['empty']},{},{},{st:['range']}];
+function stack(skin){
+  const z=skin==='z';
+  const row=(list,off)=>list.map((o,i)=>btn(skin,{i:i+off,key:keys[i],...o})).join('');
+  let h=`<div class="lbl">Action Bar 1 and 2 (40 px, padding 4)</div><div class="fit"><div class="main">${z?'<div class="cap">gryphon (Blizzard)</div>':''}<div style="display:flex;flex-direction:column;gap:4px"><div class="row">${row(bar2,3)}</div><div class="row">${row(bar1,0)}</div></div>${z?'<div class="cap">gryphon (Blizzard)</div>':''}</div></div>`;
+  h+=`<div class="lbl">Stance Bar (30 px)</div><div class="row">${[{st:['active']},{},{},{cd:'1',cdv:.2}].map((o,i)=>btn(skin,{i:i+4,s:30,...o})).join('')}</div>`;
+  const pet=[{st:['active'],tip:'Attack'},{},{},{badge:'on'},{badge:'off'},{badge:'on',cd:'3',cdv:.5},{st:['empty']},{st:['active']},{},{}];
+  h+=`<div class="lbl">Pet Bar (30 px, autocast on / off)</div><div class="fit"><div class="row">${pet.map((o,i)=>btn(skin,{i:i+6,s:30,...o})).join('')}</div></div>`;
+  const tot=[{t:'1:42',v:.8},{t:'38',v:.3},{t:'',v:0,empty:1},{t:'5',v:.05}];
+  h+=`<div class="lbl">Totem Bar (32 px, ${z?'time only, no drain bar':'time and drain bar'})</div><div class="totem">${tot.map((o,i)=>`<div class="tslot">${btn(skin,{i:i*3+1,s:32,st:o.empty?['empty']:[]})}<span class="tt" style="color:${z?'#fff':'#e6ba66'};font-family:${z?'var(--fz)':'Inter,sans-serif'};${z?'text-shadow:0 1px 1px #000':''}">${o.t||'&nbsp;'}</span>${z?'':`<div class="drain" style="width:32px"><i style="width:${o.v*100}%;background:#5f6f99"></i></div>`}</div>`).join('')}</div>`;
+  const p0=[{},{cd:'2',cdv:.3},{},{st:['empty']},{},{st:['active']}].map((o,i)=>btn(skin,{i:i+1,key:keys[i],...o})).join('');
+  h+=`<div class="lbl">Padding 0 ${z?'(Blizzard frames touch, no bar frame)':'(today: one bar frame)'}</div>`+(z?`<div class="row" style="gap:0">${p0}</div>`:`<div class="row" style="gap:0;display:inline-flex;padding:1px;border-radius:4px;background:#1c2234;box-shadow:inset 0 0 0 1px #3a4566">${p0}</div>`);
+  return h;
+}
+document.getElementById('modern').innerHTML=stack('m');
+document.getElementById('blizz').innerHTML=stack('z');
+const S=[['Normal',{}],['Hover',{st:['hover']}],['Pressed',{st:['pressed']}],['Active',{st:['active']}],['Cooldown',{cd:'8',cdv:.55}],['Out of range',{st:['range']}],['No mana',{st:['mana']}],['Not usable',{st:['unusable']}],['Empty',{st:['empty']}],['Proc',{st:['proc']}]];
+let sh='<div></div>'+S.map(x=>`<div class="h">${x[0]}</div>`).join('');
+for(const[sk,name]of[['m','Modern'],['z','Blizzard']]){sh+=`<div class="k">${name}</div>`+S.map((x,i)=>`<div class="c">${btn(sk,{i:i+2,key:'Q',count:i===0?'3':'',...x[1]})}</div>`).join('')}
+document.getElementById('states').innerHTML=sh;
+const OK='<span class="tag ok">Blizzard</span>',UV='<span class="tag uv">check in client</span>',NO='<span class="tag no">no Blizzard asset</span>';
+const T=[
+['g','Action buttons, Bars 1-8 (Blizzard draws these; we stop hiding them)'],
+['Icon frame (border)','<code>NormalTexture</code>, atlas <code>UI-HUD-ActionBar-IconFrame</code>',OK+' '+UV+' atlas name'],
+['Rounded icon corners','<code>IconMask</code>, atlas <code>UI-HUD-ActionBar-IconFrame-Mask</code> (Modern removes it)',OK],
+['Empty slot','<code>SlotBackground</code>, <code>SlotArt</code> (<code>UI-HUD-ActionBar-IconFrame-Slot</code>)',OK+' '+UV+' atlas name'],
+['Hover','<code>HighlightTexture</code>, <code>UI-HUD-ActionBar-IconFrame-Mouseover</code>',OK],
+['Pressed','<code>PushedTexture</code>, <code>UI-HUD-ActionBar-IconFrame-Down</code>',OK],
+['Active / toggled (auto attack, stance)','<code>CheckedTexture</code> (gold edge)',OK],
+['Attack flash, equipped item, new spell','<code>Flash</code>, <code>Border</code>, <code>NewActionTexture</code>, <code>SpellHighlightTexture</code>',OK],
+['Cooldown swipe, edge, finish sparkle','Blizzard\'s Cooldown frame as it comes (<code>Interface\\Cooldown\\edge</code>, <code>star4</code>); we stop restyling it',OK],
+['Cooldown numbers','Blizzard\'s countdown font (white)',OK],
+['Out of range, no mana, not usable','Blizzard\'s own icon tint and red hotkey; we stop tinting',OK],
+['Hotkey','<code>NumberFontNormalSmallGray</code>, <code>Fonts\\ARIALN.TTF</code>',OK],
+['Count / charges','<code>NumberFontNormal</code>, <code>Fonts\\ARIALN.TTF</code>',OK],
+['Macro name','<code>GameFontHighlightSmallOutline</code>, <code>Fonts\\FRIZQT__.TTF</code>',OK],
+['Flyout arrow','Blizzard\'s flyout arrow (untouched today too)',OK],
+['Cast / interrupt / targeting animations','<code>SpellCastAnimFrame</code>, <code>InterruptDisplay</code>, <code>TargetReticleAnimFrame</code>',OK],
+['Proc glow','Atlases <code>UI-HUD-ActionBar-Proc-Start-Flipbook</code>, <code>UI-HUD-ActionBar-Proc-Loop-Flipbook</code>, played by us on our own frame (Forever sends no proc signal). Decided; if the atlas is missing on Forever, fallback: today\'s smooth pulse in Blizzard yellow <code>#ffd100</code>',UV],
+['g','Bars'],
+['Gryphon / wyvern end caps, bar art, dividers','<code>MainActionBar.EndCaps</code>, <code>BorderArt</code>, <code>Background</code>, <code>dividerPool</code>; the "Hide bar art" option stays',OK],
+['Padding 0 (one bar frame)','None: Blizzard has no panel that wraps a whole bar. Decided: each button keeps its own Blizzard frame and the frames touch (no art of ours)',OK],
+['Stance Bar','Same Blizzard button art at Blizzard\'s stance size',OK],
+['Pet Bar autocast','<code>AutoCastOverlay</code> (Blizzard\'s marching gold corners) instead of our badge',OK],
+['g','Totem bar (our own buttons)'],
+['Slot frame, empty, hover, pressed','We set the same atlases on our textures: <code>UI-HUD-ActionBar-IconFrame</code>, <code>-Slot</code>, <code>-Mouseover</code>, <code>-Down</code>, <code>-Mask</code>',UV],
+['Time left','<code>GameFontHighlightSmall</code> (white, <code>FRIZQT__.TTF</code>) under the icon, as Blizzard\'s totem timer',OK],
+['Drain bar','None that matches. Decided: dropped in this skin; the time left alone, as Blizzard\'s totem timer',OK],
+['g','Radial menu'],
+['Slots','The Blizzard button art, as the totem slots',UV],
+['Ring line, band, aim wedge','None. Our own pictures, tinted bronze <code>#8c6a3a</code> and gold <code>#e6c35c</code>',NO],
+['Centre badge','None exact. Our own ring in bronze with gold trim',NO],
+['g','Panels and windows'],
+['Edit Mode panels','Blizzard\'s own Edit Mode dialog (our settings sit on it); totem bar selection box is Blizzard\'s template',OK],
+['Settings window','Blizzard\'s Settings panel',OK],
+['Ring setup and picker windows','<code>ButtonFrameTemplate</code> (bronze frame, title, portrait), <code>InsetFrameTemplate</code>, <code>UIPanelButtonTemplate</code> (red button), <code>UIPanelCloseButton</code>, <code>UICheckButtonTemplate</code>, <code>InputBoxTemplate</code>, <code>SearchBoxTemplate</code>, <code>PanelTabButtonTemplate</code>, <code>MinimalScrollBar</code>; selected row blue <code>#1f3c6e</code> (not in this mockup)',UV],
+['Tooltips','<code>GameTooltip</code>, unchanged',OK],
+['g','Fonts'],
+['Labels and titles','<code>Fonts\\FRIZQT__.TTF</code> (Friz Quadrata), titles Blizzard yellow dimmed <code>#e6c35c</code>',OK],
+['Numbers','<code>Fonts\\ARIALN.TTF</code> (Arial Narrow)',OK],
+];
+document.getElementById('tbl').innerHTML=T.map(r=>r[0]==='g'?`<tr class="grp"><td colspan="3">${r[1]}</td></tr>`:`<tr><td data-l="Element">${r[0]}</td><td data-l="Asset">${r[1]}</td><td data-l="Status">${r[2]}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>

@@ -19,10 +19,18 @@ function Settings.skinChoices()
 end
 
 -- Stores the skin of the active profile and relayouts every skinned
--- button (out of combat). False for an unknown skin.
+-- button (out of combat). False for an unknown skin. Into or out of a
+-- native skin (Blizzard) nothing is redrawn: the bars keep the skin they
+-- are drawn in (Look.pin) and the second value is true (needs a /reload).
 function Settings.setSkin(id)
   if type(id) ~= "string" or not ns.Theme.skins[id] then return false end
+  local drawn = ns.Look.skin()
   ns.DB.profile().skin = id
+  if (drawn.native == true) ~= (ns.Theme.skins[id].native == true) then
+    ns.Look.pin(drawn.id)
+    return true, true
+  end
+  ns.Look.pin(nil)
   ns.Combat.after("relayout", function()
     ns.Skin.Button.relayoutAll()
     ns.Skin.Autocast.relayoutAll()
@@ -32,7 +40,15 @@ function Settings.setSkin(id)
   end)
   -- the edge width sets the padding-0 step
   if ns.BarModules and ns.BarModules.Common then ns.BarModules.Common.layoutAll() end
-  return true
+  return true, false
+end
+
+-- The skin the player picked (the profile's), even while the bars stay
+-- drawn in the old one until a /reload (Look.pin).
+function Settings.chosenSkin()
+  local id = ns.DB.profile().skin
+  if type(id) == "string" and ns.Theme.skins[id] then return id end
+  return ns.Look.skin().id
 end
 
 -- Turns a bar's look on (skinned now) or off. Returns true when the change
@@ -65,7 +81,10 @@ function Settings.register()
   local types = api.VarType or {}
 
   local skin = api.RegisterProxySetting(category, "ANOTHERBARS_SKIN", types.String or "string", L["Skin"],
-    "modern", function() return ns.Look.skin().id end, function(v) Settings.setSkin(v) end)
+    "modern", function() return Settings.chosenSkin() end, function(v)
+      local _, reload = Settings.setSkin(v)
+      if reload then ns.Util.say(L["Type /reload to apply"]) end
+    end)
   api.CreateDropdown(category, skin, function()
     local c = api.CreateControlTextContainer()
     for _, choice in ipairs(Settings.skinChoices()) do c:Add(choice.value, L[choice.label]) end

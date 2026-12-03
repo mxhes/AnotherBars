@@ -106,6 +106,11 @@ function TotemSlot.layout(st, opts)
   st.text:SetFrameLevel(level + 3)
 
   local e = ns.Skin.Base.layout(st, { shading = opts.shading })
+  st.native = ns.Look.native()
+  if st.native then
+    TotemSlot.layoutNative(st, opts)
+    return
+  end
 
   Dr.inset(st.icon, b, e)
   local c = Th.button.iconCrop
@@ -139,9 +144,45 @@ function TotemSlot.layout(st, opts)
   Dr.tint(st.track, Th.scaleColor(gl, 0.18), 0.9)
 end
 
--- Up: the full look; empty: only the faint panel.
+-- Blizzard skin (APPROVED.md §10): Blizzard's icon frame, mask, empty
+-- slot, hover and pressed art; the time under the icon in Blizzard's small
+-- white font; no drain bar.
+-- UNVERIFIED (check in client): HookScript OnEnter / OnMouseDown on our
+-- secure button, the GameFontHighlightSmall font object.
+function TotemSlot.layoutNative(st, opts)
+  local A, Dr, Tot = T().atlas, D(), ns.Totems
+  local b = st.button
+  ns.Skin.Base.nativeIcon(st, st.icon, b)
+  st.emptyFill:SetAtlas(A.slot)
+  st.emptyFill:SetVertexColor(1, 1, 1, 1)
+  Dr.inset(st.emptyFill, st.emptyFrame, 0)
+  Dr.showAll(st.emptyEdge, false)
+  -- hover and pressed art on our front frame (above the icon), driven by
+  -- the button's mouse scripts; hooked once
+  if not st.hoverArt then
+    st.hoverArt = st.front:CreateTexture(nil, "OVERLAY", nil, 2)
+    st.downArt = st.front:CreateTexture(nil, "OVERLAY", nil, 1)
+    st.hoverArt:Hide(); st.downArt:Hide()
+    b:HookScript("OnEnter", function() st.hoverArt:Show() end)
+    b:HookScript("OnLeave", function() st.hoverArt:Hide(); st.downArt:Hide() end)
+    b:HookScript("OnMouseDown", function() st.downArt:Show() end)
+    b:HookScript("OnMouseUp", function() st.downArt:Hide() end)
+  end
+  st.hoverArt:SetAtlas(A.hover); st.hoverArt:SetAllPoints(st.front)
+  st.downArt:SetAtlas(A.down); st.downArt:SetAllPoints(st.front)
+  st.time:SetFontObject("GameFontHighlightSmall")
+  st.time:SetTextColor(1, 1, 1, 1)
+  st.time:ClearAllPoints()
+  st.time:SetPoint("TOP", b, "BOTTOM", 0, -Tot.TIME_GAP)
+  st.time:SetAlpha(opts.timeText == false and 0 or 1)
+  st.drain:Hide()
+end
+
+-- Up: the full look; empty: only the faint panel (Blizzard: Blizzard's
+-- empty slot). The drain bar never shows in the Blizzard skin.
 local function showUp(st, up)
-  local shown = { st.back, st.front, st.art, st.drain, st.time }
+  local shown = { st.back, st.front, st.art, st.time }
+  if not st.native then shown[#shown + 1] = st.drain end
   for _, f in ipairs(shown) do
     if up then f:Show() else f:Hide() end
   end

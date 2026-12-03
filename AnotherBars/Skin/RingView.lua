@@ -64,7 +64,7 @@ local function buildSlot(holder, i)
   st.count = st.text:CreateFontString(nil, "OVERLAY")
   st.count:SetFont(ns.Look.font(), 10, "OUTLINE")
   st.count:SetText("")
-  st.glow = ns.Skin.Glow.attach(b)
+  st.glow = ns.Skin.Glow.attachFor(b)
   b:Hide()
   return st
 end
@@ -83,6 +83,22 @@ local function layoutSlot(st, opts)
   st.glow.frame:SetFrameLevel(level + 5)
 
   local e = ns.Skin.Base.layout(st, { shading = opts.shading })
+  if ns.Look.native() then
+    -- Blizzard skin (APPROVED.md §10): Blizzard's icon frame, mask and hover
+    -- art; the cooldown and count as Blizzard draws its own buttons.
+    ns.Skin.Base.nativeIcon(st, st.icon, b)
+    st.cooldown:ClearAllPoints()
+    st.cooldown:SetAllPoints(b)
+    st.hoverFill:SetAtlas(Th.atlas.hover)
+    st.hoverFill:SetVertexColor(1, 1, 1, 1)
+    st.hoverFill:SetAllPoints(st.front)
+    ns.Skin.Glow.paint(st.glow)
+    ns.Skin.Glow.place(st.glow, 0)
+    st.count:SetFontObject("NumberFontNormal")
+    st.count:ClearAllPoints()
+    st.count:SetPoint("BOTTOMRIGHT", st.text, "BOTTOMRIGHT", -2, 2)
+    return
+  end
   Dr.inset(st.icon, b, e)
   local c = B.iconCrop
   st.icon:SetTexCoord(c, 1 - c, c, 1 - c)

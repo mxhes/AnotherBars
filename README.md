@@ -80,10 +80,18 @@ In development. What works so far:
   - **Combat:** rings don't open in combat (a short message says so), an
     open ring closes when combat starts, and so do the setup windows.
 - **Settings** (`/abars`, or the Settings button in Edit Mode): the skin
-  for all bars (Modern, Classic, Forge, Slate; new setups start with
+  for all bars (Modern, Classic, Forge, Slate, Blizzard; new setups start with
   Modern, the flat navy look with amber accents and a modern font, as in
   AnotherLedger and AnotherHUD), which bars wear the look and the
-  "Rings..." button. Turning a bar off brings Blizzard's look back after a
+  "Rings..." button.
+- **Blizzard skin:** the bars keep Blizzard's own buttons exactly as the
+  game draws them (frame, hover, pressed, cooldown, fonts, autocast); what
+  AnotherBars adds still works. At padding 0 the buttons touch, each in its
+  own frame. Procs play Blizzard's own proc animation (a yellow pulse if
+  the game doesn't have it). Totem and ring slots wear the same button
+  frame; the totem time sits under the icon, without a drain bar.
+  Switching into or out of Blizzard needs a `/reload`; the bars keep their
+  old look until then. Turning a bar off brings Blizzard's look back after a
   `/reload`.
 - `/abars version` prints the version.
 

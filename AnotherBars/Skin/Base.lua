@@ -19,7 +19,26 @@ function Base.build(st, back, front)
   st.fill = D().tile(back, "BACKGROUND")
   st.shade = D().rect(front, "ARTWORK")
   st.topLight = D().tile(front, "ARTWORK", 1)
+  -- Blizzard skin: Blizzard's icon frame over the whole button
+  st.frameArt = front:CreateTexture(nil, "OVERLAY")
+  st.frameArt:Hide()
   return st
+end
+
+-- Blizzard skin: `icon` over the whole of `rel`, uncropped, its corners cut
+-- by Blizzard's icon mask (one mask texture on st.art, made once).
+-- UNVERIFIED (check in client): CreateMaskTexture / AddMaskTexture with the
+-- mask atlas on our own textures.
+function Base.nativeIcon(st, icon, rel)
+  icon:ClearAllPoints()
+  icon:SetAllPoints(rel)
+  icon:SetTexCoord(0, 1, 0, 1)
+  if not st.mask then
+    st.mask = (st.art or st.front):CreateMaskTexture()
+    st.mask:SetAtlas(T().atlas.mask)
+    st.mask:SetAllPoints(rel)
+    icon:AddMaskTexture(st.mask)
+  end
 end
 
 -- The edge colors for st.hover (st.framed: none, the bar frame draws them).
@@ -46,6 +65,22 @@ function Base.layout(st, opts)
   local e = ns.Look.edgeWidth(border)
   local framed = opts.framed == true
   st.border, st.framed = border, framed
+
+  -- Blizzard skin (APPROVED.md §10): Blizzard's icon frame only, no fill,
+  -- edge lines or shading of ours; the icon fills the button.
+  if skin.native then
+    st.framed = false
+    st.back:SetBackdrop(nil)
+    st.fill:Hide()
+    for _, r in ipairs(st.rects) do Dr.showAll(r, false) end
+    Dr.showAll(st.shade, false)
+    st.topLight:Hide()
+    st.frameArt:SetAtlas(Th.atlas.frame)
+    st.frameArt:SetAllPoints(st.front)
+    st.frameArt:Show()
+    return 0
+  end
+  st.frameArt:Hide()
 
   -- back: the fill, and for Classic the round tooltip edge
   local panel = ns.Look.colors().panelTint

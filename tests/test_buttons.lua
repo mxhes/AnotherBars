@@ -2,7 +2,7 @@ local h = ...
 local fakes = dofile("tests/fakes.lua")
 
 local FILES = { "Core/Util.lua", "Core/Theme.lua", "Core/DB.lua", "Core/Combat.lua", "Core/Look.lua",
-  "Skin/Blizzard.lua", "Skin/Draw.lua", "Skin/Glow.lua", "Skin/Base.lua", "Skin/Button.lua" }
+  "Skin/Blizzard.lua", "Skin/Draw.lua", "Skin/Glow.lua", "Skin/ProcFlipbook.lua", "Skin/Base.lua", "Skin/Button.lua" }
 
 local OPTS = { shading = "Skin", hotkey = true, count = true, macro = true, fontSize = 10 }
 
@@ -436,4 +436,68 @@ h.test("the cooldown font follows the skin's font and amber", function()
   h.eq(_G[classic]._font[1], ns.Theme.fontFiles.game)
   _G[modern] = nil
   cleanup()
+end)
+
+h.test("native button leaves Blizzard's art alone", function()
+  local ns, _, cleanup = setup()
+  ns.DB.profile().skin = "blizzard"
+  local b = button("ActionButton1")
+  ns.Skin.Button.skin(b, OPTS)
+  local st = ns.Skin.Button.state(b)
+  h.eq(st.native, true)
+  for k, t in pairs(b._tex) do h.eq(t._alpha, nil, k) end
+  h.eq(b.Flash._alpha, nil)
+  for _, c in ipairs(b.HotKey.calls) do h.eq(c[1] ~= "SetParent", true, "hotkey stays Blizzard's") end
+  for _, c in ipairs(b.icon.calls) do h.eq(c[1] ~= "SetPoint", true, "icon stays put") end
+  -- hooks of ours do nothing to it
+  b:SetChecked(true); b:Update()
+  _G.ActionButton_UpdateRangeIndicator(b, true, false)
+  h.eq(b.icon._color, nil)
+  ns.Skin.Button.relayoutAll()
+  ns.Skin.Button.refresh(b)
+  cleanup()
+end)
+
+h.test("proc in Blizzard: the flipbook when the atlas exists, else the yellow pulse", function()
+  local T
+  fakes.withGlobals({ C_Texture = { GetAtlasInfo = function(a) return { file = a } end } }, function()
+    local ns, _, cleanup = setup()
+    T = ns.Theme
+    ns.DB.profile().skin = "blizzard"
+    local b = button("ActionButton1")
+    ns.Skin.Button.skin(b, OPTS)
+    local glow = ns.Skin.Button.state(b).glow
+    h.eq(glow.kind, "flipbook")
+    h.eq(glow.texture._atlas, T.atlas.procLoop)
+    ns.Skin.Button.setProc(b, true)
+    h.eq(glow.frame._shown, true)
+    ns.Skin.Button.setProc(b, false)
+    h.eq(glow.frame._shown, false)
+    cleanup()
+  end)
+  fakes.withGlobals({ C_Texture = fakes.NIL }, function()
+    local ns, _, cleanup = setup()
+    ns.DB.profile().skin = "blizzard"
+    local b = button("ActionButton1")
+    ns.Skin.Button.skin(b, OPTS)
+    local glow = ns.Skin.Button.state(b).glow
+    h.eq(glow.kind ~= "flipbook", true)
+    h.eq(ns.Theme.colorToHex(ns.Look.colors().glow), "ffd100")
+    ns.Skin.Button.setProc(b, true)
+    cleanup()
+  end)
+end)
+
+h.test("final: a flipbook that fails to build falls back to the pulse", function()
+  fakes.withGlobals({ C_Texture = { GetAtlasInfo = function(a) return { file = a } end } }, function()
+    local ns, _, cleanup = setup()
+    ns.DB.profile().skin = "blizzard"
+    ns.Skin.ProcFlipbook.attach = function() error("no FlipBook here") end
+    local b = button("ActionButton1")
+    ns.Skin.Button.skin(b, OPTS)
+    local st = ns.Skin.Button.state(b)
+    h.eq(st.native, true)
+    h.eq(st.glow.kind ~= "flipbook", true)
+    cleanup()
+  end)
 end)

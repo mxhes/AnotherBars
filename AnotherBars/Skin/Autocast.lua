@@ -57,8 +57,10 @@ local function layout(badge)
 end
 
 -- Adds the badge to a pet button (`front`: our front frame of the button).
+-- In a native skin (Blizzard) no badge: Blizzard's own autocast art stays.
 function Autocast.attach(b, front)
   if badges[b] then return badges[b] end
+  if ns.Look.native() then return nil end
   local B = ns.Theme.button.badge
   local frame = CreateFrame("Frame", nil, front or b)
   frame:SetAllPoints(front or b)

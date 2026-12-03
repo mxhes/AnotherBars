@@ -76,8 +76,13 @@ function Common.layout(id)
   if not (Layout and ns.Grid) then return end
   local own, padding = O.get(id, "ownPadding") == true, O.get(id, "padding") or 0
   if own then
-    local edge = ns.Look.edgeWidth(ns.Look.skin().border)
-    Layout.repack(id, ns.Grid.spacing(padding, edge))
+    if ns.Look.native() then
+      -- Blizzard skin: padding 0 = Blizzard's frames touch (APPROVED.md §10)
+      Layout.repack(id, padding)
+    else
+      local edge = ns.Look.edgeWidth(ns.Look.skin().border)
+      Layout.repack(id, ns.Grid.spacing(padding, edge))
+    end
   else
     Layout.reset(id)
   end

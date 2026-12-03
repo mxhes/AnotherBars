@@ -55,6 +55,13 @@ end
 record("Show", function(self) self._shown = true end)
 record("Hide", function(self) self._shown = false end)
 record("SetParent", function(self, p) self._parent = p end)
+-- Blizzard skin: atlases, font objects and mask textures are kept.
+record("SetAtlas", function(self, a) self._atlas = a end)
+record("SetFontObject", function(self, f) self._fontObject = f end)
+record("AddMaskTexture", function(self, m)
+  self._masks = self._masks or {}
+  self._masks[#self._masks + 1] = m
+end)
 function methods.IsShown(self) return self._shown end
 function methods.GetParent(self) return self._parent end
 function methods.GetName(self) return self._name end

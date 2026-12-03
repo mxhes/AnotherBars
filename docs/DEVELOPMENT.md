@@ -70,6 +70,7 @@ is done by the build.
 | `Skin/Base.lua` | the base of the button look, shared by action buttons and totem slots: panel fill (Classic round edge), skin edge lines, shading |
 | `Skin/Button.lua` | the approved button look on a Blizzard button (our back / front / text frames, states from hooks) |
 | `Skin/Glow.lua`, `Media/Glow/Halo.tga` | the gold pulse proc glow (also the aimed ring slot): one rounded picture in nine parts (four corners `slice` px, four stretched edges, no middle) tinted `glow` of the active palette (`Glow.paint` on every layout), an Alpha animation only (no size change). Texture drawn by `tools/render_glow.py` (`python tools/render_glow.py`) |
+| `Skin/ProcFlipbook.lua` | the Blizzard skin's proc glow: Blizzard's proc loop flipbook (`Theme.atlas.procLoop`, `Theme.button.procFlipbook`) on a frame of ours; `Glow.attachFor` picks it in a native skin when `C_Texture.GetAtlasInfo` knows the atlas, else the smooth pulse |
 | `Skin/Procs.lua` | which buttons glow: the client's proc events matched to each button's spell (or macro spell) |
 | `Skin/Art.lua` | hides / shows the listed art by alpha 0, keeping each region's own alpha in our table |
 | `Skin/BarFrame.lua` | padding 0: one skin panel of ours around the bar and 1 px dividers between the icons |
@@ -256,6 +257,23 @@ and palette key; `W.restyle` repaints them on every window open and on a
 skin switch. New profiles start
 Modern (`DB.lua`); a saved profile without a skin is from before Modern and
 gets Classic.
+
+**Native skins (Blizzard, APPROVED.md §10).** A skin with `native = true`
+keeps Blizzard's own button art; `Look.native()` is the one switch.
+`Button.skin` then only adds the proc glow (`Glow.attachFor`: Blizzard's
+flipbook from `Skin/ProcFlipbook.lua` when `C_Texture.GetAtlasInfo` knows
+`Theme.atlas.procLoop`, else the smooth pulse in the palette's `glow`) and
+wires the alert hook; the shared range / checked hooks skip native states.
+`Autocast.attach` makes no badge, `Look.framed` is false and
+`Common.layout` repacks with the bar's padding as is (0 = touching).
+Our own slots (totem, ring) draw `Theme.atlas` art through
+`Base.layout` (frameArt, returns edge 0) and `Base.nativeIcon` (icon over
+the button with Blizzard's mask); the totem holder grows by the time line
+(`Totems.holderSize(native)`). Blizzard's regions can't be given back
+live, so `Settings.setSkin` returns `true, true` for a switch into or out
+of a native skin, stores the new skin, pins the drawn one
+(`Look.pin`) and asks for a `/reload`. Palette `blizzard` is shared with
+AnotherHUD and AnotherLedger.
 
 **Relayout.** A skin change (Settings window) calls `Button.relayoutAll`,
 `Autocast.relayoutAll` and `TotemSlot.relayoutAll` out of combat; a bar setting re-skins that bar's

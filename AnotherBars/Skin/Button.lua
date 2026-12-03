@@ -70,7 +70,7 @@ end
 local function onChecked(b, checked)
   local st = state[b]
   local v = ns.Util.plain(checked)
-  if not st or v == nil then return end
+  if not st or st.native or v == nil then return end
   st.checked = v and true or false
   showState(st)
 end
@@ -82,7 +82,7 @@ end
 
 local function onUpdate(b)
   local st = state[b]
-  if not st then return end
+  if not st or st.native then return end
   syncChecked(b)
   local icon = st.regions.icon
   local shown = icon and ns.Util.plain(icon:IsShown())
@@ -97,7 +97,7 @@ Button.refresh = function(b) onUpdate(b) end
 
 local function onRange(b, inRange, checksRange)
   local st = state[b]
-  if not st then return end
+  if not st or st.native then return end
   local checks, r = ns.Util.plain(checksRange), ns.Util.plain(inRange)
   if checks == false then st.inRange = true
   elseif checks == nil or r == nil then st.inRange = nil
@@ -164,16 +164,25 @@ local function build(b)
   st.pressedFill = D().tile(front, "ARTWORK", 3)
   st.hoverFill = D().tile(front, "ARTWORK", 4)
   st.hoverEdge = D().rect(front, "OVERLAY", 2) -- padding 0: hover's inner gold edge
-  st.glow = ns.Skin.Glow.attach(b)
+  st.glow = ns.Skin.Glow.attachFor(b)
   return st
 end
 
-local function wire(b)
+-- Blizzard skin (APPROVED.md §10): Blizzard's art, fonts, cooldown and
+-- tints stay as they are; we only add the proc glow and its hooks.
+local function buildNative(b)
+  local level = (b.GetFrameLevel and b:GetFrameLevel()) or 1
+  return { native = true, glow = ns.Skin.Glow.attachFor(b, level + 4) }
+end
+
+local function wire(b, native)
   local B = ns.Skin.Blizzard
-  B.onUpdate(b, onUpdate)
-  B.onChecked(b, onChecked)
-  B.onPressed(b, onPressed)
-  B.onHover(b, onHover)
+  if not native then
+    B.onUpdate(b, onUpdate)
+    B.onChecked(b, onChecked)
+    B.onPressed(b, onPressed)
+    B.onHover(b, onHover)
+  end
   if not wiredGlobal then
     wiredGlobal = true
     B.onRange(onRange)
@@ -270,12 +279,14 @@ function Button.skin(b, opts)
   ns.Combat.after(key, function()
     local st = state[b]
     if not st then
-      st = build(b)
+      local native = ns.Look.native()
+      st = native and buildNative(b) or build(b)
       state[b] = st
       skinned[#skinned + 1] = b
-      wire(b)
+      wire(b, native)
     end
     st.opts = opts
+    if st.native then return end
     layout(b, st, opts)
   end)
 end
