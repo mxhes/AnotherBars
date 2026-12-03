@@ -64,7 +64,7 @@ local function buildSlot(holder, i)
   st.count = st.text:CreateFontString(nil, "OVERLAY")
   st.count:SetFont(ns.Look.font(), 10, "OUTLINE")
   st.count:SetText("")
-  st.glow = ns.Skin.Glow.attach(b)
+  st.glow = ns.Skin.Glow.attachFor(b)
   b:Hide()
   return st
 end

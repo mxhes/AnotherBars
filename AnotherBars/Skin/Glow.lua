@@ -64,8 +64,19 @@ function Glow.attach(button, level)
   return glow
 end
 
+-- The proc glow for the active skin: in a native skin (Blizzard) Blizzard's
+-- proc flipbook when the client has it (Skin/ProcFlipbook.lua), else the
+-- smooth pulse in the skin's glow color.
+function Glow.attachFor(button, level)
+  local F = ns.Skin.ProcFlipbook
+  if ns.Look.native() and F and F.available() then return F.attach(button, level) end
+  return Glow.attach(button, level)
+end
+
 -- Tints the glow in the active skin's glow color (after a skin switch).
+-- A flipbook keeps Blizzard's colors.
 function Glow.paint(glow)
+  if glow.kind == "flipbook" then return end
   local D = ns.Skin.Draw
   for _, tex in ipairs(glow.parts) do D.tint(tex, ns.Look.colors().glow, 1) end
 end
@@ -73,6 +84,7 @@ end
 -- Places the glow around the button shrunk by `inset` px on every side (at
 -- padding 0 the icon's edge, so the line sits 3-5 px out from the icon).
 function Glow.place(glow, inset)
+  if glow.kind == "flipbook" then return end
   local g = ns.Theme.button.glow
   local pad = g.out + g.outer - (inset or 0)
   local frame, button = glow.frame, glow.button
