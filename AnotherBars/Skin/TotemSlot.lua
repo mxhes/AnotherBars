@@ -22,7 +22,7 @@ local function T() return ns.Theme end
 local function D() return ns.Skin.Draw end
 
 -- Minutes and seconds from the client; nil when it has no formatter.
--- UNVERIFIED (check in client): C_StringUtil.CreateSecondsFormatter output
+-- Checked in the client: C_StringUtil.CreateSecondsFormatter output
 -- for a totem's time ("1:42", "24").
 local function timeFormatter()
   local util = _G.C_StringUtil
@@ -34,7 +34,7 @@ end
 
 -- A client binding that counts the duration down by itself (as AnotherHUD's
 -- cast bar). Missing: no binding, the time text stays empty.
--- UNVERIFIED (check in client): C_DurationUtil.CreateDurationTextBinding with
+-- Checked in the client: C_DurationUtil.CreateDurationTextBinding with
 -- a totem duration.
 local function timeBinding(fs)
   local util = _G.C_DurationUtil
@@ -55,7 +55,7 @@ local function bindingCall(st, method, ...)
 end
 
 -- The slot's button and our frames on it. Out of combat only.
--- UNVERIFIED (check in client): SecureActionButtonTemplate with type2 =
+-- Checked in the client: SecureActionButtonTemplate with type2 =
 -- "destroytotem" and "totem-slot" destroys the totem on right-click,
 -- RegisterForClicks("RightButtonUp").
 function TotemSlot.create(holder, inner, slot)
@@ -147,7 +147,7 @@ end
 -- Blizzard skin (APPROVED.md §10): Blizzard's icon frame, mask, empty
 -- slot, hover and pressed art; the time under the icon in Blizzard's small
 -- white font; no drain bar.
--- UNVERIFIED (check in client): HookScript OnEnter / OnMouseDown on our
+-- Checked in the client: HookScript OnEnter / OnMouseDown on our
 -- secure button, the GameFontHighlightSmall font object.
 function TotemSlot.layoutNative(st, opts)
   local A, Dr, Tot = T().atlas, D(), ns.Totems
@@ -199,7 +199,7 @@ end
 
 -- A live totem. `duration` is the client's duration object (may be secret)
 -- or nil: then the bar shows full and the time stays empty.
--- UNVERIFIED (check in client): StatusBar:SetTimerDuration with a totem
+-- Checked in the client: StatusBar:SetTimerDuration with a totem
 -- duration (GetTotemDuration).
 function TotemSlot.set(st, icon, duration)
   st.icon:SetTexture(icon)

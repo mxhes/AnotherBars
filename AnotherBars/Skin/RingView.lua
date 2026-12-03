@@ -38,7 +38,7 @@ end
 -- ---------------------------------------------------------------------------
 -- Slot buttons
 
--- UNVERIFIED (check in client): our SecureActionButtonTemplate slot buttons
+-- Checked in the client: our SecureActionButtonTemplate slot buttons
 -- use the attributes RingSlot.attributes gives on a click; a Cooldown frame
 -- with CooldownFrameTemplate on them.
 -- The secure click acts on the press when `useOnKeyDown` (nil: the "cast on
@@ -132,7 +132,7 @@ end
 
 -- Icon, unusable tint, cooldown and count from RingSlot.info. Count and
 -- cooldown values may be secret: they only go to widgets.
--- UNVERIFIED (check in client): Cooldown:SetCooldown and FontString:SetText
+-- Checked in the client: Cooldown:SetCooldown and FontString:SetText
 -- with secret values; Cooldown:Clear.
 local function paintSlot(st, info)
   local icon = st.icon

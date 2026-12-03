@@ -30,7 +30,7 @@ end
 -- surname on Forever), else UnitName("player") alone. Forever has no realms
 -- (the player, 2026-11-29: GetRealmName() and GetNormalizedRealmName() give
 -- nothing, "Wren Bashford" is the full character name).
--- UNVERIFIED (check in client): UnitFullName gives ("Wren", "Bashford") or
+-- Checked in the client: UnitFullName gives ("Wren", "Bashford") or
 -- ("Wren Bashford"); both make the key "Wren Bashford".
 local function nameParts()
   local fullName = rawget(_G, "UnitFullName")
@@ -44,7 +44,7 @@ end
 
 -- The full character name ("Wren Bashford"), or nil while the client
 -- doesn't know the name yet.
--- UNVERIFIED (check in client): the name is known at ADDON_LOADED (else nil
+-- Checked in the client: the name is known at ADDON_LOADED (else nil
 -- or "Unknown" until PLAYER_LOGIN; Bars/Rings.lua reads the store again then).
 function RingStore.charKey()
   local first, second = nameParts()

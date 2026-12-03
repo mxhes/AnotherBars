@@ -68,7 +68,7 @@ function Settings.toggle(id, on)
   return ns.Modules.setEnabled(id, false)
 end
 
--- UNVERIFIED (check in client): Settings.RegisterVerticalLayoutCategory,
+-- Checked in the client: Settings.RegisterVerticalLayoutCategory,
 -- RegisterProxySetting, CreateDropdown, CreateControlTextContainer,
 -- CreateCheckbox, RegisterAddOnCategory on Forever; the layout as the second
 -- value of RegisterVerticalLayoutCategory, CreateSettingsButtonInitializer

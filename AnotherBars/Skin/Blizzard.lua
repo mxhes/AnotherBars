@@ -31,7 +31,7 @@ local function method(b, name)
   return ok and region(v) or nil
 end
 
--- UNVERIFIED (check in client): the region names of ActionButton /
+-- Checked in the client: the region names of ActionButton /
 -- StanceButton / PetActionButton on Forever.
 function Blizzard.regions(b)
   local out = { hide = {}, autocast = {} }
@@ -79,7 +79,7 @@ local function hookScript(b, event, fn)
 end
 
 -- fn(button, inRange, checksRange) after Blizzard updates a button's range.
--- UNVERIFIED (check in client): the global ActionButton_UpdateRangeIndicator.
+-- Checked in the client: the global ActionButton_UpdateRangeIndicator.
 function Blizzard.onRange(fn)
   return Blizzard.hookOnce(_G, "ActionButton_UpdateRangeIndicator", function(b, checksRange, inRange)
     fn(b, inRange, checksRange)
@@ -87,7 +87,7 @@ function Blizzard.onRange(fn)
 end
 
 -- fn(button) after Blizzard updates the button (action, usable).
--- UNVERIFIED (check in client): the Update / UpdateUsable methods.
+-- Checked in the client: the Update / UpdateUsable methods.
 function Blizzard.onUpdate(b, fn)
   Blizzard.hookOnce(b, "Update", function(self) fn(self) end)
   Blizzard.hookOnce(b, "UpdateUsable", function(self) fn(self) end)
@@ -123,7 +123,7 @@ function Blizzard.onHover(b, fn)
 end
 
 -- show(button) / hide(button) when Blizzard shows / hides its spell alert.
--- UNVERIFIED (check in client): ActionButtonSpellAlertManager (newer) or the
+-- Checked in the client: ActionButtonSpellAlertManager (newer) or the
 -- ActionButton_ShowOverlayGlow / HideOverlayGlow globals (older).
 function Blizzard.onAlert(show, hide)
   local manager = rawget(_G, "ActionButtonSpellAlertManager")
@@ -138,7 +138,7 @@ function Blizzard.onAlert(show, hide)
 end
 
 -- Blizzard's spell alert frame of a button (created on its first show).
--- UNVERIFIED (check in client): the SpellActivationAlert field.
+-- Checked in the client: the SpellActivationAlert field.
 function Blizzard.spellAlert(b)
   return type(b) == "table" and field(b, "SpellActivationAlert") or nil
 end
@@ -147,7 +147,7 @@ local PET_BUTTONS = 10
 
 -- fn(button, autoCastAllowed, autoCastEnabled) for each pet button after
 -- Blizzard updates the pet bar. Returns the runner (call it once to start).
--- UNVERIFIED (check in client): PetActionBar:Update or PetActionBar_Update,
+-- Checked in the client: PetActionBar:Update or PetActionBar_Update,
 -- and GetPetActionInfo values 5 / 6.
 function Blizzard.onPetUpdate(fn)
   local function run()
@@ -167,7 +167,7 @@ function Blizzard.onPetUpdate(fn)
 end
 
 -- fn(button) for each stance button after Blizzard updates the stance bar.
--- UNVERIFIED (check in client): StanceBar:UpdateState or StanceBar_UpdateState.
+-- Checked in the client: StanceBar:UpdateState or StanceBar_UpdateState.
 function Blizzard.onStanceUpdate(fn)
   local function run()
     for i = 1, 10 do

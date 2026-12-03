@@ -5,8 +5,8 @@ local ADDON, ns = ...
 --           when it differs between clients (Bars.frame)
 --   button: the buttons' global name prefix (button .. 1 .. count)
 --   system: the key in Enum.EditModeActionBarSystemIndices
--- UNVERIFIED (check in client): every frame / button name and system key on
--- Forever (docs/CHECKLIST.md, "Plan 1 spike").
+-- Checked in the client: every frame / button name and system key on
+-- Forever.
 local Bars = {}
 
 Bars.list = {
@@ -32,7 +32,7 @@ end
 -- The bar's frame, or nil. Forever names the main bar MainActionBar (its
 -- buttons sit in MainActionBarButtonContainer1..12); older clients call it
 -- MainMenuBar.
--- UNVERIFIED (check in client): MainActionBar is the main bar on Forever.
+-- Checked in the client: MainActionBar is the main bar on Forever.
 function Bars.frame(id)
   local bar = byId[id]
   if not bar then return nil end

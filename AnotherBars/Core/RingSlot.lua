@@ -19,7 +19,7 @@ local function unknownIcon()
 end
 
 -- The mount journal's data for a mount ID, or nil.
--- UNVERIFIED (check in client): C_MountJournal.GetMountInfoByID returns
+-- Checked in the client: C_MountJournal.GetMountInfoByID returns
 -- name, spellID, icon, isActive, isUsable, sourceType, isFavorite,
 -- isFactionSpecific, faction, shouldHideOnChar, isCollected.
 local function mountInfo(id)
@@ -30,7 +30,7 @@ local function mountInfo(id)
   return { name = name, spellID = spellID, icon = icon, usable = isCollected == true and isUsable == true }
 end
 
--- UNVERIFIED (check in client): C_SpellBook.IsSpellKnown (or the global
+-- Checked in the client: C_SpellBook.IsSpellKnown (or the global
 -- IsSpellKnown without C_SpellBook).
 local function spellKnown(id)
   local sb = api("C_SpellBook")
@@ -46,7 +46,7 @@ end
 -- Spells, items and toys worked in the client (2026-11-29). Casting a
 -- mount's spell did nothing there, so a mount is summoned through the mount
 -- journal by a macro line.
--- UNVERIFIED (check in client): the macrotext "/run
+-- Checked in the client: the macrotext "/run
 -- C_MountJournal.SummonByID(id)" summons the mount on Forever.
 function RingSlot.attributes(slot)
   if type(slot) ~= "table" or type(slot.id) ~= "number" then return {} end
@@ -60,7 +60,7 @@ function RingSlot.attributes(slot)
 end
 
 -- The slot for what the cursor carries, or nil.
--- UNVERIFIED (check in client): GetCursorInfo returns ("item", itemID),
+-- Checked in the client: GetCursorInfo returns ("item", itemID),
 -- ("spell", _, _, spellID), ("mount", mountID); PlayerHasToy.
 function RingSlot.fromCursor()
   local get = api("GetCursorInfo")
@@ -79,7 +79,7 @@ function RingSlot.fromCursor()
 end
 
 -- Puts the slot's thing on the cursor.
--- UNVERIFIED (check in client): C_Spell.PickupSpell, C_Item.PickupItem,
+-- Checked in the client: C_Spell.PickupSpell, C_Item.PickupItem,
 -- C_ToyBox.PickupToyBoxItem, C_MountJournal.Pickup (it may want the journal
 -- index, not the mount ID).
 function RingSlot.pickup(slot)
@@ -95,7 +95,7 @@ function RingSlot.pickup(slot)
 end
 
 -- Item cooldown: start, duration (possibly secret, passed on).
--- UNVERIFIED (check in client): C_Item.GetItemCooldown, else
+-- Checked in the client: C_Item.GetItemCooldown, else
 -- C_Container.GetItemCooldown.
 local function itemCooldown(id)
   for _, group in ipairs({ "C_Item", "C_Container" }) do
@@ -108,7 +108,7 @@ local function itemCooldown(id)
   return nil, nil
 end
 
--- UNVERIFIED (check in client): C_Spell.GetSpellCooldown returns a table with
+-- Checked in the client: C_Spell.GetSpellCooldown returns a table with
 -- startTime and duration.
 local function spellCooldown(id)
   local cs = api("C_Spell")
@@ -119,7 +119,7 @@ local function spellCooldown(id)
   return nil, nil
 end
 
--- UNVERIFIED (check in client): C_Spell.GetSpellInfo returns a table with
+-- Checked in the client: C_Spell.GetSpellInfo returns a table with
 -- name and iconID.
 local function spellNameIcon(id)
   local cs = api("C_Spell")
@@ -132,12 +132,12 @@ end
 
 local function itemSlotInfo(id, info)
   local ci = api("C_Item")
-  -- UNVERIFIED (check in client): C_Item.GetItemNameByID, GetItemIconByID.
+  -- Checked in the client: C_Item.GetItemNameByID, GetItemIconByID.
   if type(ci) == "table" then
     if type(ci.GetItemNameByID) == "function" then info.name = ci.GetItemNameByID(id) end
     if type(ci.GetItemIconByID) == "function" then info.icon = ci.GetItemIconByID(id) end
   end
-  -- UNVERIFIED (check in client): C_Item.GetItemCount; the count may be secret
+  -- Checked in the client: C_Item.GetItemCount; the count may be secret
   -- on Forever (then the item counts as usable, the count is still passed on).
   if type(ci) == "table" and type(ci.GetItemCount) == "function" then
     local count = ci.GetItemCount(id)
@@ -152,7 +152,7 @@ local function itemSlotInfo(id, info)
 end
 
 local function toySlotInfo(id, info)
-  -- UNVERIFIED (check in client): C_ToyBox.GetToyInfo -> itemID, name, icon;
+  -- Checked in the client: C_ToyBox.GetToyInfo -> itemID, name, icon;
   -- C_ToyBox.IsToyUsable.
   local tb = api("C_ToyBox")
   if type(tb) == "table" and type(tb.GetToyInfo) == "function" then

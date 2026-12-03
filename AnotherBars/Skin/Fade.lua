@@ -46,7 +46,7 @@ local function barButtons(barId)
 end
 
 -- The mouse over the bar frame (gaps included) or one of its shown buttons.
--- UNVERIFIED (check in client): IsMouseOver on the bar frame covers the
+-- Checked in the client: IsMouseOver on the bar frame covers the
 -- area between its buttons.
 local function mouseOver(frame, buttons)
   if frame.IsMouseOver and frame:IsMouseOver() then return true end

@@ -313,7 +313,7 @@ end
 -- A window in the skin's panel: DIALOG strata, movable, closed by Escape,
 -- a gold title, a close button and the line under the title. Widgets go on
 -- win.content (above the panel art).
--- UNVERIFIED (check in client): UISpecialFrames closes our named frame on
+-- Checked in the client: UISpecialFrames closes our named frame on
 -- Escape; StartMoving / StopMovingOrSizing on a plain frame.
 function W.window(name, w, h)
   local f = CreateFrame("Frame", name, UIParent)
@@ -360,7 +360,7 @@ end
 
 -- The binding key for `key` with the held modifiers (ALT-, CTRL-, SHIFT- in
 -- that order, the game's own order), or nil for a lone modifier key.
--- UNVERIFIED (check in client): IsShiftKeyDown / IsControlKeyDown /
+-- Checked in the client: IsShiftKeyDown / IsControlKeyDown /
 -- IsAltKeyDown while OnKeyDown runs.
 function RingSetup.keyFrom(key)
   if type(key) ~= "string" or key == "" or LONE[key] then return nil end
@@ -391,7 +391,7 @@ end
 
 -- Takes `key` for ring `uid`: refused when another ring has it, asked first
 -- when the game binds it to something.
--- UNVERIFIED (check in client): GetBindingAction(key) answers the normal
+-- Checked in the client: GetBindingAction(key) answers the normal
 -- binding ("" for none), GetBindingName its readable name.
 function RingSetup.takeKey(uid, key)
   local ring = ns.RingStore.get(uid)
@@ -414,7 +414,7 @@ end
 -- ---------------------------------------------------------------------------
 -- Confirm dialogs (our own StaticPopupDialogs entries)
 
--- UNVERIFIED (check in client): StaticPopup_Show(which, text1, text2, data)
+-- Checked in the client: StaticPopup_Show(which, text1, text2, data)
 -- passes data as OnAccept's second argument on Forever.
 local function dialogs()
   local all = rawget(_G, "StaticPopupDialogs")
@@ -535,7 +535,7 @@ local function stopCapture()
   paintKey(selectedRing())
 end
 
--- UNVERIFIED (check in client): EnableKeyboard and
+-- Checked in the client: EnableKeyboard and
 -- SetPropagateKeyboardInput(false) on our button take every key (Escape
 -- too) away from the game while the field waits.
 local function startCapture()

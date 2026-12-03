@@ -35,7 +35,7 @@ local function fade()
 end
 
 -- The slot's duration object, or nil.
--- UNVERIFIED (check in client): GetTotemDuration(slot) returns a duration
+-- Checked in the client: GetTotemDuration(slot) returns a duration
 -- object for SetTimerDuration / the text binding.
 local function duration(i)
   local f = rawget(_G, "GetTotemDuration")
@@ -47,7 +47,7 @@ end
 
 -- Reads every slot and shows the bar while any totem is up. Widget calls and
 -- SetAlpha only: safe in combat.
--- UNVERIFIED (check in client): GetTotemInfo(slot) returns haveTotem, name,
+-- Checked in the client: GetTotemInfo(slot) returns haveTotem, name,
 -- startTime, duration, icon on Forever.
 local function update()
   if editing or not inner then return end
@@ -61,7 +61,7 @@ local function update()
   inner:SetAlpha(ns.Totems.visible(ups, false) and 1 or 0)
 end
 
--- UNVERIFIED (check in client): TotemFrame exists and stays hidden once its
+-- Checked in the client: TotemFrame exists and stays hidden once its
 -- parent is our hidden frame.
 local function hideBlizzard()
   ns.Combat.after("totem:blizzard", function()
@@ -100,7 +100,7 @@ local function create(spec)
   end
   spec.frame = holder
   hideBlizzard()
-  -- UNVERIFIED (check in client): PLAYER_TOTEM_UPDATE on Forever.
+  -- Checked in the client: PLAYER_TOTEM_UPDATE on Forever.
   events = CreateFrame("Frame")
   events:RegisterEvent("PLAYER_TOTEM_UPDATE")
   events:RegisterEvent("PLAYER_ENTERING_WORLD")

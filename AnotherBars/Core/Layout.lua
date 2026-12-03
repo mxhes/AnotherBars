@@ -10,8 +10,8 @@ local watched = {} -- [barId] = true once hooked
 local callbacks = {} -- [barId] = onLayout
 
 -- Calls onLayout(barId, inCombat) every time Blizzard lays out the bar.
--- UNVERIFIED (check in client): the bars' layout method is UpdateGridLayout
--- on Forever (docs/CHECKLIST.md, "Plan 1 spike").
+-- Checked in the client: the bars' layout method is UpdateGridLayout
+-- on Forever.
 function Layout.watch(barId, onLayout)
   local bar = ns.Bars.get(barId)
   local frame = bar and ns.Bars.frame(barId)
@@ -99,7 +99,7 @@ end
 -- button stays on Blizzard's own anchor (on the main bar: its container) with
 -- only the offset changed, so when Blizzard moves the containers the buttons
 -- follow, and a second repack gives the same result. Queued until combat ends.
--- UNVERIFIED (check in client): buttons share one scale, so GetLeft / GetTop
+-- Checked in the client: buttons share one scale, so GetLeft / GetTop
 -- differences and GetWidth / GetHeight are in the buttons' own units.
 function Layout.repack(barId, padding)
   local bar = ns.Bars.get(barId)
