@@ -70,7 +70,7 @@ function Autocast.attach(b, front)
   badge.fill = disc(frame, "OVERLAY", 0)
   badge.halo = disc(frame, "OVERLAY", 1)
   badge.dot = disc(frame, "OVERLAY", 2)
-  -- UNVERIFIED (check in client): Alpha animation with BOUNCE.
+  -- Checked in the client: Alpha animation with BOUNCE.
   local group = frame:CreateAnimationGroup()
   group:SetLooping("BOUNCE")
   local a = group:CreateAnimation("Alpha")

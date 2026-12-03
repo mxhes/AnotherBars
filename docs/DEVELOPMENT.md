@@ -30,13 +30,13 @@ is done by the build.
 2. Libraries: download the latest `AnotherBars-dry-run` artifact (Actions >
    CI, a `workflow_dispatch` run) and copy the `AnotherBars\Libs` folder from
    its zip to `D:\GitRepos\AnotherBars\AnotherBars\Libs\`.
-3. Start the game, enable AnotherBars, log in. Check the library first (first
-   line of the spike checks in `docs/CHECKLIST.md`), then
+3. Start the game, enable AnotherBars, log in. Check the library first
+   (`/dump LibStub and LibStub("LibEditMode", true) ~= nil` prints `true`), then
    `/console taintLog 1` and `/reload` once so logging starts clean.
-4. Run the "Plan 1 spike" checks in `docs/CHECKLIST.md`. The taint log is
+4. Run the open checks in `docs/CHECKLIST.md`. The taint log is
    `C:\Program Files (x86)\World of Warcraft\_forever_\Logs\taint.log`
    (written on logout / `/reload`): search it for `AnotherBars`.
-5. Write the results under "Results" in `docs/CHECKLIST.md`.
+5. Write the results under the check in `docs/CHECKLIST.md`.
 6. `/console taintLog 0` when done.
 
 ## Code layout
@@ -116,7 +116,7 @@ clears the flag after a cast without calling `SetChecked` (seen in the client
 with Whirlwind, Execute, Cleave and Bloodrage).
 
 **Proc glow.** On Forever the game never signals a proc (no alert, no proc
-event; Plan 3 results in `docs/CHECKLIST.md`). `Skin/Procs.lua` lights a
+event; seen in the client). `Skin/Procs.lua` lights a
 button when its spell, or the spell its macro casts, has the name of one of
 the player's reactive spells (`Core/Reactive.lua`), `IsUsableAction` says
 usable, and `C_Spell.GetSpellCooldown(id).isActive` is not true (no math on

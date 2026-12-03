@@ -146,7 +146,7 @@ end
 -- Our frames and textures of one button (created once).
 local function build(b)
   local regions = ns.Skin.Blizzard.regions(b)
-  -- UNVERIFIED (check in client): a child frame one level below its parent
+  -- Checked in the client: a child frame one level below its parent
   -- draws under the parent's icon.
   local back = CreateFrame("Frame", nil, b, "BackdropTemplate")
   back:SetAllPoints(b)

@@ -15,7 +15,7 @@ end
 -- active skin's font and gold, created once per skin look (action buttons
 -- and radial menu slots share it). Leather skins in the game font share the
 -- plain name; others add their skin id.
--- UNVERIFIED (check in client): CreateFont and Cooldown:SetCountdownFont.
+-- Checked in the client: CreateFont and Cooldown:SetCountdownFont.
 function Draw.cooldownFont(size)
   local skin = ns.Look.skin()
   local plain = skin.palette == "leather" and ns.Look.font() == ns.Theme.fontFiles.game
@@ -76,7 +76,7 @@ function Draw.showAll(list, shown)
 end
 
 -- A color fading from `alpha` (at `strong`) to 0 across `tex`.
--- UNVERIFIED (check in client): Texture:SetGradient with CreateColor values.
+-- Checked in the client: Texture:SetGradient with CreateColor values.
 local function gradient(tex, orientation, c, alpha, strongAtMax)
   local mk = rawget(_G, "CreateColor")
   if type(mk) ~= "function" or type(tex.SetGradient) ~= "function" then

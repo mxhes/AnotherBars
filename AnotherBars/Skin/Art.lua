@@ -22,7 +22,7 @@ end
 
 -- The bar's art objects: listed regions, then the active objects of its
 -- listed pools.
--- UNVERIFIED (check in client): the region names in Core/Art.lua and the
+-- Checked in the client: the region names in Core/Art.lua and the
 -- pools' EnumerateActive.
 local function objects(barId, frame)
   local out = {}

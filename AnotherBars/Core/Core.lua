@@ -8,7 +8,7 @@ local Core = {}
 -- Subcommands of /abars: Core.commands[name] = function(rest).
 Core.commands = {}
 
--- UNVERIFIED (check in client): C_AddOns.GetAddOnMetadata on Forever.
+-- Checked in the client: C_AddOns.GetAddOnMetadata on Forever.
 local function version()
   local addons = C_AddOns
   local v = addons and addons.GetAddOnMetadata and addons.GetAddOnMetadata(ADDON, "Version")

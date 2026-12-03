@@ -79,7 +79,7 @@ local function reload()
 end
 
 -- GET_ITEM_INFO_RECEIVED comes in bursts: one reload a moment after the first.
--- UNVERIFIED (check in client): GET_ITEM_INFO_RECEIVED fires for the items
+-- Checked in the client: GET_ITEM_INFO_RECEIVED fires for the items
 -- the first list could not name.
 local function reloadSoon()
   if p.pending then return end

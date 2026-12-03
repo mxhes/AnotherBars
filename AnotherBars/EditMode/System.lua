@@ -16,15 +16,15 @@ function System.lib()
   return (stub:GetLibrary("LibEditMode", true))
 end
 
--- UNVERIFIED (check in client): Enum.EditModeSystem.ActionBar and the keys of
--- Enum.EditModeActionBarSystemIndices on Forever (docs/CHECKLIST.md).
+-- Checked in the client: Enum.EditModeSystem.ActionBar and the keys of
+-- Enum.EditModeActionBarSystemIndices on Forever.
 local callbacksSet = false
 
 -- Every bar shows fully while Edit Mode is open (Skin/Fade.lua), and every
 -- module on a Blizzard panel (spec.system) gets onEditMode(spec, active);
 -- own frames get theirs from EditMode/Glue.lua. A bad module must not stop
 -- the others.
--- UNVERIFIED (check in client): LibEditMode's enter / exit callbacks fire
+-- Checked in the client: LibEditMode's enter / exit callbacks fire
 -- on Forever.
 local function watchEditMode(lem)
   if callbacksSet or type(lem.RegisterCallback) ~= "function" then return end

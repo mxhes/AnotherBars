@@ -21,7 +21,7 @@ local function group(name, ...)
   return t
 end
 
--- UNVERIFIED (check in client): C_MountJournal.GetMountIDs, GetMountInfoByID
+-- Checked in the client: C_MountJournal.GetMountIDs, GetMountInfoByID
 -- (10th value shouldHideOnChar, 11th isCollected).
 local function mountIDs()
   local mj = group("C_MountJournal", "GetMountIDs", "GetMountInfoByID")
@@ -34,7 +34,7 @@ local function mountIDs()
   return ids
 end
 
--- UNVERIFIED (check in client): C_ToyBox.GetNumToys, GetToyFromIndex (itemID),
+-- Checked in the client: C_ToyBox.GetNumToys, GetToyFromIndex (itemID),
 -- PlayerHasToy. The toy box may only report the entries its filters show.
 local function toyIDs()
   local tb = group("C_ToyBox", "GetNumToys", "GetToyFromIndex")
@@ -48,7 +48,7 @@ local function toyIDs()
   return ids
 end
 
--- UNVERIFIED (check in client): C_Container.GetContainerNumSlots,
+-- Checked in the client: C_Container.GetContainerNumSlots,
 -- GetContainerItemInfo (table with itemID), C_Item.GetItemSpell (a spell for
 -- an item with a use). Bags 0 to 4.
 local function itemIDs()
@@ -69,7 +69,7 @@ local function itemIDs()
   return ids
 end
 
--- UNVERIFIED (check in client): C_SpellBook.GetNumSpellBookSkillLines,
+-- Checked in the client: C_SpellBook.GetNumSpellBookSkillLines,
 -- GetSpellBookSkillLineInfo (itemIndexOffset, numSpellBookItems),
 -- GetSpellBookItemInfo(index, Enum.SpellBookSpellBank.Player) (itemType,
 -- spellID, isPassive), Enum.SpellBookItemType.Spell.

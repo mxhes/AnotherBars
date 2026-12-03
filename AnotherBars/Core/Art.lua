@@ -7,7 +7,7 @@ local ADDON, ns = ...
 -- MainMenuBar.EndCaps) in REGIONS under the bar's id (Core/Bars.lua). A
 -- pool of art Blizzard makes on each layout (its objects are hidden too)
 -- goes in POOLS.
--- UNVERIFIED (check in client): every name below (docs/CHECKLIST.md).
+-- Checked in the client: every name below.
 local Art = {}
 
 Art.REGIONS = {

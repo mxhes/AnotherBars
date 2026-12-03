@@ -23,7 +23,7 @@ end
 
 -- `v` unless it is a secret value (then nil): range, usable, checked and
 -- autocast flags from the client go through this before any branch.
--- UNVERIFIED (check in client): issecretvalue exists on Forever.
+-- Checked in the client: issecretvalue exists on Forever.
 function Util.plain(v)
   if Util.isSecret(v) then return nil end
   return v

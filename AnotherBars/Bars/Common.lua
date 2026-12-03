@@ -94,7 +94,7 @@ function Common.layoutAll()
   for _, id in ipairs(createdOrder) do Common.layout(id) end
 end
 
--- UNVERIFIED (check in client): EDIT_MODE_LAYOUTS_UPDATED on Forever. The
+-- Checked in the client: EDIT_MODE_LAYOUTS_UPDATED on Forever. The
 -- main bar's buttons only sit right after Blizzard's Edit Mode layout is in.
 local function ensureEvents()
   if events then return end

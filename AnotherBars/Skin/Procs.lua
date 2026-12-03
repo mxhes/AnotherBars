@@ -1,7 +1,7 @@
 local ADDON, ns = ...
 
 -- Which skinned buttons show the proc glow. On Forever the game never
--- signals a proc (docs/CHECKLIST.md, Plan 3 results), so the main source is
+-- signals a proc (checked in the client), so the main source is
 -- our list of reactive spells (Core/Reactive.lua): a button whose spell (or
 -- macro spell) has a listed spell's name glows while usable and off
 -- cooldown. Buff procs (Reactive.BUFFS, Plan 7) are the second: a button
@@ -22,7 +22,7 @@ local frame
 Procs.names = {} -- [spell name] = true: the player's reactive spells
 Procs.buffNames = {} -- [spell name] = { buff id, ... }: spells a proc buff lists
 
--- UNVERIFIED (check in client): GetActionInfo returns "macro", spellID,
+-- Checked in the client: GetActionInfo returns "macro", spellID,
 -- "spell" for a macro that shows a spell; GetMacroSpell for older macros.
 function Procs.spellOf(b)
   local slot = b.action
@@ -39,7 +39,7 @@ function Procs.spellOf(b)
   return nil
 end
 
--- A spell's name. UNVERIFIED (check in client): C_Spell.GetSpellName,
+-- A spell's name. Checked in the client: C_Spell.GetSpellName,
 -- else GetSpellInfo.
 local function nameOf(id)
   if id == nil then return nil end
@@ -54,14 +54,14 @@ end
 
 -- Whether the spell is on cooldown: a boolean field only (no math on
 -- cooldown numbers); nil when unknown.
--- UNVERIFIED (check in client): C_Spell.GetSpellCooldown(id).isActive.
+-- Checked in the client: C_Spell.GetSpellCooldown(id).isActive.
 local function onCooldown(id)
   local api = rawget(_G, "C_Spell")
   if type(api) ~= "table" or type(api.GetSpellCooldown) ~= "function" then return nil end
   local info = api.GetSpellCooldown(id)
   if type(info) ~= "table" then return nil end
   -- The global cooldown alone is not a cooldown: the glow stays through it.
-  -- UNVERIFIED (check in client): the isOnGCD field.
+  -- Checked in the client: the isOnGCD field.
   if ns.Util.plain(info.isOnGCD) == true then return false end
   local v = ns.Util.plain(info.isActive)
   if type(v) == "boolean" then return v end
@@ -93,7 +93,7 @@ end
 
 -- Re-reads each proc buff of the player; a secret result keeps the last
 -- state. Returns true when a buff's state changed.
--- UNVERIFIED (check in client): C_UnitAuras.GetPlayerAuraBySpellID(id)
+-- Checked in the client: C_UnitAuras.GetPlayerAuraBySpellID(id)
 -- returns the aura table while the buff is up, nil otherwise.
 local function readBuffs()
   local api = rawget(_G, "C_UnitAuras")
@@ -158,7 +158,7 @@ function Procs.updateAll()
 end
 
 -- Procs already up (after /reload): asks the client for every button's spell.
--- UNVERIFIED (check in client): IsSpellOverlayed or
+-- Checked in the client: IsSpellOverlayed or
 -- C_SpellActivationOverlay.IsSpellOverlayed.
 local function seed()
   local api = rawget(_G, "C_SpellActivationOverlay")

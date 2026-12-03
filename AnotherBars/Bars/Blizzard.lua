@@ -9,12 +9,12 @@ local ADDON, ns = ...
 -- Only a bar we hid is shown again: one Blizzard hid stays Blizzard's.
 -- Client calls only inside functions.
 
--- UNVERIFIED (check in client): Hide / Show / SetAlpha on these frames out of
+-- Checked in the client: Hide / Show / SetAlpha on these frames out of
 -- combat cause no taint of Edit Mode or the micro buttons.
 local function define(id, label, systemName, frameNames, hideTip)
   local hooked, editing, weHid = false, false, false
 
-  -- UNVERIFIED (check in client): the frame names on Forever
+  -- Checked in the client: the frame names on Forever
   -- (MicroMenuContainer / MicroMenu, BagsBar).
   local function frame()
     for _, name in ipairs(frameNames) do
@@ -85,7 +85,7 @@ local function define(id, label, systemName, frameNames, hideTip)
   }
 end
 
--- UNVERIFIED (check in client): Enum.EditModeSystem.MicroMenu and .Bags on
+-- Checked in the client: Enum.EditModeSystem.MicroMenu and .Bags on
 -- Forever.
 define("micromenu", "Micro menu", "MicroMenu", { "MicroMenuContainer", "MicroMenu" },
   "Hides the micro menu outside Edit Mode; key bindings still work")

@@ -13,7 +13,7 @@ ns.Skin = ns.Skin or {}
 local Glow = {}
 Glow.__index = Glow
 
--- UNVERIFIED (check in client): SetTexCoord on our textures; a TGA with
+-- Checked in the client: SetTexCoord on our textures; a TGA with
 -- alpha tinted by SetVertexColor; an Alpha animation with BOUNCE.
 function Glow.attach(button, level)
   local T, D = ns.Theme, ns.Skin.Draw

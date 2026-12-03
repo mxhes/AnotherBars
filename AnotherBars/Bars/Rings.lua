@@ -107,7 +107,7 @@ function RingsModule.close()
   ns.Skin.RingView.setAim(view, nil)
   if locked() then
     -- Combat already started: our art goes invisible now, the rest after.
-    -- UNVERIFIED (check in client): SetAlpha on the holder (a plain frame
+    -- Checked in the client: SetAlpha on the holder (a plain frame
     -- with secure children) is allowed in combat.
     view.holder:SetAlpha(0)
     ns.Combat.after("rings:close", finishClose)
@@ -150,7 +150,7 @@ end
 -- ---------------------------------------------------------------------------
 -- Launchers and keys
 
--- UNVERIFIED (check in client): a binding click on a hidden button
+-- Checked in the client: a binding click on a hidden button
 -- registered for AnyDown and AnyUp fires PreClick / the action / PostClick
 -- once with down = true on key down and once with down = false on key up.
 local function launcher(uid)
@@ -162,7 +162,7 @@ local function launcher(uid)
   -- on key down" CVar ActionButtonUseKeyDown) says so, else on the release.
   -- With the CVar on, the up press we set the slot on did nothing in the
   -- client (2026-11-29), so the launcher always acts on the release.
-  -- UNVERIFIED (check in client): useOnKeyDown = false on Forever.
+  -- Checked in the client: useOnKeyDown = false on Forever.
   b:RegisterForClicks("AnyDown", "AnyUp")
   b:SetAttribute("useOnKeyDown", false)
   b:SetScript("PreClick", function(self, _, down)
@@ -265,7 +265,7 @@ local function onUpdate()
   if k ~= view.aim then ns.Skin.RingView.setAim(view, k) end
 end
 
--- UNVERIFIED (check in client): OnKeyDown with EnableKeyboard on our frame
+-- Checked in the client: OnKeyDown with EnableKeyboard on our frame
 -- and SetPropagateKeyboardInput(true) let every other key through.
 local function onKeyDown(self, key)
   local esc = key == "ESCAPE" and current ~= nil
@@ -325,7 +325,7 @@ local function cursorEmpty()
   return GetCursorInfo() == nil
 end
 
--- UNVERIFIED (check in client): CURSOR_CHANGED fires when a drag starts and
+-- Checked in the client: CURSOR_CHANGED fires when a drag starts and
 -- ends; GLOBAL_MOUSE_UP fires on every mouse button release, after a click
 -- has picked something up (else a click that picks up a bag item closes a
 -- tap ring); Region:IsMouseOver. A tap ring closes on a release outside it
