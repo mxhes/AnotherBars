@@ -4,6 +4,20 @@ What still has to be confirmed in the client, and the release steps.
 
 ## Open checks
 
+### Blizzard skin
+
+Not run in the client yet (built 2026-12-03). Compare with
+`docs/mockups/10-blizzard.html` and the stock bars.
+
+- [ ] The atlas names exist: `/dump C_Texture.GetAtlasInfo("UI-HUD-ActionBar-IconFrame")`, and the same for `-Mask`, `-Slot`, `-Mouseover`, `-Down` and `UI-HUD-ActionBar-Proc-Loop-Flipbook`. Note any that print nil.
+- [ ] Skin Blizzard, `/reload`: Action Bars 1-8, Stance and Pet bar look like the stock bars: frame, empty slot, hover, pressed, checked (auto attack, stance), cooldown swipe and numbers, out of range / no mana / unusable tints, hotkey / count / macro texts, flyout arrow, as Blizzard draws them.
+- [ ] Switching Modern -> Blizzard (and back) says "Type /reload to apply", the bars keep their old look until the reload, and look right after it.
+- [ ] Own padding 0: the buttons touch, no bar frame of ours, clicking on the seam casts the button you see; button 1 stays put.
+- [ ] A reactive spell (or Clearcasting) plays Blizzard's proc animation, right size (scale 1.4) and speed (6 rows, 5 columns, 30 frames, 1 s); with the atlas missing the yellow pulse shows instead, no Lua error.
+- [ ] Pet bar: Blizzard's own autocast art, no badge of ours.
+- [ ] Totem bar (needs a Shaman): Blizzard frame, empty slot, hover and pressed art on our slots, rounded icon corners, the time under the icon in small white text, no drain bar, right-click still destroys the totem; the Edit Mode frame fits the time line.
+- [ ] Radial menu: slots in the Blizzard frame with rounded icon corners, the aimed slot shows Blizzard's hover art and the proc animation; cooldowns as on the bars.
+
 ### Modern skin
 
 Checked in the client 2026-11-29.

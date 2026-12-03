@@ -258,6 +258,23 @@ skin switch. New profiles start
 Modern (`DB.lua`); a saved profile without a skin is from before Modern and
 gets Classic.
 
+**Native skins (Blizzard, APPROVED.md §10).** A skin with `native = true`
+keeps Blizzard's own button art; `Look.native()` is the one switch.
+`Button.skin` then only adds the proc glow (`Glow.attachFor`: Blizzard's
+flipbook from `Skin/ProcFlipbook.lua` when `C_Texture.GetAtlasInfo` knows
+`Theme.atlas.procLoop`, else the smooth pulse in the palette's `glow`) and
+wires the alert hook; the shared range / checked hooks skip native states.
+`Autocast.attach` makes no badge, `Look.framed` is false and
+`Common.layout` repacks with the bar's padding as is (0 = touching).
+Our own slots (totem, ring) draw `Theme.atlas` art through
+`Base.layout` (frameArt, returns edge 0) and `Base.nativeIcon` (icon over
+the button with Blizzard's mask); the totem holder grows by the time line
+(`Totems.holderSize(native)`). Blizzard's regions can't be given back
+live, so `Settings.setSkin` returns `true, true` for a switch into or out
+of a native skin, stores the new skin, pins the drawn one
+(`Look.pin`) and asks for a `/reload`. Palette `blizzard` is shared with
+AnotherHUD and AnotherLedger.
+
 **Relayout.** A skin change (Settings window) calls `Button.relayoutAll`,
 `Autocast.relayoutAll` and `TotemSlot.relayoutAll` out of combat; a bar setting re-skins that bar's
 buttons (`Button.skin` again only relayouts).
