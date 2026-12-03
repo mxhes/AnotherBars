@@ -59,7 +59,6 @@ Theme.fontFiles = {
 
 -- Blizzard's action button art (APPROVED.md §10): the Blizzard skin draws
 -- our own slots (totem bar, radial menu) and the proc glow with these.
--- UNVERIFIED (check in client): every name on Forever.
 Theme.atlas = {
   frame = "UI-HUD-ActionBar-IconFrame",
   mask = "UI-HUD-ActionBar-IconFrame-Mask",
@@ -165,7 +164,6 @@ Theme.button = {
   badge = { size = 11, dot = 4, alphaLow = 0.7, alphaHigh = 1, period = 1.4 },
   -- Blizzard skin: Blizzard's proc loop flipbook, its frame grid, one cycle
   -- in s, and its size as a factor of the button (centered on it).
-  -- UNVERIFIED (check in client): rows / columns / frames and the scale.
   procFlipbook = { rows = 6, columns = 5, frames = 30, duration = 1, scale = 1.4 },
 }
 

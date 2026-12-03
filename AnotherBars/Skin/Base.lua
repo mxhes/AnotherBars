@@ -27,8 +27,6 @@ end
 
 -- Blizzard skin: `icon` over the whole of `rel`, uncropped, its corners cut
 -- by Blizzard's icon mask (one mask texture on st.art, made once).
--- UNVERIFIED (check in client): CreateMaskTexture / AddMaskTexture with the
--- mask atlas on our own textures.
 function Base.nativeIcon(st, icon, rel)
   icon:ClearAllPoints()
   icon:SetAllPoints(rel)

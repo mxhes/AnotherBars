@@ -10,7 +10,6 @@ local ProcFlipbook = {}
 ProcFlipbook.__index = ProcFlipbook
 
 -- Whether the client has the flipbook's atlas.
--- UNVERIFIED (check in client): C_Texture.GetAtlasInfo and the atlas name.
 function ProcFlipbook.available()
   local tex = rawget(_G, "C_Texture")
   if type(tex) ~= "table" or type(tex.GetAtlasInfo) ~= "function" then return false end
@@ -18,8 +17,7 @@ function ProcFlipbook.available()
   return ok and info ~= nil
 end
 
--- UNVERIFIED (check in client): the FlipBook animation type and its
--- SetFlipBookRows / Columns / Frames; the numbers in Theme.button.procFlipbook.
+-- The numbers live in Theme.button.procFlipbook.
 function ProcFlipbook.attach(button, level)
   local F = ns.Theme.button.procFlipbook
   local frame = CreateFrame("Frame", nil, button)
