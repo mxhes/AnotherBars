@@ -5,8 +5,6 @@ AnotherHUD) for WoW Forever: Action Bars 1-8, the Stance bar and the Pet bar,
 with tighter spacing, Blizzard's bar artwork hidden and settings in
 Blizzard's Edit Mode, plus a totem bar of its own.
 
-In development. What works so far:
-
 - **The look.** Every button on Action Bars 1-8, the Stance bar and the Pet
   bar wears the suite's frame: the skin's border around the icon, the
   button shading, and the suite's hover, pressed, active and empty-slot
