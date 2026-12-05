@@ -1,5 +1,7 @@
 # AnotherBars
 
+**Retired 2026-12-04.** AnotherBars is now part of AnotherHUD (https://github.com/mxhes/AnotherHUD). Install AnotherHUD instead; it copies your AnotherBars settings once.
+
 Blizzard's action bars in the look of the "Another" UI suite (AnotherLedger,
 AnotherHUD) for WoW Forever: Action Bars 1-8, the Stance bar and the Pet bar,
 with tighter spacing, Blizzard's bar artwork hidden and settings in
